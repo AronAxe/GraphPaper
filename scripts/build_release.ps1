@@ -18,7 +18,7 @@ python -m PyInstaller --noconfirm --clean --noupx --windowed --onedir --name Gra
 if ($LASTEXITCODE -ne 0) { throw 'Windows desktop build failed.' }
 python scripts/runtime_manifest.py --verify dist/GraphPaper/_internal
 if ($LASTEXITCODE -ne 0) { throw 'Frozen runtime checksum verification failed.' }
-Copy-Item README.md, LICENSE -Destination dist/GraphPaper/
+Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md -Destination dist/GraphPaper/
 New-Item -ItemType Directory -Force -Path dist/GraphPaper/agent, dist/GraphPaper/docs | Out-Null
 Copy-Item skills/graphpaper/scripts/gp.py, skills/graphpaper/scripts/graphpaper_mcp.py, skills/graphpaper/scripts/requirements-mcp.txt -Destination dist/GraphPaper/agent/
 Copy-Item docs/AGENT-MCP.md, docs/EXPORTS-AND-APA.md -Destination dist/GraphPaper/docs/

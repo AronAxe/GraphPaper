@@ -26,6 +26,13 @@ def client(app):
         yield c
 
 
+def clean_humanizer_audit(request):
+    """Controlled empty style review; never a measurement of live prose quality."""
+    return {'needs_revision': False, 'summary': 'No remaining issues in this controlled fixture.',
+            'remaining_patterns': [], 'fidelity_issues': [],
+            'reviewed_sections': [section['id'] for section in request['sections']]}
+
+
 class ScriptedClients:
     """Deterministic test double. Never presented as a real model output/quality test."""
     def __init__(self, settings=None, vault=None, job=None):

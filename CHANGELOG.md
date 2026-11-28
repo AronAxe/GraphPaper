@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1 — Humanizer v4
+
+- Adapt all 26 contextual writing patterns from blader/humanizer v4.0.0, pinned to revision `a32f24407364c74c812b43c15926d638bee1e072`.
+- Audit Humanize's first rewrite against the complete original, then make one final rewrite when actionable patterns or fidelity issues remain. Keep Deslop's focused single-pass flow.
+- Show bounded first-rewrite inspection notes, completed stages, and reported section coverage beside the reversible proposal. Keep the final meaning/stance/voice assessment separate.
+- Preserve the author’s current direction, saved voice, deliberate rhetoric, informal register, anger, and meaningful qualifications. Prohibit invented facts and experiences.
+- Accept valid short unchanged prose, retain full Markdown code spans, and reject malformed or incomplete audits without replacing existing work.
+- Preflight impossible full-text audits against the configured context budget, retain per-call accounting and cancellation, and include upstream licensing in source, Python, and Windows distributions.
+
 ## 0.8.0 — Agent access and cited exports
 
 - Connect local AI agents to the desktop or headless workspace through the GraphPaper MCP adapter.

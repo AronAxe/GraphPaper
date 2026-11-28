@@ -167,6 +167,7 @@ class PolishCandidate(Model):
     review: dict[str, Any] = Field(default_factory=dict)
     before: dict[str, Any] = Field(default_factory=dict)
     after: dict[str, Any] = Field(default_factory=dict)
+    method: dict[str, Any] = Field(default_factory=dict)
     protected_spans: int = 0
     diff: list[str] = Field(default_factory=list)
 
