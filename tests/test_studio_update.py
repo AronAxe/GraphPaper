@@ -86,6 +86,9 @@ def test_lint_does_not_treat_quotation_as_authors_filler():
 class EditClient:
     def complete(self,system,user,**kw):
         raw=json.loads(user)
+        if raw.get('humanizer_stage')=='audit':
+            from .conftest import clean_humanizer_audit
+            return clean_humanizer_audit(raw)
         if kw.get('json_mode'):
             return {'meaning_preserved':True,'summary':'Filler removed.','warnings':[],'improvements':['More direct opening.']}
         return raw['draft'].replace('It is important to note that ','')

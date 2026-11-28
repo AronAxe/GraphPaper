@@ -7,7 +7,7 @@ from graphpaper.editorial import review_stamp
 from graphpaper.polish import polish_draft
 from graphpaper.storage import Store
 from graphpaper.ingest import digest
-from .conftest import ScriptedClients
+from .conftest import ScriptedClients, clean_humanizer_audit
 from .polemic_fixtures import project
 
 
@@ -43,6 +43,8 @@ class PolishFixture:
     def __init__(self,drift=False):self.calls=[];self.drift=drift
     def complete(self,system,user,**kwargs):
         data=json.loads(user);self.calls.append((system,data))
+        if data.get('humanizer_stage')=='audit':
+            return clean_humanizer_audit(data)
         if kwargs.get('json_mode'):
             return {'meaning_preserved':True,'stance_preserved':not self.drift,'voice_preserved':True,'summary':'A synthetic fidelity check.','warnings':['Position changed.'] if self.drift else [],'improvements':[]}
         return data['draft']
@@ -52,7 +54,7 @@ class PolishFixture:
 def test_polish_and_its_critic_receive_voice_and_stance(mode):
     p=ready_project();p.draft='The invitation is ugly. Moral judgment is not a permission slip. [S1]'
     clients=PolishFixture();polish_draft(p,clients,Job(p.id,mode),mode)
-    assert len(clients.calls)==2
+    assert len(clients.calls)==(2 if mode=='deslop' else 3)
     for instructions,request in clients.calls:
         assert p.brief.thesis in instructions
         assert request['author_voice']['samples'] and request['editorial_contract']['mode']=='polemic'

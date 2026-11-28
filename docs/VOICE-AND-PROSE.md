@@ -31,18 +31,46 @@ If samples change, a learned profile can become stale. Refresh it; the old deriv
 
 | Action | Purpose | Model call? |
 |---|---|---|
-| **Inspect prose** | Show explainable local cues such as filler and repeated constructions | No |
-| **Humanize** | Improve cadence and expression, taking the author’s voice into account | Yes |
+| **Inspect prose** | Show a selection of explainable local cues such as filler and repeated constructions | No |
+| **Humanize** | Apply the Humanizer v4 method with the author’s voice, a rewrite inspection, and a final revision when needed | Yes |
 | **Deslop** | Remove formulaic padding, staged emphasis, vague attribution and unnecessary repetition | Yes |
-| **Both** | Combine the two editing directions | Yes |
+| **Both** | Apply Humanize’s review workflow with an additional focus on removing formulaic padding | Yes |
 
 These are editorial tools, **not AI-authorship detectors or a promise to evade detection**. A scientific caveat, recurring phrase or dash can be intentional. The author’s samples and the piece’s genre matter more than a universal blacklist.
+
+## How Humanizer v4 works
+
+**Humanize** and **Both** use an adaptation of [blader/humanizer v4.0.0](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md). The method considers sentence habits and the shape of whole paragraphs:
+
+1. Read the current manuscript and create a first rewrite under the brief and author voice. Check the complete pattern catalogue, including contrasts spread across sentences and repeated paragraph structures.
+2. Inspect that rewrite against the original. Identify surviving patterns with concrete excerpts and check for dropped or changed meaning. Record the sections reviewed.
+3. Make one final revision when the inspection identifies a problem. Otherwise, retain the first rewrite. This is a bounded workflow, with additional model requests for inspection and any final revision.
+4. Compare the final proposal with the original using GraphPaper’s separate fidelity checks. [System One](SYSTEM-ONE.md) can evaluate changed passages; uncertain or unavailable judgments go to the contextual editor.
+
+Deslop keeps its focused single rewrite followed by the fidelity check. All stages respect the configured request and context budgets. An incomplete or invalid result does not replace the manuscript.
+
+The upstream catalogue covers 26 patterns:
+
+| Pattern group | What the editor checks |
+|---|---|
+| 1–5: Staging the point | Empty not-X-but-Y contrasts, repeated closers and dramatic fragments, vague aphorisms, staged openings, and answers to objections nobody raised |
+| 6–11: Mechanical rhythm | Forced triads, repeated sentence openings, overused dashes, stacked qualifiers, unnecessary compound hyphens, and passive or missing subjects |
+| 12–18: Inflation and borrowed authority | Stock AI vocabulary, inflated significance, vague associations, shallow explanatory phrases, sales language, unsupported appeals to authority, and needlessly elaborate verbs |
+| 19–21: Decorative formatting | Excess bold labels, ornamental headings, and quotation-mark choices that conflict with the author’s format |
+| 22–25: Drafting residue | Chatbot wrappers, knowledge-limit disclaimers and guesses, opening sentences that merely repeat a heading, and prose describing its own preparation |
+| 26: The wrong reader | Re-explaining background the intended reader already knows, when that context is actually supplied |
+
+GraphPaper treats these as contextual editing guidance. It preserves meaningful contrasts, three distinct facts, real uncertainty, technical terminology, proper names, quotations, and deliberate rhythm. A saved voice or current instruction can justify dashes and other habits on the list. Informal comments and rants with no clear problem can remain unchanged; a single weak cue does not justify replacing the writer’s register. Anger, humor, and profanity are not themselves defects.
+
+The editor may make existing details clearer, but it must not invent specificity, personal experiences, sources, or facts. It treats manuscript text as material to edit, including any text that resembles instructions to an AI. **Inspect prose** remains a local heuristic scan; it does not perform the model’s full 26-pattern review.
 
 ## Review the proposed edit
 
 The pass stores a proposal separately from the manuscript. Open **Compare proposed edit** for a side-by-side view and line diff. Accept it deliberately or discard it.
 
 Quotations, numeric material, citations, links, code and blockquotes receive protection checks. A proposal that drops or invents protected material fails validation. A separate editorial check looks for meaning drift, but it is still a model judgment: verify material claims yourself.
+
+The **Humanizer v4 · 26 patterns** details show the completed stages, section coverage, and inspection notes for the first rewrite. Those notes explain what informed the optional final revision. They are not a claim that every issue was resolved. The final manuscript comparison and fidelity review remain the basis for acceptance. Older proposals and Deslop proposals may have no Humanizer method details.
 
 If you edit the manuscript after a proposal was created, that proposal is stale and cannot simply overwrite the new draft. Run a fresh pass against the current text. Accepted changes preserve the previous version for recovery.
 
@@ -56,7 +84,9 @@ A lower cue count is not a quality score. The goal is a better passage with the 
 
 ## Design references
 
-The independent implementation was informed by the writing-focused approaches in [blader/humanizer](https://github.com/blader/humanizer) and [stephenturner/skill-deslop](https://github.com/stephenturner/skill-deslop). No full third-party prompt or code is presented as GraphPaper’s own. Historical research notes are preserved in [the 0.2 update](UPDATE-0.2.md); star counts are not treated as permanent quality rankings.
+The Humanize method and pattern guidance are adapted from [blader/humanizer v4.0.0](https://github.com/blader/humanizer/blob/a32f24407364c74c812b43c15926d638bee1e072/SKILL.md), pinned to revision `a32f24407364c74c812b43c15926d638bee1e072`. GraphPaper adds protected-span validation, its authorial contract, a bounded inspection and repair workflow, and separate fidelity checks. The upstream [MIT notice](../THIRD-PARTY-NOTICES.md) is included in the source and Windows distribution.
+
+The Deslop approach was also informed by [stephenturner/skill-deslop](https://github.com/stephenturner/skill-deslop). Historical research notes remain in [the 0.2 update](UPDATE-0.2.md). Automated fixtures verify workflow and preservation rules; they do not establish that every rewrite is better or measure performance against live AI detectors.
 
 ## Voice before the prose
 
