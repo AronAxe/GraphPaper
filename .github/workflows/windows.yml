@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: [main]
+    paths: ['.github/release-request.json']
 permissions:
   contents: read
 concurrency:
@@ -11,17 +13,20 @@ concurrency:
 jobs:
   quality:
     runs-on: ubuntu-latest
+    outputs:
+      release_tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Verify release metadata
+        id: release
         run: |
           set -eu
-          version=$(python -c 'from graphpaper import __version__; print(__version__)')
-          test -f "docs/RELEASE-$version.md"
-          if [ "$GITHUB_REF_TYPE" = tag ]; then test "$GITHUB_REF_NAME" = "v$version"; fi
+          python scripts/release_metadata.py --github-output "$GITHUB_OUTPUT"
           python -m unittest discover -s docs/tests
           python scripts/docs_tool.py check
       - run: python -m pip install -q -r requirements-dev.txt
@@ -74,8 +79,8 @@ jobs:
           name: Windows-validation
           path: test-results/
   publish:
-    needs: windows
-    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [quality, windows]
+    if: needs.quality.outputs.release_tag != ''
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -89,14 +94,24 @@ jobs:
       - name: Publish the verified Windows archive and checksum
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.quality.outputs.release_tag }}
         run: |
           set -eu
-          tag="$GITHUB_REF_NAME"
+          tag="$RELEASE_TAG"
           package="GraphPaper-$tag-Windows-x64.zip"
           sums=SHA256SUMS.txt
           (cd release-package && sha256sum --check --strict "$sums")
           archive_digest=$(sha256sum "release-package/$package" | cut -d' ' -f1)
           sums_digest=$(sha256sum "release-package/$sums" | cut -d' ' -f1)
+          # Only the successfully tested commit may be tagged. Never move a tag.
+          existing_ref=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$tag" \
+            --jq ".[] | select(.ref == \"refs/tags/$tag\") | .ref")
+          if [ -z "$existing_ref" ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+              -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA" > /dev/null
+          fi
+          git fetch --no-tags origin "refs/tags/$tag"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
           release_id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
             --jq ".[] | select(.tag_name == \"$tag\") | .id")
           if [ -n "$release_id" ]; then
