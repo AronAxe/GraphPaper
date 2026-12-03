@@ -12,7 +12,7 @@ The [0.10.0 source validation run](https://github.com/AronAxe/GraphPaper/actions
 | Real-HTTP browser workflows | All 9 suites passed: 102 checks, no JavaScript page errors |
 | Local agent-bundle tests | 22 tests plus 25 subtests passed |
 
-The [browser summary and individual reports](validation/v0.10.0/browser-summary.json) cover source discovery in all four modes, direct imports, partial failures, full-text upgrades, draft preservation, JEV decisions, Science confirmations, graph editing, voice reuse, exports and the existing writing workflows. The [visual tour](VISUAL-TOUR.md) uses 17 actual captures from this version, with [source, artifact and image checksums](images/screenshots-v0.10.json).
+The [browser summary and individual reports](validation/v0.10.0/browser-summary.json) cover source discovery in all four modes, direct imports, partial failures, full-text upgrades, draft preservation, JEV decisions, Science confirmations, graph editing, voice reuse, exports and the existing writing workflows. The [visual tour](VISUAL-TOUR.md) presents actual captures from this version. The complete set contains 17 images, with [source, artifact and image checksums](images/screenshots-v0.10.json).
 
 The live research API job in the same run used public test queries, no saved API keys and no model calls. Six of seven cases returned two usable real records: OpenAlex keywords, PubMed, arXiv, Crossref, Europe PMC and OpenAlex meaning search. Semantic Scholar returned HTTP 429 on anonymous access and is explicitly recorded as failed, not as zero matching literature. [Exact public-query results](validation/v0.10.0/scholarly-live.json).
 
