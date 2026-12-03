@@ -48,7 +48,7 @@ Primary references: [NCBI](https://www.ncbi.nlm.nih.gov/home/develop/api/), [Sem
 
 ## Graphify
 
-Native extraction remains independently available. External extraction runs the unmodified public `graphifyy[openai]==0.9.80` CLI. The Windows package includes its dependencies, metadata, tokenizer cache and upstream licences; source environments use [requirements-graphify.txt](../requirements-graphify.txt).
+Native extraction remains independently available. External extraction runs the unmodified public `graphifyy[openai]==0.9.125` CLI. The Windows package includes its dependencies, metadata, tokenizer cache and upstream licences; source environments use [requirements-graphify.txt](../requirements-graphify.txt).
 
 The worker receives only an isolated non-voice text corpus and a per-job loopback credential. It calls Graphify's OpenAI-compatible backend, but the authenticated local gateway routes inference through **GraphPaper's selected extraction provider, model and reasoning setting**. This includes official Codex OAuth, OpenRouter, API-compatible and Anthropic connections. No real provider/OAuth credential is passed to Graphify, and no API-key fallback is introduced.
 
@@ -56,9 +56,11 @@ Graphify requests share GraphPaper's budget and receipts. Extraction is serial; 
 
 The output remains an external interpretation. Source-file IDs are retained as retrieval pointers, not truth labels; exact quotation anchors are checked separately. The native graph UI and angle discovery use the completed result.
 
+**God nodes** is derived locally from the complete saved GraphPaper graph, whether Native, Graphify or imported. It adapts upstream degree ranking to writing by retaining concept nodes and counting distinct other neighbors. Parallel/reversed links count once; self-links, missing endpoints and isolates are excluded. It does not depend on upstream clustering files or make an inference request. The API and MCP results include node/source IDs and the project version. [Navigation and ranking details](GRAPH-STUDIO.md#find-the-main-hubs-with-god-nodes).
+
 A custom executable is an explicit trust choice and must match the supported upstream version. Its version check is not a full audit of that custom environment. [Complete protocol, runtime and distribution guide](UPDATE-0.3.1.md)
 
-Primary references: [public Graphify distribution](https://pypi.org/project/graphifyy/0.9.80/), [upstream source](https://github.com/Graphify-Labs/graphify), [Codex non-interactive execution](https://developers.openai.com/codex/noninteractive).
+Primary references: [public Graphify distribution](https://pypi.org/project/graphifyy/0.9.125/), [upstream source](https://github.com/Graphify-Labs/graphify), [Codex non-interactive execution](https://developers.openai.com/codex/noninteractive).
 
 ## Local API and desktop bridge
 

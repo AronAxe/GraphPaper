@@ -6,6 +6,7 @@ from playwright.sync_api import expect
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from tests.graphify_http_fixture import FixtureServer
+from graphpaper.graphify_worker import PINNED_VERSION
 
 
 def exercise(page,check,out):
@@ -25,7 +26,7 @@ def exercise(page,check,out):
         expect(page.locator('#modal-status')).to_contain_text('models loaded',timeout=15000)
         page.locator('#s-extraction_reasoning_effort').select_option('high')
         page.get_by_role('button',name='Check Graphify runtime',exact=True).click()
-        expect(page.locator('#graphify-runtime-status')).to_contain_text('Ready: Graphify 0.9.80',timeout=30000)
+        expect(page.locator('#graphify-runtime-status')).to_contain_text(f'Ready: Graphify {PINNED_VERSION}',timeout=30000)
         page.screenshot(path=str(out/'graphify-settings.png'))
         check('Graphify runtime is available through the real graphical status check')
         page.get_by_role('button',name='Save connections',exact=True).click()

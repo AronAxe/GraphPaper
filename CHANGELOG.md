@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.9.0 — God nodes and gray paper
+
+- Add a ranked God nodes panel and graph highlights. Jump directly to a hub and its immediate neighborhood, with unsaved graph edits guarded.
+- Rank the entire saved graph by distinct connected ideas, retaining writing concepts and excluding duplicate/reverse links, self-links, dangling endpoints and isolates from the count. Refresh after graph changes without extraction or model calls.
+- Expose the same read-only hub ranking through the local API, MCP adapter and agent guides.
+- Neutralize the sidebar’s orange paper cast with cool gray surfaces, keeping the real scanned grid and adding subtle pencil and eraser marks.
+- Update the bundled official Graphify runtime from 0.9.80 to 0.9.125. Align its Python range, verify PyYAML readiness, and require the complete Apache/MIT/NOTICE license bundle.
+- Extend actual upstream-process, API, MCP, browser and native release checks for the updated runtime and hub controls.
+
 ## 0.8.1 — Humanizer v4
 
 - Adapt all 26 contextual writing patterns from blader/humanizer v4.0.0, pinned to revision `a32f24407364c74c812b43c15926d638bee1e072`.

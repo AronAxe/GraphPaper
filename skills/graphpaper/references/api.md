@@ -1,4 +1,4 @@
-# API recipes (GraphPaper 0.7.1)
+# API recipes (GraphPaper 0.9.0)
 
 `gp.py` is a small standard-library client. Global `--url` and `--timeout` precede the subcommand. Every command performs the normal local session-cookie handshake and sends `X-GraphPaper: 1`. It does not disable the application's origin checks. No redirects or environment proxy are followed.
 
@@ -43,9 +43,12 @@ A 409 is a conflict, not permission to fetch a new number and overwrite newer te
 | Explicit Inbox import | `POST /api/projects/PID/workspace/scan` with `{"force":true}` |
 | Import graph | `POST /api/projects/PID/graph/import` with `nodes` and `edges` or `links` |
 | Inspect graph | Project response's `graph`, or `GET /api/projects/PID/export/graph` |
+| Find main hubs | `GET /api/projects/PID/graph/god-nodes?limit=10` (GraphPaper 0.9.0+, limit 1–50) |
 | Follow connection | `GET /api/projects/PID/graph/path?a=NODE_ID&b=NODE_ID` (URL-encode both IDs) |
 
 Use **one** ingestion route per document. For Inbox, use the server-returned paths, scan explicitly, inspect the result and fetch the project. A directory full of files does not prove they were imported. A duplicate response is not permission to invent a new source ID. Graph import resets proposed angles and selection; export a backup first for an existing project. Imported links are not verified evidence.
+
+`graph/god-nodes` ranks the full stored graph by distinct connected neighbors, not the current screen or a model score. It returns `project_id`, `project_version`, `graph_nodes`, `graph_edges` (stored relationship count), `unique_connections` (valid undirected neighbor pairs), `connected_nodes` and `nodes`. Each ranked node includes `id`, `label`, `degree`, `degree_centrality`, `community` and `source_ids`. The `adaptation` is `writing-concepts`: ideas without code filenames are eligible; duplicate/reverse links, self-links, missing endpoints and isolates do not inflate ranks. Read sources and relationships before using a hub in an argument. This GET neither edits the project nor invokes a model. The MCP equivalent is `god_nodes(project_id, limit=10)` and is available in read-only mode.
 
 ## Model jobs
 

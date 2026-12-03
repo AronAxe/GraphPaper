@@ -3,7 +3,7 @@
 ![Actual v0.6 graph workspace using the included illustrative example.](images/graph-studio-v0.6.webp)
 *Actual v0.6 graph workspace using the included illustrative example. [Capture details](VISUAL-TOUR.md).*
 
-GraphPaper 0.6 replaces the green-on-green interface with charcoal/ink-blue surfaces, colored graph semantics and a **real scanned sheet of graph paper** in the sidebar. The sidebar asset is bundled locally; viewing it does not call an image service or require an internet connection. Attribution appears at the bottom of the sidebar and in the package's `ASSET-CREDITS.md`.
+GraphPaper 0.9 combines charcoal/ink-blue surfaces, colored graph semantics and a **real scanned sheet of graph paper** in a cool gray sidebar. Fine pencil and eraser marks sit around the edges, with the grid visible behind clear controls. The sidebar asset is bundled locally; viewing it does not call an image service or require an internet connection. Attribution appears at the bottom of the sidebar and in the package's `ASSET-CREDITS.md`.
 
 ## Navigate without losing the thread
 
@@ -20,6 +20,16 @@ The camera and manually arranged positions are stored on this device per project
 The initial view shows at most **60 nodes**. Choose 40, 60, 100 or 180 in **Show**. At most **360 links** are drawn at once. The footer reports how much of the stored graph is being displayed. These are display budgets, not extraction or storage limits: the undisplayed data remains in the project.
 
 Search examines the **whole graph**, including titles, notes and relationship names, so a low-degree idea outside the initial overview is still reachable. Type filters select node kinds; connection filters select relationship families. Click a node and choose **Focus here**, or select **1 hop / 2 hops**, to isolate its neighborhood. **Reset filters** returns to the overview. Adaptive labels reduce collisions at distant zoom levels; select or hover an item for its full name.
+
+## Find the main hubs with God nodes
+
+Open **God nodes** above the graph to see up to ten of its most connected ideas. Each row shows the idea and its number of distinct neighboring nodes. Ranked hubs have a restrained ring and rank badge; turn highlighting off when you want a quieter view. The ranking always uses the **whole saved graph**, regardless of the current search, filters or display budget.
+
+Choose a hub to clear the current search and type/connection filters, select that node, focus its immediate neighborhood, and center the view. If the inspector contains unsaved edits, GraphPaper asks what to do with them first. **Reset filters** returns to the overview. The hub list refreshes when the project graph changes, including edits and undo. Existing projects work immediately; no extraction, model request, re-upload or graph migration is required.
+
+This adapts [Graphify’s degree-based god nodes](https://github.com/Graphify-Labs/graphify/blob/9d5aaf128f36a4b58fdff617434b3fb114dbbd19/graphify/analyze.py) to writing. Concepts remain eligible even without a code filename. Multiple relationships between the same two ideas count as one neighbor, in either direction. Self-links, missing endpoints and isolated nodes do not earn a hub rank. Ties use title and node ID for a stable order. All original relationship wording and direction remain stored.
+
+Connectivity measures how many ideas meet at a node. It does not measure truth, source quality or importance to your particular argument. Follow the underlying sources before using a hub as evidence. Agents can read the same ranking through the [MCP adapter](AGENT-MCP.md).
 
 ## Read the connections, not just the dots
 
@@ -43,13 +53,13 @@ Unsaved inspector edits are guarded when changing selection or leaving the graph
 
 ## The real paper
 
-The image is **“Graph paper notepad (4562203394)” by Calsidyrose**, a scan of actual vintage graph paper, licensed **CC BY 2.0**. It was resized and converted to WebP; no generated picture is substituted for the paper. Original and bundled checksums are in `ui/assets/graph-paper.json`.
+The image is **“Graph paper notepad (4562203394)” by Calsidyrose**, a scan of actual vintage graph paper, licensed **CC BY 2.0**. It was resized and converted to WebP. The interface renders its texture and grid in a neutral gray treatment; the bundled photograph itself is unchanged. Pencil and eraser accents are small CSS details. Original and bundled checksums are in `ui/assets/graph-paper.json`.
 
 - [Original scan and attribution](https://commons.wikimedia.org/wiki/File:Graph_paper_notepad_(4562203394).jpg)
 - [Creative Commons Attribution 2.0](https://creativecommons.org/licenses/by/2.0/)
 
 ## Verification scope
 
-Automated checks exercise persistent node/edge edits, stale-write rejection, provenance preservation, deletion/undo, spatial transforms, rendering limits and full-graph search. Browser checks use an isolated synthetic 600-node/1,500-edge graph as well as the small illustrative demo. The Windows release workflow also exercises the compiled executable's graph controls, existing Graphify action, voice reuse, native dialogs and save-on-close. The release workflow results—not this feature description—record which runs actually passed. No private manuscript or user computer is part of these tests.
+Automated checks exercise hub ranking over the full graph, duplicate/self-link handling, read-only API and MCP access, persistent node/edge edits, stale-write rejection, provenance preservation, deletion/undo, spatial transforms, rendering limits and full-graph search. Browser checks use an isolated synthetic 600-node/1,500-edge graph as well as the small illustrative demo. The Windows release workflow also exercises the compiled executable's graph controls, existing Graphify action, voice reuse, native dialogs and save-on-close. The release workflow results—not this feature description—record which runs actually passed. No private manuscript or user computer is part of these tests.
 
 [Graph and JEV](GRAPH-AND-JEV.md) · [Reusable voices](VOICE-GRAPHS.md) · [Windows guide](WINDOWS.md)

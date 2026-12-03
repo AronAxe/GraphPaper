@@ -8,7 +8,7 @@
   <a href="https://github.com/AronAxe/GraphPaper/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/AronAxe/GraphPaper?style=flat-square&amp;color=79a87d"></a>
   <a href="https://github.com/AronAxe/GraphPaper/actions/workflows/quality.yml"><img alt="Live quality workflow status" src="https://img.shields.io/github/actions/workflow/status/AronAxe/GraphPaper/quality.yml?branch=main&amp;style=flat-square&amp;label=checks"></a>
   <a href="docs/WINDOWS.md"><img alt="Windows x64 desktop" src="https://img.shields.io/badge/desktop-Windows%20x64-557e98?style=flat-square"></a>
-  <a href="pyproject.toml"><img alt="Source edition Python 3.11 or newer" src="https://img.shields.io/badge/source-Python%203.11%2B-557e98?style=flat-square"></a>
+  <a href="pyproject.toml"><img alt="Source edition Python 3.11.5 through 3.14" src="https://img.shields.io/badge/source-Python%203.11.5%E2%80%933.14-557e98?style=flat-square"></a>
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/AronAxe/GraphPaper?style=flat-square&amp;color=b29561"></a>
   <a href="https://github.com/AronAxe/GraphPaper/wiki"><img alt="Read the wiki" src="https://img.shields.io/badge/docs-Wiki-79a87d?style=flat-square"></a>
 </p>
@@ -25,7 +25,9 @@ GraphPaper is a **local-first writing studio for nonfiction, fiction, polemic an
 
 Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argument, the evidence and the final words. **Polemic and argument-led nonfiction preserve your thesis and voice across angle selection, outlining and review.** [Continue an existing project in Polemic](docs/POLEMIC.md).
 
-**New in 0.8.1: Humanizer v4.** Humanize now uses the 26-pattern method from [blader/humanizer](https://github.com/blader/humanizer): rewrite the manuscript, inspect what remains, revise when needed, then check fidelity to the original. Your voice and factual meaning guide every stage. [Release notes](docs/RELEASE-0.8.1.md) · [Humanize and Deslop](docs/VOICE-AND-PROSE.md)
+**New in 0.9.0: find your graph’s main hubs.** Open **Graph → God nodes** to see the ten most connected ideas, highlight them in the graph and jump into a hub’s immediate neighborhood. Rankings use the whole saved graph and refresh after edits. The sidebar is now cool gray, with the real paper grid and subtle pencil and eraser marks. Bundled Graphify is updated to **0.9.125**. [Release notes](docs/RELEASE-0.9.0.md) · [Graph studio guide](docs/GRAPH-STUDIO.md)
+
+**Humanizer v4.** Humanize uses the 26-pattern method from [blader/humanizer](https://github.com/blader/humanizer): rewrite the manuscript, inspect what remains, revise when needed, then check fidelity to the original. Your voice and factual meaning guide every stage. [Humanize and Deslop](docs/VOICE-AND-PROSE.md)
 
 **Agents and cited exports.** Connect a local AI agent to GraphPaper through MCP. In Nonfiction and Polemic, Preview and Split show numbered references. Use **Write → Export draft** to save a PDF or editable Word document with the same citations and bibliography. [Agent setup](docs/AGENT-MCP.md) · [Export guide](docs/EXPORTS-AND-APA.md)
 
@@ -33,7 +35,7 @@ Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argum
 
 **External Graphify supports Codex sign-in and per-model reasoning.** The Windows release includes the public runtime; there is no extra API-key requirement or duplicate Native pass. [Graphify setup and distribution](docs/UPDATE-0.3.1.md)
 
-**The spatial graph studio.** Orbit or flatten your graph, focus its neighborhoods, and edit nodes and connections directly. Ink-blue surfaces and a real scanned graph-paper sidebar. [Explore the graph controls](docs/GRAPH-STUDIO.md).
+**The spatial graph studio.** Orbit or flatten your graph, find its main hubs, focus neighborhoods, and edit nodes and connections directly. Ink-blue surfaces and a cool gray sidebar made from a real scanned sheet of graph paper. [Explore the graph controls](docs/GRAPH-STUDIO.md).
 
 **Windows startup fix in 0.7.1:** downloaded runtime files are checked against this build and unblocked only after your permission. The complete ZIP is now tested with simulated Internet download marks. [Startup help](docs/WINDOWS.md#downloaded-runtime-permission).
 

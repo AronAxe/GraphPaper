@@ -5,8 +5,9 @@ from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 
 
 class FixtureServer:
-    def __init__(self):
+    def __init__(self,graph=None):
         self.requests=[]
+        self.graph=graph
         owner=self
         class Handler(BaseHTTPRequestHandler):
             def log_message(self,*args):pass
@@ -25,6 +26,7 @@ class FixtureServer:
                     {'id':'grant','label':'Research grant','file_type':'document','source_file':'source-0002.md'}],
                     'edges':[{'source':'eva','target':'observatory','relation':'maintains','confidence':'EXTRACTED','source_file':'source-0001.md'},
                         {'source':'grant','target':'observatory','relation':'funds','confidence':'EXTRACTED','source_file':'source-0002.md'}]}
+                if owner.graph is not None:graph=owner.graph
                 self.respond({'id':'synthetic-response','object':'chat.completion','model':value.get('model'),
                     'choices':[{'index':0,'message':{'role':'assistant','content':json.dumps(graph)},'finish_reason':'stop'}],
                     'usage':{'prompt_tokens':120,'completion_tokens':90,'cost':0.0}})

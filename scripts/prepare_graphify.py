@@ -58,8 +58,15 @@ def main():
             out=licenses/name/Path(str(file)).name;out.parent.mkdir(parents=True,exist_ok=True);out.write_bytes(data)
             records.append({'file':out.relative_to(vendor).as_posix(),'sha256':hashlib.sha256(data).hexdigest()})
         distributions.append({'name':name,'version':distribution.version,'licenses':records})
-    if not any(d['name'].lower()=='graphifyy' and d['licenses'] for d in distributions):
-        raise SystemExit('Graphify licence was not found; do not publish a licence-incomplete package.')
+    # The pinned release carries Apache 2.0, retained MIT terms and notices.
+    # Finding just one licence must not admit a partially copied distribution.
+    required_licenses={'LICENSE','LICENSE-MIT','NOTICE'}
+    copied_licenses={Path(record['file']).name for d in distributions
+        if d['name'].lower()=='graphifyy' for record in d['licenses']}
+    missing_licenses=required_licenses-copied_licenses
+    if missing_licenses:
+        raise SystemExit('Graphify licence files were not found: '+', '.join(sorted(missing_licenses))+
+            '; do not publish a licence-incomplete package.')
     result.update({'source':'https://pypi.org/project/graphifyy/'+PINNED_VERSION+'/',
         'upstream':'https://github.com/Graphify-Labs/graphify','patched_upstream':False,
         'tokenizer_cache':[{'file':p.name,'sha256':hashlib.sha256(p.read_bytes()).hexdigest()} for p in sorted(cache.iterdir()) if p.is_file()],

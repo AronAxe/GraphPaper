@@ -19,6 +19,7 @@ Mode = Literal["nonfiction", "polemic", "fiction", "science"]
 Action = Literal[*ACTIONS]
 Offset = Annotated[int, Field(ge=0)]
 PageSize = Annotated[int, Field(ge=1, le=100)]
+HubLimit = Annotated[int, Field(ge=1, le=50)]
 TextSize = Annotated[int, Field(ge=1, le=30000)]
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 EDIT = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
@@ -132,6 +133,15 @@ def build_server(url: str, workspace: Path, export_dir: Path | None, read_only: 
         """Find a conceptual path between two stored knowledge graph nodes."""
         query = urlencode({"a": from_node, "b": to_node})
         return connect().request("GET", project_path(project_id) + "/graph/path?" + query)
+
+    @server.tool(annotations=READ)
+    def god_nodes(project_id: str, limit: HubLimit = 10) -> dict[str, Any]:
+        """Find the full writing graph's main hubs by distinct connected ideas; no model call or edit.
+
+        This adapts Graphify degree ranking for writing concepts. Use returned IDs
+        with read_project and graph_path to explore; connectivity is not evidence strength.
+        """
+        return connect().request("GET", project_path(project_id) + "/graph/god-nodes?" + urlencode({"limit": limit}))
 
     @server.tool(annotations=READ)
     def list_voices() -> dict[str, Any]:

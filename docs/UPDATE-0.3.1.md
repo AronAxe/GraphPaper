@@ -2,6 +2,8 @@
 
 This update repairs the external Graphify action. It uses the actual, unmodified public **Graphify 0.9.80** command, not a Native extraction pass relabelled as Graphify and not an unpublished fork.
 
+**Current runtime:** the 0.3.1 history above records its original dependency. Current GraphPaper builds pin the public **Graphify 0.9.125** release, with Python **3.11.5 through 3.14** for source installs. The integration and installation instructions below apply to this supported runtime; the original validation reports remain historical records.
+
 ## Using the Windows release
 
 Open **Connections & settings** and select your writing provider. Codex users can keep **Sign in with ChatGPT**. Choose the extraction model and its reasoning level, then select **Graphify (external process)** in **Advanced limits & Graphify**.
@@ -37,7 +39,7 @@ Malformed JSON, non-finite values, empty graphs, duplicate node IDs, dangling ed
 
 ## Public dependency and distribution strategy
 
-The source dependency is declared in [requirements-graphify.txt](../requirements-graphify.txt). It uses the public PyPI distribution `graphifyy[openai]==0.9.80`; the verified SDK/tokenizer versions are pinned alongside it. No private repository, local-only backend patch or unreleased upstream feature is required.
+The source dependency is declared in [requirements-graphify.txt](../requirements-graphify.txt). It uses the public PyPI distribution `graphifyy[openai]==0.9.125`; the verified SDK/tokenizer versions are pinned alongside it. No private repository, local-only backend patch or unreleased upstream feature is required.
 
 For a source environment:
 
@@ -52,7 +54,7 @@ The **Windows ZIP includes the Graphify Python modules, runtime dependencies, di
 
 The worker launch supplies `PYTHONHASHSEED=0` before Python starts, satisfying the upstream startup contract without its normal `python -m graphify` re-execution. A frozen GraphPaper executable is not treated as a general Python command.
 
-Release preparation verifies installed dependency versions, prepares the tokenizer cache and requires the upstream licence. The package contains `vendor/graphify-runtime.json` inside its bundled assets, recording versions, public provenance and cache/licence checksums. Packaging tests must exercise the frozen Graphify worker, not merely check that the main window's HTTP assets load.
+Release preparation verifies installed dependency versions, prepares the tokenizer cache and requires the upstream Apache 2.0 `LICENSE`, `LICENSE-MIT` and `NOTICE` files. The package contains `vendor/graphify-runtime.json` inside its bundled assets, recording versions, public provenance and cache/licence checksums. Packaging tests must exercise the frozen Graphify worker, not merely check that the main window's HTTP assets load.
 
 A custom Graphify executable must match the supported release and have its OpenAI-compatible SDK dependencies installed. Its version probe cannot establish the health of an arbitrary custom environment; the included runtime has the stronger package-level verification.
 
@@ -71,7 +73,9 @@ See the versioned validation reports for actual platform and packaging results. 
 
 ## Primary references
 
-- [Public graphifyy distribution](https://pypi.org/project/graphifyy/0.9.80/)
+- [Current public graphifyy distribution](https://pypi.org/project/graphifyy/0.9.125/)
+- [Graphify 0.9.125 release source](https://github.com/Graphify-Labs/graphify/tree/9d5aaf128f36a4b58fdff617434b3fb114dbbd19)
+- [Historical Graphify 0.9.80 distribution used by GraphPaper 0.3.1](https://pypi.org/project/graphifyy/0.9.80/)
 - [Graphify upstream source](https://github.com/Graphify-Labs/graphify)
 - [Graphify documentation](https://docs.graphify.com)
 - [Codex non-interactive execution](https://developers.openai.com/codex/noninteractive)

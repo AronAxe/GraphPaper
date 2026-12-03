@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form
+from fastapi import FastAPI, HTTPException, Request, UploadFile, File, Form, Query
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 from . import __version__
 from .demo import make_demo
 from .export import export
-from .graph import import_graph, path_between
+from .graph import import_graph, path_between, god_nodes
 from .ingest import MAX_BYTES, clean, digest, extract, fetch_url
 from .models import Project, Source, Settings, Brief, Angle, Graph, Section, now, uid
 from .pipeline import Runner
@@ -288,6 +288,11 @@ def create_app(root=None, *, agent_token=None):
     @app.get("/api/projects/{pid}/graph/path")
     def graph_path(pid: str, a: str, b: str):
         return {"path": path_between(store.get(pid).graph, a, b), "note": "Undirected conceptual path, not a causal proof."}
+
+    @app.get("/api/projects/{pid}/graph/god-nodes")
+    def graph_god_nodes(pid: str, limit: int = Query(10, ge=1, le=50)):
+        project = store.get(pid)
+        return god_nodes(project.graph, limit) | {"project_id": project.id, "project_version": project.version}
 
     @app.post("/api/projects/{pid}/jobs")
     async def start_job(pid: str, request: Request):

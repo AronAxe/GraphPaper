@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphpaper-studio"
-version = "0.8.1"
+version = "0.9.0"
 description = "A local-first graph-guided writing studio for nonfiction and fiction"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5,<3.15"
 license = "MIT"
 license-files = ["LICENSE", "THIRD-PARTY-NOTICES.md"]
 authors = [{name = "Aron Bijl"}]
@@ -30,8 +30,8 @@ addopts = "-ra"
 "share/graphpaper/ui/assets" = ["ui/assets/graph-paper.webp", "ui/assets/graph-paper.json", "ui/assets/CREDITS.md"]
 
 [project.optional-dependencies]
-desktop = ["pywebview>=6.0,<7", "graphifyy[openai]==0.9.80"]
-graphify = ["graphifyy[openai]==0.9.80"]
+desktop = ["pywebview>=6.0,<7", "graphifyy[openai]==0.9.125"]
+graphify = ["graphifyy[openai]==0.9.125"]
 
 [project.gui-scripts]
 graphpaper = "graphpaper.desktop:main"
