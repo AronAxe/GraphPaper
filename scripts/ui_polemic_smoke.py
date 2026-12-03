@@ -14,6 +14,7 @@ import traceback
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright,expect
+from scripts.ui_capture import capture
 from graphpaper.server import create_app
 from graphpaper.models import Settings,Angle
 from tests.polemic_fixtures import project
@@ -73,7 +74,7 @@ def main():
             try:
                 page.goto(f'http://127.0.0.1:{port}/');page.wait_for_selector('.welcome')
                 expect(page.locator('.welcome-card')).to_have_count(4)
-                page.screenshot(path=str(out/'four-modes.png'),full_page=True)
+                capture(page,out/'four-modes.png')
                 check('Four distinct modes are available, including Polemic')
                 page.locator('[data-action="open-project"][data-id="'+pid+'"]').click();page.wait_for_selector('#graph-svg')
                 page.get_by_role('button',name='Nonfiction · Change',exact=True).click()
@@ -121,7 +122,7 @@ def main():
                 assert angle_request['editorial_contract']['rhetorical_force']==95
                 assert angle_request['editorial_contract']['evidence_detail']==10
                 assert client.get('/api/projects/'+pid).json()['graph']==original['graph']
-                page.locator('#toasts').evaluate('el => el.replaceChildren()');page.screenshot(path=str(out/'polemic-angles.png'),full_page=True)
+                capture(page,out/'polemic-angles.png')
                 check('Refreshing angles uses actual voice and intent inputs without rebuilding the graph')
                 page.get_by_role('button',name='Take this angle',exact=True).click()
                 page.get_by_role('button',name='Develop outline',exact=True).first.click()

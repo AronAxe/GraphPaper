@@ -1,5 +1,9 @@
 """Actual graph UI interactions; synthetic data, no AI or user installation."""
 from playwright.sync_api import expect
+try:
+    from .ui_capture import capture
+except ImportError:
+    from ui_capture import capture
 
 
 def exercise(page,check,out,dense=True):
@@ -13,6 +17,8 @@ def exercise(page,check,out,dense=True):
     assert page.evaluate('''async () => {const r=await fetch('/static/assets/graph-paper.webp');return r.ok && (await r.blob()).size>20000;}''')
     assert page.evaluate(r'''() => {const side=document.querySelector('.sidebar'),style=getComputedStyle(side),rgb=style.backgroundColor.match(/\d+/g).map(Number);return style.backgroundBlendMode.includes('luminosity') && rgb[2]>=rgb[0] && getComputedStyle(side,'::before').pointerEvents==='none' && getComputedStyle(side,'::after').pointerEvents==='none';}''')
     check('Actual scanned graph paper retains its grid in a cool-gray sidebar with non-interactive pencil accents')
+    assert page.evaluate('''() => {const input=document.querySelector('#graph-search'),icon=document.querySelector('.gs-toolbar .graph-search>.icon');return input.getBoundingClientRect().left+parseFloat(getComputedStyle(input).paddingLeft)>=icon.getBoundingClientRect().right+4;}''')
+    check('Graph search text has clear spacing after its search icon')
     page.wait_for_function('() => gsHubData()?.project_version === state.p.version && !GS.hubs.loading')
     initial_calls=page.evaluate('() => state.p.usage.calls')
     original_graph=page.evaluate('() => JSON.stringify(state.p.graph)')
@@ -43,8 +49,7 @@ def exercise(page,check,out,dense=True):
     check('Keyboard hub navigation clears display filters, focuses one hop and centers the chosen idea')
     page.get_by_role('button',name='Reset filters',exact=True).click()
     page.get_by_role('button',name='Clear graph selection',exact=True).click()
-    page.locator('#toasts').evaluate('el => el.replaceChildren()')
-    page.screenshot(path=str(out/'god-nodes.png'),full_page=True)
+    capture(page,out/'god-nodes.png')
     page.locator('[data-action="gs-hubs-toggle"]').click()
     before=page.evaluate('() => JSON.stringify(state.p.graph)')
     pose=page.evaluate('() => ({yaw:GS.view.yaw, x:document.querySelector("[data-node]").getAttribute("transform")})')
@@ -150,9 +155,7 @@ def exercise(page,check,out,dense=True):
     check('Selecting another idea cannot silently discard an unsaved inspector edit')
     page.get_by_role('button',name='Clear graph selection',exact=True).click()
     page.get_by_role('button',name='3D',exact=True).click()
-    page.evaluate('window.scrollTo(0,0)');page.wait_for_timeout(150)
-    page.locator('#toasts').evaluate('el => el.replaceChildren()')
-    page.screenshot(path=str(out/'graph-studio.png'),full_page=True)
+    capture(page,out/'graph-studio.png')
     if dense:
         graph={'nodes':[{'id':f'd{i}','label':('Needle in the archive' if i==599 else f'Concept {i}'),'kind':['claim','theme','evidence','concept'][i%4],'community':i%8} for i in range(600)],'edges':[{'id':f'l{i}','source':f'd{i%599}','target':f'd{(i*7+1)%599}','relation':['supports','contradicts','cites','leads_to','questions','related_to'][i%6]} for i in range(1500)]}
         page.evaluate('''async graph => {state.p=await api('/projects/'+state.p.id+'/graph/import',graph);GS.positions={};GS.view.fit=true;render();}''',graph)
@@ -162,8 +165,8 @@ def exercise(page,check,out,dense=True):
         assert page.evaluate('() => state.p.graph.nodes.length')==600
         expect(page.locator('.gs-hub-list button')).to_have_count(10)
         assert page.evaluate('() => !gsHubData().nodes.some(n=>n.id==="d599")')
-        page.screenshot(path=str(out/'dense-overview.png'),full_page=True)
-        page.screenshot(path=str(out/'dense-hubs.png'),full_page=True)
+        capture(page,out/'dense-overview.png')
+        capture(page,out/'dense-hubs.png')
         page.locator('#graph-search').fill('Needle in the archive')
         expect(page.get_by_role('button',name='Needle in the archive',exact=True)).to_be_visible()
         page.get_by_role('button',name='Needle in the archive',exact=True).click()
@@ -187,6 +190,31 @@ def exercise(page,check,out,dense=True):
         page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && !GS.hubs.loading')
         expect(page.locator('.gs-hub-list button')).to_have_count(10)
         check('Hub lookup failures show a recoverable error with an explicit retry')
+        # A request that completes while Home is open must not leave the same
+        # unchanged project with a permanently loading cache when reopened.
+        home_id=page.evaluate('() => state.p.id')
+        page.evaluate('''() => {
+            const original=window.fetch;
+            const held=new Promise(resolve=>{window.releaseHomeHubs=resolve;});
+            window.heldHomeHubs=false;window.homeHubRequestSettled=false;
+            window.fetch=async (...args)=>{
+                const response=await original(...args);
+                if(String(args[0]).endsWith('/graph/god-nodes?limit=10')){
+                    window.fetch=original;window.heldHomeHubs=true;await held;
+                }
+                return response;
+            };
+            gsLoadHubs(true).finally(()=>{window.homeHubRequestSettled=true;});
+        }''')
+        page.wait_for_function('() => window.heldHomeHubs')
+        page.locator('[data-action="home"]').click()
+        expect(page.locator('.welcome')).to_be_visible()
+        page.evaluate('() => window.releaseHomeHubs()')
+        page.wait_for_function('() => window.homeHubRequestSettled')
+        page.locator(f'[data-action="open-project"][data-id="{home_id}"]').click()
+        page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && gsHubData()?.project_version === state.p.version && !GS.hubs.loading')
+        expect(page.locator('.gs-hub-list button')).to_have_count(10)
+        check('Leaving for Home during a hub request cannot leave the reopened project stuck loading')
         previous_id=page.evaluate('''async () => {const id=state.p.id;const empty=await api('/projects',{title:'Empty hub test',mode:'nonfiction'});await setProject(empty,'graph');return id;}''')
         page.wait_for_function('() => gsHubData()?.graph_nodes === 0 && !GS.hubs.loading')
         page.locator('[data-action="gs-hubs-toggle"]').click()

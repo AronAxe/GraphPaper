@@ -1,5 +1,9 @@
 """Reusable real-interface checks. Synthetic voice; no paid model or private material."""
 from playwright.sync_api import expect
+try:
+    from .ui_capture import capture
+except ImportError:
+    from ui_capture import capture
 
 
 def exercise(page,check,out,native=False):
@@ -29,7 +33,7 @@ def exercise(page,check,out,native=False):
     page.get_by_role('button',name='Choose a saved voice',exact=True).click()
     page.locator('.voice-item').filter(has_text='Power and wit').click()
     page.wait_for_selector('.voice-graph')
-    page.screenshot(path=str(out/'reusable-voice.png'))
+    capture(page,out/'reusable-voice.png')
     if not native:
         with page.expect_download() as download:page.get_by_role('button',name='Export voice',exact=True).click()
         download.value.save_as(str(out/'synthetic-voice.json'))

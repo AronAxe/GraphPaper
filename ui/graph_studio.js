@@ -10,6 +10,14 @@ function gsDefaults(){return {mode:'3d',yaw:.28,pitch:-.15,zoom:1,panX:0,panY:0,
 function gsEnsure(){if(!state.p)return;if(GS.pid===state.p.id)return;GS.pid=state.p.id;GS.view=gsDefaults();GS.positions=Object.create(null);GS.dirty=false;GS.linkFrom=null;GS.canUndo=false;GS.drag=null;GS.hubs={key:'',data:null,loading:false,error:''};GS.hubRequest++;GS.hubsOpen=false;GS.centerOn=null;try{const saved=JSON.parse(storage.getItem('graphpaper.spatial.'+GS.pid)||'null');if(saved){for(const key of ['yaw','pitch','zoom','panX','panY','spread'])if(Number.isFinite(saved.view?.[key]))GS.view[key]=GraphMath.clamp(saved.view[key],key==='zoom'?.12:-1e5,key==='zoom'?5:1e5);GS.view.spread=GraphMath.clamp(GS.view.spread,.5,3);GS.view.mode=saved.view?.mode==='2d'?'2d':'3d';GS.view.showHubs=saved.view?.showHubs!==false;GS.view.fit=false;for(const [id,p] of Object.entries(saved.positions||{}).slice(0,5000))if(['x','y','z'].every(k=>Number.isFinite(p[k])&&Math.abs(p[k])<1e6))GS.positions[id]=p;}}catch{}const pid=GS.pid;api('/projects/'+pid+'/graph/edit-status').then(s=>{if(GS.pid===pid){GS.canUndo=s.can_undo;const b=$('[data-action="gs-undo"]');if(b)b.disabled=!GS.canUndo||busy();}}).catch(()=>{});}
 function gsHubKey(){return state.p?state.p.id+':'+state.p.version:'';}
 function gsHubData(){return GS.hubs.key===gsHubKey()?GS.hubs.data:null;}
+function gsCurrentHubRequest(request,key,pid){
+ if(request!==GS.hubRequest)return false;
+ if(key===gsHubKey()&&GS.pid===pid)return true;
+ // Home does not change GS.pid. Drop only this abandoned loading entry so
+ // reopening the unchanged project can fetch again; never clear a newer one.
+ if(GS.hubs.key===key)GS.hubs={key:'',data:null,loading:false,error:''};
+ return false;
+}
 function gsHubsContent(){
  const hubs=GS.hubs,data=gsHubData();
  if(hubs.loading||hubs.key!==gsHubKey())return '<p class="gs-hub-status" role="status">Finding the most connected ideas…</p>';
@@ -32,11 +40,11 @@ async function gsLoadHubs(force=false){
  GS.hubs={key,data:null,loading:true,error:''};gsUpdateHubs();
  try{
   const data=await api('/projects/'+pid+'/graph/god-nodes?limit=10');
-  if(request!==GS.hubRequest||key!==gsHubKey()||GS.pid!==pid)return;
+  if(!gsCurrentHubRequest(request,key,pid))return;
   if(data.project_version!==version)throw new Error('The saved graph changed. Reopen this project to refresh its hubs.');
   if(!Array.isArray(data.nodes)||data.nodes.some(n=>!n||typeof n.id!=='string'||typeof n.label!=='string'||!Number.isInteger(n.degree)||n.degree<1))throw new Error('The hub ranking could not be read. Try again.');
   GS.hubs={key,data:{...data,nodes:data.nodes.slice(0,10)},loading:false,error:''};
- }catch(error){if(request!==GS.hubRequest||key!==gsHubKey()||GS.pid!==pid)return;GS.hubs={key,data:null,loading:false,error:error.message||'Could not load God nodes. Try again.'};}
+ }catch(error){if(!gsCurrentHubRequest(request,key,pid))return;GS.hubs={key,data:null,loading:false,error:error.message||'Could not load God nodes. Try again.'};}
  gsUpdateHubs();gsRequestDraw();
 }
 function gsExploreHub(id){gsGuard(()=>{

@@ -17,6 +17,7 @@ from graphpaper.server import create_app
 from graphpaper.models import Settings
 from tests.conftest import ScriptedClients, clean_humanizer_audit
 from playwright.sync_api import sync_playwright, expect
+from scripts.ui_capture import capture
 
 
 class StudioClients(ScriptedClients):
@@ -107,12 +108,12 @@ def main():
                 page.wait_for_function("() => state.p.voice_profile?.instructions?.startsWith('Use precise') && !document.querySelector('.modal')")
                 assert client.get(base).json()['voice_profile']['instructions'].startswith('Use precise')
                 report['checks'].append('Learn, inspect and edit a persistent author voice profile')
-                page.get_by_role('button',name='Your writing voice',exact=True).click();page.screenshot(path=str(out/'voice.png'),full_page=True);page.get_by_role('button',name='Close dialog',exact=True).click()
+                page.get_by_role('button',name='Your writing voice',exact=True).click();capture(page,out/'voice.png');page.get_by_role('button',name='Close dialog',exact=True).click()
                 page.get_by_role('button',name='Project folder',exact=True).click();info=client.get(base+'/workspace').json()
                 (Path(info['inbox'])/'Evidence'/'research.md').write_text('A source with a specific factual claim.',encoding='utf-8')
                 page.get_by_role('button',name='Import files now',exact=True).click()
                 page.wait_for_timeout(500);assert len(client.get(base).json()['sources'])==2
-                page.screenshot(path=str(out/'folder.png'),full_page=True);page.get_by_role('button',name='Close dialog',exact=True).click()
+                capture(page,out/'folder.png');page.get_by_role('button',name='Close dialog',exact=True).click()
                 report['checks'].append('Project folder import and automatic source ownership')
                 (Path(info['inbox'])/'Voice'/'second-voice.txt').write_text('Another representative piece of my writing. '*30)
                 page.locator('.nav-link[data-tab="sources"]').click()
@@ -129,7 +130,7 @@ def main():
                 page.get_by_text('Humanizer v4 · 26 patterns',exact=True).click()
                 expect(page.get_by_text('1 of 1 manuscript sections reviewed',exact=False)).to_be_visible()
                 assert client.get(base).json()['polish']['method']['stages']==['rewrite','audit','fidelity']
-                page.screenshot(path=str(out/'humanizer.png'),full_page=True)
+                capture(page,out/'humanizer.png')
                 page.get_by_role('button',name='Accept this edit',exact=True).click();expect(page.locator('.modal')).to_have_count(0);expect(page.locator('#manuscript')).to_have_value('the measured value was 12.5% [S2].')
                 report['checks'].append('Humanizer proposal, side-by-side comparison and explicit acceptance')
                 page.locator('#manuscript').fill('It is important to note that another point remains unchanged.');page.wait_for_timeout(800)
@@ -139,7 +140,7 @@ def main():
                 report['checks'].append('Separate deslopping pass and non-destructive rejection')
                 page.locator('[data-action="settings"]').click();page.locator('#s-provider').select_option('codex')
                 assert page.locator('#s-model').input_value()==''
-                page.screenshot(path=str(out/'codex.png'),full_page=True);page.get_by_role('button',name='Save connections',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
+                capture(page,out/'codex.png');page.get_by_role('button',name='Save connections',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 assert client.get('/api/settings').json()['provider']=='codex'
                 report['checks'].append('Codex subscription provider selectable without an API key')
                 page.set_viewport_size({'width':1000,'height':800});page.locator('.nav-link[data-tab="sources"]').click()

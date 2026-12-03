@@ -2,6 +2,10 @@
 import json
 from pathlib import Path
 from playwright.sync_api import expect
+try:
+    from .ui_capture import capture
+except ImportError:
+    from ui_capture import capture
 
 
 def exercise(page,check,out,native=False):
@@ -43,7 +47,7 @@ def exercise(page,check,out,native=False):
     page.locator('[data-action="s1-save-settings"]').click();expect(page.locator('.modal')).to_have_count(0)
     assert page.evaluate('() => state.settings.system_one_routing') is False
     check('Model routing remains opt-in and preserves author-selected models')
-    page.screenshot(path=str(Path(out)/'system-one.png'),full_page=True)
+    capture(page,Path(out)/'system-one.png')
     if not native:
         page.set_viewport_size({'width':1000,'height':800});page.wait_for_timeout(100)
         assert page.evaluate('() => document.documentElement.scrollWidth')<=1000

@@ -38,6 +38,7 @@ body{font-size:14px;background-image:radial-gradient(ellipse at 84% 0,#25487718,
 .gs-link-label{display:none}.gs-link-label.shown,.gs-link:hover .gs-link-label,.gs-link:focus-within .gs-link-label{display:block}
 
 /* Hubs remain ordinary-sized ideas; the ring and rank identify connectedness. */
+.gs-toolbar .graph-search{display:flex;align-items:center}.gs-toolbar .graph-search>.icon{position:static}
 .gs-hubs-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex-shrink:0;min-height:36px;padding:6px 9px;border:1px solid #6f79b480;border-radius:8px;background:#a49bef0b;color:#d8d9ff;font-size:10px;font-weight:650;white-space:nowrap}
 .gs-hubs-toggle>.icon{width:14px;height:14px;stroke-width:1.6}.gs-hubs-toggle b{font-size:9px;font-weight:600;min-width:16px;padding:1px 3px;border-radius:4px;background:#9c9aec22;color:#e5e3ff;font-variant-numeric:tabular-nums}
 .gs-hubs-toggle:hover,.gs-hubs-toggle[aria-expanded=true]{background:#9e9af128;border-color:#a8a4e7;color:#fff}.gs-hubs-toggle:focus-visible,.gs-highlight-toggle:focus-visible,.gs-hub-list button:focus-visible{outline:2px solid #b5b5ff;outline-offset:2px}
