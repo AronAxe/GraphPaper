@@ -1,0 +1,19 @@
+{
+  "checks": [
+    "Changing Science to Polemic preserves the shared discovery desk and material; Sources remains reachable",
+    "System One desk renders typed probabilities and identifies synthetic test material",
+    "An explicit author correction persists without rewriting the manuscript",
+    "Insufficient labels do not fabricate a trained preference model",
+    "Decision/feedback export includes actual judgments and evaluation metadata",
+    "Model routing remains opt-in and preserves author-selected models",
+    "Decision desk fits a smaller Windows-sized viewport"
+  ],
+  "page_errors": [],
+  "live_models": false,
+  "ok": true,
+  "library": {
+    "fixture_project": "p_6746f5bbb4de",
+    "restored_project": "p_dea6d3778490",
+    "live_jev": false
+  }
+}

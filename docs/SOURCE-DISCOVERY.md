@@ -11,6 +11,10 @@
 5. Use **Read imported text** to inspect what was added. **Fetch open full text** tries available open copies for included papers. If no complete text is accessible, the abstract stays in place and the reason is shown.
 6. Return to Sources or **Build knowledge graph**. Existing writing, voice and source files stay in the same project.
 
+![GraphPaper 0.10 source discovery with direct imports and a visible partial provider failure](images/source-discovery-v0.10.webp)
+
+*Actual application capture with synthetic test records. [Visual tour and capture provenance](VISUAL-TOUR.md).*
+
 ## Six research databases
 
 | Database | Useful for | Access in the app |

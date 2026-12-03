@@ -1,7 +1,7 @@
 # Author voice, Humanize and Deslop
 
-![Actual v0.6 original/proposed edit comparison with synthetic test prose.](images/humanizer-v0.6.webp)
-*Actual v0.6 original/proposed edit comparison with synthetic test prose. [Capture details](VISUAL-TOUR.md).*
+![Actual v0.10.0 original/proposed edit comparison with synthetic test prose.](images/humanizer-v0.10.webp)
+*Actual v0.10.0 original/proposed edit comparison with synthetic test prose. [Capture details](VISUAL-TOUR.md).*
 
 GraphPaper can use your own writing as a style reference and offer reversible prose-editing passes. These features guide generation; they do not fine-tune model weights or promise perfect imitation.
 

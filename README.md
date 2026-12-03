@@ -62,8 +62,8 @@ Sources become a navigable graph, then an angle you choose, an outline you can e
 
 1. Download the **Windows x64 ZIP** from [Releases](https://github.com/AronAxe/GraphPaper/releases/latest)—not GitHub’s “Source code” archive.
 2. Extract the entire folder and open **`GraphPaper.exe`**. Keep `_internal` beside it. **No separate Python installation is needed.**
-3. Open **Connections & settings**. Sign in with ChatGPT through Codex, or configure a supported API provider. Permit cloud processing before sending project material.
-4. Create a project, search for sources or add your own material, and begin. The included examples can be explored without model calls.
+3. Create a project, open **Find sources** or add your own material, and begin. Database search and the included examples work without an AI connection.
+4. When you want AI writing or Smart search, open **Connections & settings**. Configure your writing provider, your optional JEV connection, or both. Permit cloud processing before sending project material to a model.
 
 The portable build needs Microsoft Edge WebView2 and is currently unsigned. Existing projects live separately from the executable. [Windows setup and upgrades →](docs/WINDOWS.md)
 
@@ -81,18 +81,24 @@ The portable build needs Microsoft Edge WebView2 and is currently unsigned. Exis
 
 ## Inside GraphPaper
 
-![GraphPaper 0.9 spatial graph studio with real graph-paper sidebar](docs/images/god-nodes-v0.9.webp)
-*Actual v0.9.0 capture with the God nodes panel and gray scanned-paper sidebar. [Visual tour and capture provenance](docs/VISUAL-TOUR.md).*
+![GraphPaper 0.10 source discovery with six databases and papers added directly to sources](docs/images/source-discovery-v0.10.webp)
+*Search, inspect and add papers in the same project. Actual v0.10.0 interface with clearly labelled synthetic test records. [Find sources](docs/SOURCE-DISCOVERY.md).*
+
+![GraphPaper 0.10 spatial graph studio with real graph-paper sidebar](docs/images/god-nodes-v0.10.webp)
+*Actual v0.10.0 capture with the God nodes panel and gray scanned-paper sidebar. [Visual tour and capture provenance](docs/VISUAL-TOUR.md).*
 
 <details>
-<summary><strong>Science, writing and reusable voice graphs — v0.9 screenshots</strong></summary>
+<summary><strong>Smart search, Science, writing and reusable voices — v0.10 screenshots</strong></summary>
 
-![GraphPaper 0.9 Science research desk](docs/images/research-v0.9.webp)
+![GraphPaper 0.10 Smart search with visible JEV relevance and meaning-search follow-up](docs/images/smart-source-discovery-v0.10.webp)
+*Typed JEV judgments rank retrieved papers and can select one follow-up search. The displayed scores use controlled test responses, not a live accuracy evaluation.*
+
+![GraphPaper 0.10 Science research desk](docs/images/research-v0.10.webp)
 *Actual interface with clearly labelled synthetic workflow-test material.*
 
-![GraphPaper 0.9 writing workspace](docs/images/writing-v0.9.webp)
+![GraphPaper 0.10 writing workspace](docs/images/writing-v0.10.webp)
 
-![GraphPaper 0.9 reusable voice library](docs/images/reusable-voice-v0.9.webp)
+![GraphPaper 0.10 reusable voice library](docs/images/reusable-voice-v0.10.webp)
 *The editable voice mini-graph, with a synthetic style example. Save once, reuse across projects.*
 
 </details>

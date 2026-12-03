@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-03T22:48:24.979531+00:00",
+  "checked_at": "2026-12-03T23:04:11.867851+00:00",
   "live_metadata": true,
   "live_models": false,
   "api_keys_used": false,
@@ -147,7 +147,7 @@
       "mode": "keywords",
       "ok": true,
       "retrieved": 2,
-      "total_hits": 383743,
+      "total_hits": 383745,
       "query": "working memory",
       "capped": true,
       "identifiers": [

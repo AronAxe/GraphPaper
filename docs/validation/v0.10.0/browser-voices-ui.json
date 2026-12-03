@@ -1,0 +1,17 @@
+{
+  "checks": [
+    "Changing Science to Polemic preserves the shared discovery desk and material; Sources remains reachable",
+    "An existing voice is saved as a named graph without a model call or tone filter",
+    "Applying a graph preserves the project evidence, manuscript and graph",
+    "A second project reuses the voice without importing training pieces or spending tokens",
+    "Namespaced style/project overlay renders without changing stored evidence"
+  ],
+  "page_errors": [],
+  "live_models": false,
+  "ok": true,
+  "library": {
+    "model_calls": 0,
+    "raw_samples_copied": 0,
+    "power_language_preserved": true
+  }
+}

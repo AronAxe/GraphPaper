@@ -2,12 +2,27 @@
 
 ## Version 0.10.0 source discovery
 
-Local regression checks passed: **614 Python tests** with one Windows-only DPAPI skip, **22 agent-bundle tests plus 25 subtests**, and six graph geometry checks. Hosted browser and compiled-release results are recorded by the linked release workflows; publication remains gated on their success.
+The [0.10.0 source validation run](https://github.com/AronAxe/GraphPaper/actions/runs/47223733470) tests revision `96b7bbfd30f678a46df048a808bebf149e93c257`.
 
-The [live research API run](https://github.com/AronAxe/GraphPaper/actions/runs/47221121431) used source `4518ec03d5b446b1d78f28a351031b3d9257ce1f`, public test queries, no saved API keys and no model calls. Six of seven cases returned two usable real records: OpenAlex keywords, PubMed, arXiv, Crossref, Europe PMC and OpenAlex meaning search. Semantic Scholar returned HTTP 429 on anonymous access and is explicitly recorded as failed, not as zero matching literature. [Exact public-query results](validation/v0.10.0/scholarly-live.json).
+| Check | Recorded result |
+|---|---|
+| Linux Python 3.12 and 3.13 regression suites | 614 passed on each; Windows-only DPAPI test skipped |
+| Windows Python 3.12 and 3.13 regression suites | 615 passed on each |
+| Graph geometry tests | 6 passed on each platform |
+| Real-HTTP browser workflows | All 9 suites passed: 102 checks, no JavaScript page errors |
+| Local agent-bundle tests | 22 tests plus 25 subtests passed |
+
+The [browser summary and individual reports](validation/v0.10.0/browser-summary.json) cover source discovery in all four modes, direct imports, partial failures, full-text upgrades, draft preservation, JEV decisions, Science confirmations, graph editing, voice reuse, exports and the existing writing workflows. The [visual tour](VISUAL-TOUR.md) uses 17 actual captures from this version, with [source, artifact and image checksums](images/screenshots-v0.10.json).
+
+The live research API job in the same run used public test queries, no saved API keys and no model calls. Six of seven cases returned two usable real records: OpenAlex keywords, PubMed, arXiv, Crossref, Europe PMC and OpenAlex meaning search. Semantic Scholar returned HTTP 429 on anonymous access and is explicitly recorded as failed, not as zero matching literature. [Exact public-query results](validation/v0.10.0/scholarly-live.json).
 
 The discovery tests cover all project modes, provider syntax, incomplete responses, record identity conflicts, atomic imports, actual source scope, saved writing briefs, current-query ordering, balanced JEV sampling, PICO cache invalidation, retained decisions after budget exhaustion, and one bounded meaning-search follow-up. Controlled provider/JEV fixtures verify program behavior; they do not measure scientific judgment quality.
 
+The Windows ZIP is published only after the separate [release workflow](../.github/workflows/windows.yml) passes its source, browser, compiled-window and fresh downloaded-ZIP checks. Each [published release](https://github.com/AronAxe/GraphPaper/releases) links its exact build and validation run and archive checksum.
+
+## Historical validation
+
+The following versioned records describe earlier releases, not the current screenshot set.
 
 ## Version 0.9.0 source and browser checks
 
@@ -22,11 +37,7 @@ The [0.9.0 validation run](https://github.com/AronAxe/GraphPaper/actions/runs/47
 
 The graph checks cover ranking across the full stored graph, unique-neighbor counts, read-only API/MCP access, edits and undo, dense-graph navigation, unsaved inspector text, and responses arriving after autosave or a trip to Home. Real upstream Graphify process tests use a controlled HTTP provider to exercise directions, parallel links, quotations, source provenance, model/reasoning routing and accounting. No paid model calls or private manuscripts are used.
 
-The [visual tour](VISUAL-TOUR.md) uses actual 0.9.0 browser captures from this run; its [per-image manifest](images/screenshots-v0.9.json) records the source revision, artifact and checksums. These are source-interface captures. The Windows ZIP is published only after the separate [release workflow](../.github/workflows/windows.yml) passes compiled-window and fresh downloaded-ZIP checks; each [published release](https://github.com/AronAxe/GraphPaper/releases) links its exact build and validation run.
-
-## Historical validation
-
-The following versioned records describe earlier releases, not the current screenshot set.
+The historical [0.9.0 image manifest](images/screenshots-v0.9.json) retains the source revision, artifact and checksums for that version's actual browser captures.
 
 ## Version 0.6.0 validation
 

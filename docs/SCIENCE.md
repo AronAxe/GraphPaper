@@ -1,7 +1,7 @@
 # Science: from literature search to manuscript
 
-![Actual v0.6 research desk; these records are synthetic test fixtures.](images/research-v0.6.webp)
-*Actual v0.6 research desk; these records are synthetic test fixtures. [Capture details](VISUAL-TOUR.md).*
+![Actual v0.10.0 research desk; these records are synthetic test fixtures.](images/research-v0.10.webp)
+*Actual v0.10.0 research desk; these records are synthetic test fixtures. [Capture details](VISUAL-TOUR.md).*
 
 Source discovery is available in every project through **Find sources**. Science adds documented screening, evidence appraisal and academic writing. The default output is an **evidence-led narrative review**: real secondary research, not a fabricated new experiment.
 
