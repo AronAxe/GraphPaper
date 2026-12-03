@@ -22,6 +22,7 @@ from fastapi.testclient import TestClient
 from graphpaper.server import create_app
 from tests.conftest import ScriptedClients
 from playwright.sync_api import sync_playwright
+from scripts.ui_capture import capture
 
 
 def wait_for_completion(page, action=None):
@@ -86,11 +87,11 @@ def main():
                     page.evaluate('''() => {window.fetch=async(url,opt={})=>{let form=null,body=opt.body;if(body instanceof FormData){form=[];for(const [name,v] of body.entries()){if(v instanceof File){const bytes=new Uint8Array(await v.arrayBuffer());let binary='';for(const b of bytes)binary+=String.fromCharCode(b);form.push({name,filename:v.name,type:v.type,bytes:btoa(binary)});}else form.push({name,value:v});}body=undefined;}const r=await window.__graphpaperTestRequest({url:String(url),method:opt.method||'GET',headers:opt.headers||{},body,form});return new Response(Uint8Array.from(atob(r.body),c=>c.charCodeAt(0)),{status:r.status,headers:r.headers});};}''')
                     page.add_script_tag(content=(ROOT/'ui/app.js').read_text().replace('/static/icon.svg',icon))
                 else:page.goto(f'http://127.0.0.1:{port}/')
-                page.wait_for_selector('.welcome');page.screenshot(path=str(out/'welcome.png'),full_page=True);check('Welcome and empty state')
+                page.wait_for_selector('.welcome');capture(page,out/'welcome.png');check('Welcome and empty state')
                 page.get_by_role('button',name='The city after dark',exact=True).click();page.wait_for_selector('#graph-svg');page.wait_for_timeout(400)
                 assert page.locator('[data-node]').count()==18
                 sample_id=page.evaluate('state.p.id')
-                page.screenshot(path=str(out/'graph.png'),full_page=True);check('Illustrative graph renders with 18 nodes')
+                capture(page,out/'graph.png');check('Illustrative graph renders with 18 nodes')
                 page.locator('[data-node]').first.click();page.wait_for_selector('.evidence-card h3')
                 page.get_by_role('button',name='Pin idea',exact=True).click();page.wait_for_timeout(800)
                 # Autosave is debounced; await actual persistence rather than
@@ -105,7 +106,7 @@ def main():
                 check('Inspect graph node and persist pin')
                 page.get_by_role('button',name='Find a path',exact=True).click();page.get_by_role('button',name='Find path',exact=True).click();page.wait_for_selector('#graph-svg');check('Path query and highlight')
                 page.locator('.nav-link[data-tab="angles"]').click();page.wait_for_selector('.angle-card')
-                page.screenshot(path=str(out/'angles.png'),full_page=True)
+                capture(page,out/'angles.png')
                 page.locator('[data-action="edit-angle"]').first.click();page.locator('#a-title').fill('Darkness as a public good');page.get_by_role('button',name='Save & select',exact=True).click();page.wait_for_selector('.angle-card.selected');check('Edit and select an angle')
                 page.locator('.nav-link[data-tab="outline"]').click();page.locator('[data-outline="purpose"]').first.fill('A revised opening purpose.');page.wait_for_timeout(800)
                 page.locator('[data-action="move-section"][data-offset="1"]').first.click();page.wait_for_timeout(800);check('Edit and reorder outline')
@@ -114,7 +115,7 @@ def main():
                 assert client.get('/api/projects/'+sample_id).json()['draft'].endswith('A manually edited ending.')
                 assert 'A manually edited ending.' in page.locator('#draft-preview').inner_text()
                 assert page.locator('#draft-preview .draft-references li').count() > 0
-                page.screenshot(path=str(out/'writing.png'),full_page=True);check('Manuscript autosave and safe live preview')
+                capture(page,out/'writing.png');check('Manuscript autosave and safe live preview')
                 page.locator('.citation').first.click();page.wait_for_selector('.source-text');page.get_by_role('button',name='Close dialog',exact=True).click();check('Clickable source references')
                 page.get_by_role('button',name='Version history',exact=True).click();page.wait_for_selector('.version-item');page.get_by_role('button',name='Read',exact=True).first.click();page.get_by_role('button',name='Restore this version',exact=True).click();page.wait_for_selector('#manuscript');check('Read and restore earlier version')
                 page.get_by_role('button',name='Export draft',exact=True).click();page.wait_for_selector('.export-options')
@@ -166,10 +167,10 @@ def main():
                 page.get_by_role('button',name='Write draft',exact=True).first.click();wait_for_completion(page, 'draft')
                 page.get_by_role('button',name='Story ledger',exact=True).click();page.wait_for_selector('.source-text');assert 'Mira' in page.locator('.source-text').inner_text();page.get_by_role('button',name='Close dialog',exact=True).click();check('Fiction from premise, scene generation and continuity ledger')
                 page.locator(f'[data-action="open-project"][data-id="{sample_id}"]').click();page.wait_for_selector('#graph-svg')
-                page.get_by_role('button',name='Switch theme',exact=True).click();page.wait_for_timeout(500);page.screenshot(path=str(out/'light.png'),full_page=True);check('Light theme')
+                page.get_by_role('button',name='Switch theme',exact=True).click();page.wait_for_timeout(500);capture(page,out/'light.png');check('Light theme')
                 page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(300)
                 width=page.evaluate('document.documentElement.scrollWidth');assert width<=393,f'Mobile overflow: {width}'
-                page.screenshot(path=str(out/'mobile.png'),full_page=True);check('Responsive 390px layout without horizontal overflow')
+                capture(page,out/'mobile.png');check('Responsive 390px layout without horizontal overflow')
                 assert not report['page_errors'],report['page_errors']
                 report['ok']=True
             except Exception:

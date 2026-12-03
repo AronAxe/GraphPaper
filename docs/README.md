@@ -2,7 +2,7 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.8.1**. Humanize now checks 26 contextual writing patterns, audits its first rewrite, and makes a final revision when needed. Connect a local agent to the same writing tools, inspect cited manuscripts, and save PDF or Word drafts. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.8.1.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.9.0**. Find the graph’s main hubs through **God nodes**, jump to their neighborhoods, and work against a cool gray paper sidebar. This version bundles Graphify 0.9.125 and exposes hub discovery to local agents. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.9.0.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
@@ -32,7 +32,7 @@ These guides cover **GraphPaper 0.8.1**. Humanize now checks 26 contextual writi
 | Guide | Covers |
 |---|---|
 | [Projects and sources](PROJECTS-AND-SOURCES.md) | Uploads, source roles, project Inbox, local storage and backups |
-| [Spatial graph studio](GRAPH-STUDIO.md) | 3D/2D, orbit/pan/zoom, density, connection styles, node/edge editing and undo |
+| [Spatial graph studio](GRAPH-STUDIO.md) | God nodes, 3D/2D, orbit/pan/zoom, density, connection styles, node/edge editing and undo |
 | [Graph exploration and JEV](GRAPH-AND-JEV.md) | Extraction, Graphify, evidence status, paths, pins and bounded typed decisions |
 | [System One](SYSTEM-ONE.md) | Decision receipts, source selection, fidelity repair, research triage, feedback, local preference learning and approved routing |
 | [Reusable voice graphs](VOICE-GRAPHS.md) | Save a voice once, train separately, edit its graph, reuse it and inspect overlays |
@@ -41,7 +41,7 @@ These guides cover **GraphPaper 0.8.1**. Humanize now checks 26 contextual writi
 
 ## Try it without model calls
 
-Open **The city after dark**, the included illustrative example. Explore the Graph tab: drag the background to orbit, Shift-drag to pan, and scroll to zoom. Click a node or connection to inspect and edit it. Try **Focus here**, then **Reset filters**. Manual graph editing does not call a model.
+Open **The city after dark**, the included illustrative example. Explore the Graph tab: drag the background to orbit, Shift-drag to pan, and scroll to zoom. Open **God nodes** and choose a hub to see its immediate neighborhood. Click a node or connection to inspect and edit it. Try **Focus here**, then **Reset filters**. Hub discovery and manual graph editing do not call a model.
 
 Next, open Angles, edit a thesis and explore Outline and Write. These are your editorial decisions. Model calls start only when you explicitly run a generation or analysis action. Opening the **System One** desk only reads saved results; **Evaluate current work** explicitly runs JEV after provider configuration and consent.
 

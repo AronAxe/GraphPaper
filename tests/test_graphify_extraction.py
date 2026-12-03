@@ -3,7 +3,7 @@ import threading
 import time
 import pytest
 from graphpaper.models import Graph,Node,Project,Settings
-from graphpaper.graphify_worker import probe
+from graphpaper.graphify_worker import PINNED_VERSION,probe
 from .graphify_fixtures import FixtureClients,fixture_settings,add_sources
 
 
@@ -42,6 +42,82 @@ def test_public_graphify_action(client,app):
     assert any(n['source_ids'] for n in p['graph']['nodes'])
     assert all(n['status']=='imported' for n in p['graph']['nodes'])
     assert app.state.store.settings()==settings
+
+
+def test_public_graphify_semantic_schema_through_http_provider(client,app,monkeypatch):
+    """The real CLI keeps parallel relations, direction and exact attribution."""
+    import graphpaper.graphify_adapter as adapter
+    from graphpaper.providers import Clients
+    from .graphify_http_fixture import FixtureServer
+
+    quote='Eva maintains the Observatory.'
+    funding_quote='A research grant funds the Observatory.'
+    response={'nodes':[
+        {'id':'eva','label':'Éva','kind':'person','file_type':'document',
+            'source_file':'source-0001.md','description':quote,'quote':quote},
+        {'id':'observatory','label':'Observatory','kind':'place','file_type':'document',
+            'source_file':'source-0001.md','source_files':['source-0001.md','source-0002.md']},
+        {'id':'grant','label':'Research grant','file_type':'document','source_file':'source-0002.md'}],
+        'edges':[
+            {'source':'eva','target':'observatory','relation':'maintains','confidence':'EXTRACTED',
+                'source_file':'source-0001.md','reason':quote,'quote':quote},
+            {'source':'eva','target':'observatory','relation':'visits','confidence':'INFERRED',
+                'source_file':'source-0001.md','quote':'An invented visit absent from the source.'},
+            {'source':'observatory','target':'eva','relation':'maintained_by','confidence':'EXTRACTED',
+                'source_file':'source-0001.md','evidence':[{'quote':quote}]},
+            {'source':'grant','target':'observatory','relation':'funds','confidence':'EXTRACTED',
+                'source_file':'source-0002.md','quote':funding_quote}],
+        'hyperedges':[{'id':'project','label':'Observatory project','nodes':['eva','observatory','grant'],
+            'relation':'participate_in','source_file':'source-0001.md'}]}
+    raw_results=[]
+    original_load=adapter.load_graph
+
+    def capture_output(path,workspace):
+        raw=original_load(path,workspace)
+        raw_results.append(raw)
+        return raw
+
+    monkeypatch.setattr(adapter,'load_graph',capture_output)
+    with FixtureServer(graph=response) as provider:
+        pid=prepare(client,app)
+        app.state.runner.clients_factory=Clients
+        settings=fixture_settings().model_copy(update={'base_url':provider.url})
+        app.state.store.set_settings(settings.model_dump())
+        job=client.post('/api/projects/'+pid+'/jobs',json={'action':'graph'}).json()
+        result=wait_for_job(client,job['id'])
+        assert result['state']=='completed',result
+        project=client.get('/api/projects/'+pid).json()
+        graph=project['graph'];nodes={n['id']:n for n in graph['nodes']}
+        edges={(e['source'],e['target'],e['relation']):e for e in graph['edges']}
+        sources={s['title']:s for s in project['sources']}
+        assert nodes['eva']['label']=='Éva' and nodes['eva']['kind']=='person'
+        assert nodes['eva']['description']==quote
+        assert nodes['eva']['source_ids']==[sources['Operations']['id']]
+        assert set(nodes['observatory']['source_ids'])=={sources['Operations']['id'],sources['Funding']['id']}
+        assert nodes['grant']['source_ids']==[sources['Funding']['id']]
+        assert set(edges)=={('eva','observatory','maintains'),('eva','observatory','visits'),
+            ('observatory','eva','maintained_by'),('grant','observatory','funds')}
+        assert edges['eva','observatory','maintains']['description']==quote
+        assert edges['eva','observatory','visits']['evidence']==[]
+        for key,source_title,expected in [
+            (('eva','observatory','maintains'),'Operations',quote),
+            (('observatory','eva','maintained_by'),'Operations',quote),
+            (('grant','observatory','funds'),'Funding',funding_quote)]:
+            evidence=edges[key]['evidence']
+            assert len(evidence)==1 and evidence[0]['verified'] is True
+            assert evidence[0]['source_id']==sources[source_title]['id']
+            assert evidence[0]['quote']==expected
+            assert sources[source_title]['text'][evidence[0]['start']:evidence[0]['end']]==expected
+        assert all(item['status']=='imported' for item in [*nodes.values(),*edges.values()])
+        assert len(raw_results)==1 and raw_results[0]['multigraph'] is True
+        assert 'edges' in raw_results[0]
+        assert graph['coverage']['runtime_version']==PINNED_VERSION
+        assert graph['coverage']['hyperedge_count']==1
+        assert any('pairwise edges' in warning for warning in graph['warnings'])
+        assert graph['coverage']['model_requests']==project['usage']['calls']==len(provider.requests)>0
+        assert all(r['model']=='extract-fixture' and r['reasoning_effort']=='high' for r in provider.requests)
+        assert all('voice sample' not in str(r).lower() for r in provider.requests)
+        assert app.state.store.settings()==settings.model_dump()
 
 
 @pytest.mark.parametrize('behavior',['malformed','error'])

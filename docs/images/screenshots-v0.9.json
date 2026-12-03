@@ -1,0 +1,110 @@
+{
+  "version": "0.9.0",
+  "source_revision": "ae561e58f2c395fa7a1755f1195b8a09e7669ecd",
+  "validation_run": "https://github.com/AronAxe/GraphPaper/actions/runs/47012542233",
+  "artifact_id": 15676001327,
+  "artifact_sha256": "6d94ddbdf384bb3c6941a900f86816a007e9a420b64d0342a036134d98d3d0c0",
+  "capture_kind": "Actual Chromium interface served by the application over loopback HTTP on a GitHub-hosted runner",
+  "material": "Included illustrative project and clearly synthetic test fixtures; no private manuscripts or accounts",
+  "processing": "Natural notification expiry and live-interface scrolling before capture; WebP format conversion only, no retouching, image generation or compositing",
+  "images": {
+    "god-nodes-v0.9.webp": {
+      "capture": "graph-studio/god-nodes.png",
+      "width": 1580,
+      "height": 1623,
+      "original_sha256": "05274bf6da097a171245e7a9686dc53fd305e37d635f38a885dae1e8eb0c0f72",
+      "webp_sha256": "4ad0280f56c3052405d1ec693a61f9a98eed3f729ccbaa62103fb272e7d04b10"
+    },
+    "dense-graph-v0.9.webp": {
+      "capture": "graph-studio/dense-overview.png",
+      "width": 1580,
+      "height": 1678,
+      "original_sha256": "2809f0deafd2ca34b62385b12c55cf771dd3712c22085907b19ac02401703670",
+      "webp_sha256": "076807f9411238226e04a4a38d293106f0f2e2b0bb6b17ebda8bc1bd8369cd02"
+    },
+    "angles-v0.9.webp": {
+      "capture": "ui/angles.png",
+      "width": 1440,
+      "height": 1418,
+      "original_sha256": "9535fc1b69118754920295e39dd8560e5cd0bcf7204cc714b50b6070dcd212d7",
+      "webp_sha256": "efb412652064d957436d38f044bfea764ae9d5a7af525944aa024390908791fe"
+    },
+    "writing-v0.9.webp": {
+      "capture": "ui/writing.png",
+      "width": 1440,
+      "height": 1761,
+      "original_sha256": "ef641949954647a1d22667cc776567d91735d53bdb367d441d472beb2278bdb2",
+      "webp_sha256": "1e59a198f61cf7f2b4b5f344d90c20579f869d46d4f90e94f3179e864407202f"
+    },
+    "reusable-voice-v0.9.webp": {
+      "capture": "voices-ui/reusable-voice.png",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "cbbd1b9657f6c11836c4a13c0e392cb2a7bfa65e569a92bbd360cacc177f16dd",
+      "webp_sha256": "ebceb50820df100f1305d08c5e5680ffab81c8cc210ef9a11cece514d0fa5196"
+    },
+    "research-v0.9.webp": {
+      "capture": "science-ui/research.png",
+      "width": 1440,
+      "height": 1083,
+      "original_sha256": "13e752379e2a5c874f8cc8f773be286912c043f948f5972e94879f918d2798a9",
+      "webp_sha256": "9b79ee75a13ebc79b58cb592fe53036b28ff9566254cf4becdd060a238f5da4c"
+    },
+    "evidence-v0.9.webp": {
+      "capture": "science-ui/evidence.png",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "c2b0857663d98dd9b670243b52b64028d3b8d0b56d4c9c2cd46e5631b66db3a5",
+      "webp_sha256": "7290890da69ec8d31ef2ba6bbff8c3adbabb257319d2325ae627d0425fcd178b"
+    },
+    "apa-preview-v0.9.webp": {
+      "capture": "science-ui/apa-preview.png",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "5c07c26f85e4ceb8dfcc433c87b88fdfac310b4272d855cd05971e1b2e4bcce6",
+      "webp_sha256": "1ff74b0ac0039ed1b6133b9b38616f6af87abd076eff8fe129fff240eda782fe"
+    },
+    "reasoning-v0.9.webp": {
+      "capture": "science-ui/reasoning.png",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "a8f2b3b80c481851c9c9e015de8cfd2c726e431127d1ff8f0e1a47535f417816",
+      "webp_sha256": "4b177ca70bdc074779a9c9f71771e00fcdc96256c921b320423b18e6d0ea5d9e"
+    },
+    "graphify-settings-v0.9.webp": {
+      "capture": "graphify-ui/graphify-settings.png",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "c98c2b4ab58eaa1aa841985fd0ed83b9928c053ab214263b08c4476352adef2d",
+      "webp_sha256": "6cc0f02f25b5931d83c2f397f0288e2473b64318bed277a68c9138390a016da2"
+    },
+    "folder-v0.9.webp": {
+      "capture": "studio/folder.png",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "66a7f7e0cc2e3e02f5ba270bb578064b12a5707ca70b4261d64820bfab671e13",
+      "webp_sha256": "b8309733a90759328481546b8786348e26169903496d934203228dc6a3caeec0"
+    },
+    "humanizer-v0.9.webp": {
+      "capture": "studio/humanizer.png",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "d2ac21ee0adc654134855d9de919b17154bf3d7a31a5c084bcc2a922cdeab5e9",
+      "webp_sha256": "1dab63933e01eb565215ea6aebbc7bda5492cc6e558bea10c31769f391fb2922"
+    },
+    "light-v0.9.webp": {
+      "capture": "ui/light.png",
+      "width": 1440,
+      "height": 1318,
+      "original_sha256": "7145dc0a413a5924d29bc6ffedffb9f5686e74656ef418d7a87d47b18f8a2615",
+      "webp_sha256": "81def73d68615bbc5933f5f317a14a16deab8a7da21115390338abdccc0b0ed7"
+    },
+    "system-one-v0.9.webp": {
+      "capture": "system-one-ui/system-one.png",
+      "width": 1440,
+      "height": 1349,
+      "original_sha256": "0945d4d9ff61ae566d3d0117cac5e9865c32eb2cd1f292252165be5da6983b23",
+      "webp_sha256": "c1d49164afdc006e7deb0846d46d114fcbacccb4ab571599427010793e212932"
+    }
+  }
+}

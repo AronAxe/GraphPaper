@@ -11,13 +11,13 @@ import os
 from pathlib import Path
 import sys
 
-PINNED_VERSION = '0.9.80'
+PINNED_VERSION = '0.9.125'
 
 
 def probe() -> dict:
     # Do not import graphify.llm for a probe: its tokenizer can initialize a
     # download. Availability checks must not spend tokens or fetch model data.
-    required = ['graphifyy','openai','tiktoken','networkx','numpy','rapidfuzz','tree-sitter']
+    required = ['graphifyy','openai','tiktoken','networkx','numpy','rapidfuzz','pyyaml','tree-sitter']
     versions={}; missing=[]
     for name in required:
         try: versions[name]=importlib.metadata.version(name)

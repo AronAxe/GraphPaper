@@ -47,6 +47,7 @@ Use `agent/graphpaper_mcp.py` for the script path in the Windows build. For clie
 > Open my polemic in GraphPaper. Read the brief and the sources cited in the draft. Flag any mismatches before changing the prose. Save a Word copy when the citations are ready.
 
 - Start with `list_projects`. Use `read_project` to inspect the draft, outline, angles, sources, graph, or editorial review. Use `read_source` for the underlying passage.
+- Use `god_nodes(project_id, limit=10)` to find hubs across the entire saved writing graph, including nodes outside the current display. It returns node IDs, labels, distinct-neighbor counts, centrality, community and source IDs, plus the project version. Use those actual IDs with `read_project` and `graph_path`. This is a local read operation, available with `--read-only`; it makes no model calls. Connectivity is a navigation aid, not evidence strength. Limits are 1–50.
 - Use the latest version returned by `read_project` for edits. If GraphPaper reports a conflict, reconcile the draft with the newer version before saving again.
 - Use `start_job` only for authorized model actions, then poll `job_status` with the returned ID. GraphPaper uses its configured provider and account for those actions.
 - Use `export_manuscript` to save PDF, Word, or other supported exports to the configured folder. A filename stem like `my-article` creates `my-article.pdf` for a PDF export. Pick a new name if the file already exists.

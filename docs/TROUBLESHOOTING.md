@@ -43,7 +43,7 @@ A network timeout can represent a request the provider already processed. The ap
 
 ## External Graphify and JEV requests
 
-**Adapter expects Graphify 0.9.80:** clear **Custom Graphify executable**, save connections and run **Check Graphify runtime** to use the included runtime. Keep Graphify selected as the engine. An explicit custom path overrides the bundled copy.
+**Adapter expects Graphify 0.9.125:** clear **Custom Graphify executable**, save connections and run **Check Graphify runtime** to use the included runtime. Keep Graphify selected as the engine. An explicit custom path overrides the bundled copy.
 
 **JEV exceeds the old 60,000-character limit:** use v0.6 with the request-sizing fix introduced in v0.5. The app preflights UTF-8 size, batches automatically and excludes raw voice-training articles. An oversized optional decision should now be labelled unscored, not fail the whole job. If the old exact error persists, confirm the executable version rather than weakening the brief or retraining the voice. Report provider/API failures separately.
 

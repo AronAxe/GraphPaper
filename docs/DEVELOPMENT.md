@@ -4,7 +4,7 @@ GraphPaper uses a Python backend and a bundled HTML/CSS/JavaScript interface. Or
 
 ## Set up a source environment
 
-Use Python 3.11 or newer; the existing test/build workflows target Python 3.12/3.13. Work in an isolated environment.
+Use Python 3.11.5 through 3.14; the existing test/build workflows target Python 3.12/3.13. This range matches the bundled Graphify runtime. Work in an isolated environment.
 
 ```bash
 python -m venv .venv

@@ -66,6 +66,7 @@ def test_agent_edits_graphpaper_and_exports_pdf(app, loopback, tmp_path):
             await session.initialize()
             tools = {tool.name: tool for tool in (await session.list_tools()).tools}
             assert tools["list_projects"].annotations.readOnlyHint
+            assert tools["god_nodes"].annotations.readOnlyHint
             assert "run_command" not in tools
 
             async def call(tool, **arguments):
@@ -93,6 +94,12 @@ def test_agent_edits_graphpaper_and_exports_pdf(app, loopback, tmp_path):
             assert status["state"] == "completed", status
             current = await call("read_project", project_id=project_id)
             assert current["graph_nodes"] > 0
+            hubs = await call("god_nodes", project_id=project_id, limit=1)
+            assert hubs["project_version"] == current["version"]
+            assert hubs["graph_nodes"] == current["graph_nodes"] and len(hubs["nodes"]) <= 1
+            assert hubs["method"] == "degree" and hubs["adaptation"] == "writing-concepts"
+            refused_hubs = await session.call_tool("god_nodes", {"project_id": project_id, "limit": 51})
+            assert refused_hubs.isError
             draft = f"An argument. [{source_id}]"
             await call("update_project", project_id=project_id, version=current["version"], draft=draft)
             conflict = await session.call_tool("update_project", {
@@ -119,7 +126,7 @@ def test_adapter_refuses_wrong_workspace_and_hides_mutations_in_read_only_mode(a
         async with stdio_client(config) as (read, write), ClientSession(read, write) as session:
             await session.initialize()
             names = {tool.name for tool in (await session.list_tools()).tools}
-            assert {"list_projects", "read_project", "read_source"} <= names
+            assert {"list_projects", "read_project", "read_source", "god_nodes"} <= names
             assert not {"create_project", "update_project", "start_job", "export_manuscript"} & names
             result = await session.call_tool("list_projects")
             assert result.isError and "workspace" in str(result.content)

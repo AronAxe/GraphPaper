@@ -6,6 +6,11 @@ from playwright.sync_api import expect
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from tests.graphify_http_fixture import FixtureServer
+from graphpaper.graphify_worker import PINNED_VERSION
+try:
+    from .ui_capture import capture
+except ImportError:
+    from ui_capture import capture
 
 
 def exercise(page,check,out):
@@ -25,8 +30,8 @@ def exercise(page,check,out):
         expect(page.locator('#modal-status')).to_contain_text('models loaded',timeout=15000)
         page.locator('#s-extraction_reasoning_effort').select_option('high')
         page.get_by_role('button',name='Check Graphify runtime',exact=True).click()
-        expect(page.locator('#graphify-runtime-status')).to_contain_text('Ready: Graphify 0.9.80',timeout=30000)
-        page.screenshot(path=str(out/'graphify-settings.png'))
+        expect(page.locator('#graphify-runtime-status')).to_contain_text(f'Ready: Graphify {PINNED_VERSION}',timeout=30000)
+        capture(page,out/'graphify-settings.png',modal_top=False)
         check('Graphify runtime is available through the real graphical status check')
         page.get_by_role('button',name='Save connections',exact=True).click()
         expect(page.locator('.modal')).to_have_count(0)
@@ -63,7 +68,7 @@ def exercise(page,check,out):
         assert all('PRIVATE_VOICE_FIXTURE' not in str(r) for r in provider.requests)
         check('Build graph runs the actual external Graphify worker through the selected model and effort')
         check('Only evidence sources reach inference; no second Native extraction or uncounted request')
-        page.screenshot(path=str(out/'graphify-graph.png'))
+        capture(page,out/'graphify-graph.png')
         page.get_by_role('button',name='Eva',exact=True).click()
         provenance=page.locator('.evidence-card').filter(has_text='Source-file provenance')
         expect(provenance).to_be_visible()

@@ -18,6 +18,7 @@ from graphpaper.server import create_app
 from graphpaper.providers import Clients
 from tests.science_fixtures import ScienceClients
 from playwright.sync_api import sync_playwright,expect
+from scripts.ui_capture import capture
 import uvicorn
 
 
@@ -66,7 +67,8 @@ def main():
                 expect(page.locator('#s-reasoning_effort option[value="ultra"]')).to_have_count(1)
                 page.locator('#s-model').fill('fixture-science');page.locator('#s-reasoning_effort').select_option('ultra')
                 page.locator('#s-editor_reasoning_effort').select_option('high');page.locator('#s-extraction_reasoning_effort').select_option('low')
-                page.locator('#s-reasoning_effort').scroll_into_view_if_needed();page.screenshot(path=str(out/'reasoning.png'))
+                page.get_by_role('heading',name='Reasoning depth',exact=True).evaluate("el => el.scrollIntoView({block:'start',behavior:'instant'})")
+                capture(page,out/'reasoning.png',modal_top=False)
                 page.get_by_role('button',name='Save connections',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 settings=client.get('/api/settings').json()
                 assert [settings[k] for k in ['reasoning_effort','editor_reasoning_effort','extraction_reasoning_effort']]==['ultra','high','low']
@@ -94,15 +96,15 @@ def main():
                 assert all(r['metadata']['content_scope']=='full_text' for r in client.get(base).json()['research']['records'])
                 page.get_by_role('button',name='Appraise included papers',exact=True).click();wait_job(page,'science-appraise')
                 page.get_by_role('button',name='Evidence matrix',exact=True).click();expect(page.locator('.science-table tbody tr')).to_have_count(2)
-                expect(page.locator('.science-table')).to_contain_text('uncertain');page.screenshot(path=str(out/'evidence.png'),full_page=True)
+                expect(page.locator('.science-table')).to_contain_text('uncertain');capture(page,out/'evidence.png')
                 check('Full-text retrieval and source-quoted appraisal populate the evidence matrix')
-                page.get_by_role('button',name='Papers',exact=True).click();page.screenshot(path=str(out/'research.png'),full_page=True)
+                page.get_by_role('button',name='Papers',exact=True).click();capture(page,out/'research.png')
                 page.get_by_role('button',name='Build manuscript outline',exact=True).click();wait_job(page,'science-outline');expect(page.locator('.outline-section')).to_have_count(5)
                 page.get_by_role('button',name='Write manuscript',exact=True).click();wait_job(page,'science-draft');page.wait_for_selector('#manuscript')
                 page.wait_for_function("() => document.querySelector('#manuscript')?.value.includes('## Method')");check('Scientific outline produces source-linked IMRaD manuscript and abstract')
                 page.get_by_role('button',name='APA preview',exact=True).click();page.wait_for_selector('.modal .prose')
                 text=page.locator('.modal .prose').inner_text();assert 'Example & Researcher, 2024' in text and 'References' in text and '[S1]' not in text
-                page.screenshot(path=str(out/'apa-preview.png'),full_page=True);page.get_by_role('button',name='Close dialog',exact=True).click()
+                capture(page,out/'apa-preview.png');page.get_by_role('button',name='Close dialog',exact=True).click()
                 check('APA preview resolves author-year citations and references from metadata')
                 page.get_by_role('button',name='Export',exact=True).click()
                 with page.expect_download() as download:page.get_by_role('button',name='APA Word manuscript',exact=False).click()

@@ -201,3 +201,38 @@ def path_between(graph: Graph, a: str, b: str):
         return nx.shortest_path(g, a, b)
     except (nx.NetworkXNoPath, nx.NodeNotFound):
         return []
+
+
+def god_nodes(graph: Graph, limit: int = 10) -> dict:
+    """Graphify-style degree ranking adapted to a writing graph's concepts.
+
+    Count distinct other neighbors across the complete saved graph. Upstream's
+    code-file filters would hide writing concepts; repeated/reciprocal relations
+    and self-links should not make one idea appear more widely connected.
+    This is derived navigation data, never a stored claim about importance.
+    """
+    if type(limit) is not int or not 1 <= limit <= 50:
+        raise ValueError("God-node limit must be an integer from 1 to 50.")
+    nodes = {node.id: node for node in graph.nodes}
+    neighbors = {ident: set() for ident in nodes}
+    for edge in graph.edges:
+        if edge.source != edge.target and edge.source in nodes and edge.target in nodes:
+            neighbors[edge.source].add(edge.target)
+            neighbors[edge.target].add(edge.source)
+    ranked = sorted(
+        (node for node in nodes.values() if neighbors[node.id]),
+        key=lambda node: (-len(neighbors[node.id]), node.label.casefold(), node.id),
+    )
+    denominator = max(1, len(nodes) - 1)
+    return {
+        "method": "degree", "adaptation": "writing-concepts", "limit": limit,
+        "graph_nodes": len(nodes), "graph_edges": len(graph.edges),
+        "unique_connections": sum(map(len, neighbors.values())) // 2,
+        "connected_nodes": len(ranked),
+        "nodes": [{
+            "id": node.id, "label": node.label, "degree": len(neighbors[node.id]),
+            "degree_centrality": round(len(neighbors[node.id]) / denominator, 6),
+            "community": node.community,
+            "source_ids": sorted(set(node.source_ids) | {item.source_id for item in node.evidence if item.verified}),
+        } for node in ranked[:limit]],
+    }
