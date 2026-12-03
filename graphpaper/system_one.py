@@ -210,11 +210,11 @@ not copies of private source text. No inference occurs from opening the UI.
                 state['older_receipts_omitted']=state.get('older_receipts_omitted',0)+1
         return value
 
-    def evaluate(self, stage, items, specifications, context=None, reserve=2):
+    def evaluate(self, stage, items, specifications, context=None, reserve=2, *, include_preferences=True):
         if not items or not specifications:return {}
         if not self.enabled:return {}
         context=dict(context or {})
-        if self.project is not None and self.store and getattr(self.clients.settings,'system_one_learning',True):
+        if include_preferences and self.project is not None and self.store and getattr(self.clients.settings,'system_one_learning',True):
             from .s1_learning import guidance
             corrections=guidance(self.project,self.store)
             if corrections:context['author_corrections']=corrections

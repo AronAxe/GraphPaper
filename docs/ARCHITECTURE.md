@@ -4,19 +4,18 @@ GraphPaper is a local-first desktop application with an inspectable source/evide
 
 ## Runtime structure
 
-```text
-Windows desktop window (pywebview / Edge WebView2)
-                |
-          local HTML/CSS/JS
-                |
-  session-protected loopback API (FastAPI / Uvicorn)
-                |
-   project store + bounded job runner + provider clients
-       |                |                    |
-   SQLite / folders   writing pipeline   Codex / APIs / JEV
-                           |
-                    Science adapters
-               PubMed / S2 / arXiv / Crossref / Europe PMC
+```mermaid
+flowchart TD
+  UI["Desktop and bundled UI"] --> API["Protected loopback API"]
+  Agent["Local agent CLI or MCP"] --> API
+  API --> Store["SQLite and project folders"]
+  API --> Jobs["Bounded job runner"]
+  Jobs --> Search["Source discovery"]
+  Jobs --> Write["Writing and graphs"]
+  Search --> Databases["Six scholarly databases"]
+  Search --> JEV["Optional JEV judgments"]
+  Write --> JEV
+  Write --> Models["Configured writing providers"]
 ```
 
 The desktop process holds an ephemeral loopback socket before handing it to Uvicorn. The UI is bundled; there is no frontend CDN dependency. The native bridge exposes only readiness, export and close-handshake methods, keeping native Windows objects private. A close request returns immediately to the UI thread while a worker asks the editor to finish saving.
@@ -25,13 +24,13 @@ The desktop process holds an ephemeral loopback socket before handing it to Uvic
 
 **Project:** stable ID, mode, brief, sources, graph, angles, selected direction, outline, draft, reviews, history-related state, usage and optional research workspace.
 
-**Source:** stable source ID, text, content digest, role, enabled state, URL/author metadata and ingestion warnings. Science can attach structured bibliographic metadata.
+**Source:** stable source ID, text, content digest, role, enabled state, URL/author metadata and ingestion warnings. Discovered papers can attach structured bibliographic metadata in every mode.
 
 **Graph:** typed nodes and relationships, status, evidence quotations, exact-match offsets, communities and extraction coverage. Attribution and truth are separate concepts.
 
 **Angle:** thesis/premise, hook, discovered motif, nodes/edges/sources, objections, research questions and optional JEV judgments.
 
-**Research workspace:** protocol, provider records, search logs, screening decisions, appraisal and source hashes, abstract/keywords and manuscript-specific author confirmations.
+**Research workspace:** shared search plan, provider records, actual search logs, latest discovery run and typed relevance judgments, screening decisions and source links. Science additionally uses appraisal/source hashes, manuscript abstract/keywords and author confirmations. There is one record library per project, not a second store for general source search.
 
 Pydantic validates structured state. SQLite/WAL stores project snapshots, revisions and cache; optimistic version checks prevent a stale result from quietly replacing newer edits. Project folders supplement the database rather than replacing it.
 
@@ -48,11 +47,13 @@ Pydantic validates structured state. SQLite/WAL stores project snapshots, revisi
 
 The optional automatic revision is bounded, not an open-ended agent loop. JEV judgments inform control and acceptance but are not empirical truth probabilities.
 
-## Science extension
+## Source discovery and Science
 
-`scholarly.py` calls external metadata services with bounded retrieval, rate spacing, explicit failures and provenance. Screening converts included records into project evidence sources. Full-text retrieval and uploaded-paper attachment retain content scope and source identity.
+`scholarly.py` adapts OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC with bounded responses, rate spacing, explicit failures, provider-specific query syntax and provenance. `discovery.py` coordinates independent provider calls, a 15-minute exact-query cache, cautious identifier-based deduplication and one shared research library. Current provider/query rankings are interleaved before the bounded JEV shortlist. Basic search never calls a model; smart search uses focused JEV judgments and may select one additional OpenAlex meaning search. Optional query generation is a separate action. [Search behavior](SOURCE-DISCOVERY.md).
 
-`science.py` coordinates query planning, retrieval, appraisal, scientific outline, drafting and checks. A planned query is not a completed search. The actual log constrains method reporting. Empirical mode requires author-supplied completed results. Search limits remain visible, especially for systematic/scoping claims.
+`science_routes.py` exposes version-checked plan updates, metadata correction, selected import and uploaded-paper attachment in every mode. A general writing brief is preserved. Imported papers immediately become ordinary evidence sources with stable citation IDs and explicit content scope. Whole-selection import checks enforce retraction and source-limit rules before mutation. Source passage packs retain scope and publication warnings so abstract-only material is not silently treated as a full paper.
+
+`science.py` retains scientific appraisal, outline, drafting and checks, plus compatible legacy search actions. A planned query is not a completed search. The actual log constrains method reporting. Empirical mode requires author-supplied completed results. Search limits remain visible, especially for systematic/scoping claims.
 
 `apa.py` resolves internal source IDs against metadata; `science_export.py` constructs the manuscript and research package. Submission confirmations are tied to the current manuscript/research state, not a permanent project-wide approval flag.
 
@@ -67,9 +68,12 @@ The optional automatic revision is bounded, not an open-ended agent loop. JEV ju
 | [providers.py](../graphpaper/providers.py), [reasoning.py](../graphpaper/reasoning.py), [codex.py](../graphpaper/codex.py) | Model requests, effort capabilities and Codex authentication/runtime |
 | [pipeline.py](../graphpaper/pipeline.py), [support.py](../graphpaper/support.py) | Jobs, context selection, writing/review and source checks |
 | [voice.py](../graphpaper/voice.py), [polish.py](../graphpaper/polish.py) | Style profiles and protected prose proposals |
-| [scholarly.py](../graphpaper/scholarly.py), [science.py](../graphpaper/science.py) | Live literature adapters and scientific work |
+| [scholarly.py](../graphpaper/scholarly.py), [discovery.py](../graphpaper/discovery.py) | Provider adapters, shared discovery, provenance, caching and optional JEV control |
+| [science.py](../graphpaper/science.py), [s1_science.py](../graphpaper/s1_science.py) | Scientific workflow, appraisal and typed research judgments |
+| [system_one.py](../graphpaper/system_one.py), [jev_budget.py](../graphpaper/jev_budget.py) | Typed decisions, exact-context caches, receipts and request sizing |
 | [apa.py](../graphpaper/apa.py), [science_export.py](../graphpaper/science_export.py), [export.py](../graphpaper/export.py) | Citations, manuscripts and exchange formats |
-| [server.py](../graphpaper/server.py), [studio_routes.py](../graphpaper/studio_routes.py), [science_routes.py](../graphpaper/science_routes.py) | Local API and mode-specific endpoints |
+| [server.py](../graphpaper/server.py), [studio_routes.py](../graphpaper/studio_routes.py), [science_routes.py](../graphpaper/science_routes.py) | Local API, shared discovery and mode-specific endpoints |
+| [graphpaper_mcp.py](../skills/graphpaper/scripts/graphpaper_mcp.py), [gp.py](../skills/graphpaper/scripts/gp.py) | Agent access to the same loopback backend |
 | [desktop.py](../graphpaper/desktop.py), [ui/](../ui/) | Native shell and interactive workspaces |
 
 ## Boundaries that matter
@@ -78,7 +82,7 @@ Graph view limits are distinct from stored-graph size. Character budgets are not
 
 Graphify is an optional graph engine with a bundled public runtime in Windows releases. Its external worker calls a job-scoped loopback gateway; GraphPaper routes the selected extraction provider/model/effort and records the usage. There is no duplicate Native pass. Scholarly records, preprints and abstract-only sources are not automatically validated science. Citation matching samples support; it cannot prove every inference.
 
-The application is not currently documented as a multi-user server, an MCP service or an installed agent plugin. Future integrations should preserve explicit project permission and avoid exposing credentials. [Development](DEVELOPMENT.md) and [Security](SECURITY.md) describe the corresponding checks.
+The bundled local stdio MCP adapter and agent CLI use the same protected API and project versions as the desktop. Read-only MCP mode exposes inspection without retrieval or model spending. GraphPaper is not a multi-user public server. [Agent setup](AGENT-MCP.md), [Development](DEVELOPMENT.md) and [Security](SECURITY.md) describe the corresponding boundaries.
 
 ## External Graphify runtime boundary
 

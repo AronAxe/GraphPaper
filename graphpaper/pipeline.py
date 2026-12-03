@@ -76,8 +76,16 @@ def dumps(value):
     return json.dumps(value, ensure_ascii=False, indent=1)
 
 
+def source_access(source):
+    """Keep the scope and publication warnings beside every supplied passage."""
+    metadata=source.scholarly
+    return {'content_scope':metadata.content_scope if metadata else 'user_supplied',
+            'retracted':bool(metadata and metadata.retracted),
+            'preprint':bool(metadata and metadata.preprint),'warnings':list(source.warnings)}
+
+
 def graph_fingerprint(p: Project, clients: Clients):
-    return digest(dumps({"sources": [(s.id, s.digest, s.role, s.enabled) for s in p.sources], "mode": p.mode,
+    return digest(dumps({"sources": [(s.id, s.digest, s.role, s.enabled, source_access(s)) for s in p.sources], "mode": p.mode,
                          "model": clients.settings.extraction_model or clients.settings.model}))
 
 
@@ -105,13 +113,13 @@ def build_graph(p: Project, clients: Clients, store: Store, job: Job):
         return
     for i, (source, a, b, text) in enumerate(parts):
         job.note(f"Reading {source.title} · passage {i + 1} of {len(parts)}", 5 + int(80 * i / len(parts)))
-        cachekey = digest("extract-v1|" + source.id + "|" + source.digest + "|" + source.role + "|" + p.mode + "|" + (clients.settings.extraction_model or clients.settings.model) + "|" + clients.settings.base_url + "|" + str(a))
+        cachekey = digest("extract-v2|" + source.id + "|" + source.digest + "|" + source.role + "|" + p.mode + "|" + (clients.settings.extraction_model or clients.settings.model) + "|" + clients.settings.base_url + "|" + str(a) + "|" + source.title + "|" + dumps(source_access(source)))
         cached = store.cache_get(cachekey)
         if cached:
             g = Graph.model_validate(cached)
         else:
             schema = {"nodes": [{"id": "local1", "label": "specific concept or claim", "kind": "claim|person|concept|event|character|place|theme|rule", "description": "attributed meaning, not just a keyword", "evidence": [{"quote": "verbatim substring from passage"}]}], "edges": [{"source": "local1", "target": "local2", "relation": "supports|challenges|causes|enables|contrasts_with|motivates|desires|conflicts_with|reveals|precedes|related_to", "description": "why this relationship is present", "evidence": [{"quote": "verbatim substring"}]}]}
-            prompt = f"Extract a useful, selective {'story/continuity' if p.mode == 'fiction' else 'claim/evidence'} graph. Prefer 8–25 meaningful nodes, not a node for every word. Use shared canonical labels. Extract opposing claims too. Distinguish attribution from endorsement. For unsupported interpretations, leave evidence empty. Preserve names, causal order and negation. Do not infer causality from co-occurrence. Exact quotes must occur in this passage. Return this shape:\n{dumps(schema)}\n\nSOURCE ID: {source.id}\nROLE: {source.role}\nTITLE: {source.title}\nPASSAGE:\n{text}"
+            prompt = f"Extract a useful, selective {'story/continuity' if p.mode == 'fiction' else 'claim/evidence'} graph. Prefer 8–25 meaningful nodes, not a node for every word. Use shared canonical labels. Extract opposing claims too. Distinguish attribution from endorsement. For unsupported interpretations, leave evidence empty. Preserve names, causal order and negation. Do not infer causality from co-occurrence. Exact quotes must occur in this passage. Respect the source access scope: an abstract or metadata record is not a full paper. A retraction flag permits attributed discussion, never treating the record as unqualified supporting evidence. Do not infer missing methods or results. Return this shape:\n{dumps(schema)}\n\nSOURCE ID: {source.id}\nROLE: {source.role}\nTITLE: {source.title}\nSOURCE ACCESS:\n{dumps(source_access(source))}\nPASSAGE:\n{text}"
             raw = clients.complete(BOUNDARY, prompt, role="extraction", json_mode=True)
             if not isinstance(raw.get("nodes"), list) or not isinstance(raw.get("edges"), list):
                 raise ProviderError("Extraction schema missing nodes or edges. Old graph preserved.")
@@ -243,7 +251,7 @@ def source_pack(p: Project, query: str, limit=38000, ids=None, clients=None):
         for a, b, text in chunks(s.text, 5500, 200):
             rank = sum(min(text.casefold().count(t), 5) for t in terms) + (6 if ids and s.id in ids else 0)
             rank += 10 * sum(q in text for q in anchored[s.id])
-            items.append({"source_id": s.id, "title": s.title, "role": s.role, "start": a, "end": b, "text": text, "rank": rank, "url": s.url, "published": s.published})
+            items.append({"source_id": s.id, "title": s.title, "role": s.role, "start": a, "end": b, "text": text, "rank": rank, "url": s.url, "published": s.published, **source_access(s)})
     items.sort(key=lambda x: x["rank"], reverse=True)
     chosen, size, seen = [], 0, set()
     # One passage per source first, then ranked remainder; source count may exceed budget.
@@ -434,7 +442,7 @@ class Runner:
         return next((j for j in self.jobs.values() if j.project_id == project_id and j.state in {"queued", "running"}), None)
 
     def start(self, project_id, action, instruction="", *, expected_version=None):
-        if action not in {"graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit"}:
+        if action not in {"graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit", "source-search", "source-smart-search", "source-plan", "source-rank", "source-fulltext"}:
             raise ValueError("Unknown action")
         with self.lock:
             if self.active(project_id):
@@ -460,7 +468,16 @@ class Runner:
         clients.system_one_store = self.store
         try:
             self.store.snapshot(p, "Before " + job.action)
-            if job.action.startswith('science-') or (p.mode == 'science' and job.action in {'outline','draft','review'}):
+            if job.action.startswith('source-'):
+                from . import discovery
+                if job.action in {'source-search','source-smart-search'}:
+                    discovery.search_sources(p, clients, self.store, job, smart=job.action=='source-smart-search')
+                elif job.action=='source-plan':discovery.plan_sources(p, clients, job)
+                elif job.action=='source-rank':discovery.rank_sources(p, clients, job)
+                else:
+                    from .science import fetch_fulltexts
+                    fetch_fulltexts(p, clients, self.store, job)
+            elif job.action.startswith('science-') or (p.mode == 'science' and job.action in {'outline','draft','review'}):
                 if p.mode != 'science': raise ValueError('Create a Science project for scholarly research.')
                 from . import science
                 task = job.action.removeprefix('science-')

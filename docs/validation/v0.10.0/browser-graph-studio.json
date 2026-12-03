@@ -1,0 +1,32 @@
+{
+  "checks": [
+    "Actual scanned graph paper retains its grid in a cool-gray sidebar with non-interactive pencil accents",
+    "Graph search text has clear spacing after its search icon",
+    "God nodes lists full-graph hubs and toggles restrained rank rings without changing content or making model calls",
+    "Keyboard hub navigation clears display filters, focuses one hop and centers the chosen idea",
+    "Dragging orbits true XYZ positions without changing graph content",
+    "Flat/spatial toggle, zoom and fit are functioning controls",
+    "Click/edit/save changes the stored node, preserves language, sources and manuscript",
+    "Connections have direction, distinct line patterns, editable endpoints and saved relationship types",
+    "Confirmed deletion and persistent graph-only undo work without rewriting the document",
+    "Hub rankings refresh from the saved project version after graph edits and undo",
+    "Background saves refresh hubs, reject delayed stale rankings and preserve unfinished inspector edits",
+    "Hub navigation honors the unsaved graph-inspector edit guard",
+    "Selecting another idea cannot silently discard an unsaved inspector edit",
+    "A 600-node graph is decluttered without deletion; full-graph search reaches a hidden low-degree idea",
+    "Dense-graph hubs stay available while search hides them and reveal their actual neighborhood",
+    "Hub lookup failures show a recoverable error with an explicit retry",
+    "Leaving for Home during a hub request cannot leave the reopened project stuck loading",
+    "Switching projects clears cached hubs and empty graphs show an honest empty state",
+    "Responsive graph and controls stay within 1000, 720 and 390 pixel viewports"
+  ],
+  "page_errors": [],
+  "ok": true,
+  "live_models": false,
+  "graph": {
+    "real_spatial_projection": true,
+    "manual_editing": true,
+    "synthetic_data": true,
+    "live_models": false
+  }
+}

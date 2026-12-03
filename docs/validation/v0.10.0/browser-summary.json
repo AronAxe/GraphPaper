@@ -1,0 +1,86 @@
+{
+  "version": "0.10.0",
+  "source_revision": "96b7bbfd30f678a46df048a808bebf149e93c257",
+  "validation_run": "https://github.com/AronAxe/GraphPaper/actions/runs/47223733470",
+  "real_http_browser": true,
+  "live_models": false,
+  "live_databases": false,
+  "ok": true,
+  "suite_count": 9,
+  "check_count": 102,
+  "suites": [
+    {
+      "suite": "system-one-ui",
+      "checks": 7,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-system-one-ui.json"
+    },
+    {
+      "suite": "voices-ui",
+      "checks": 5,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-voices-ui.json"
+    },
+    {
+      "suite": "science-ui",
+      "checks": 14,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-science-ui.json"
+    },
+    {
+      "suite": "studio",
+      "checks": 9,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-studio.json"
+    },
+    {
+      "suite": "ui",
+      "checks": 18,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-ui.json"
+    },
+    {
+      "suite": "polemic-ui",
+      "checks": 10,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-polemic-ui.json"
+    },
+    {
+      "suite": "graph-studio",
+      "checks": 19,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-graph-studio.json"
+    },
+    {
+      "suite": "graphify-ui",
+      "checks": 5,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-graphify-ui.json"
+    },
+    {
+      "suite": "source-discovery",
+      "checks": 15,
+      "ok": true,
+      "page_errors": [],
+      "report": "browser-source-discovery.json"
+    }
+  ],
+  "artifacts": {
+    "browser-workflows": {
+      "id": 15783855295,
+      "sha256": "941ce1bddebb7a24b50196aca1afa1b64144e17e551667391f29b32bcc5a4c38"
+    },
+    "source-discovery-browser": {
+      "id": 15780899947,
+      "sha256": "27725de25720820921ea67f95df2b11d030a319c45b20b09f0a5a9ea035b2eb1"
+    }
+  }
+}

@@ -2,12 +2,13 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.9.0**. Find the graph’s main hubs through **God nodes**, jump to their neighborhoods, and work against a cool gray paper sidebar. This version bundles Graphify 0.9.125 and exposes hub discovery to local agents. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.9.0.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.10.0**. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. Your existing graph, gray paper sidebar and bundled Graphify 0.9.125 remain available. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.10.0.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
 | You want to… | Read |
 |---|---|
+| Search a topic and add papers without uploading them again | [Find sources](SOURCE-DISCOVERY.md) |
 | See the real application before installing | [Visual tour](VISUAL-TOUR.md) |
 | Inspect JEV decisions, save corrections and configure routing | [System One decision studio](SYSTEM-ONE.md) |
 | Finish a first project | [Getting started](GETTING-STARTED.md) |
@@ -25,12 +26,13 @@ These guides cover **GraphPaper 0.9.0**. Find the graph’s main hubs through **
 | Fiction | Build characters, scenes and consequences while preserving canon | [Fiction workflow](FICTION.md) |
 | Science | Search scholarly databases, screen evidence and prepare an APA manuscript | [Science workflow](SCIENCE.md) |
 
-**Sources → Graph → Angles → Outline → Write.** Science adds a Research desk. **System One** exposes the focused judgments and policies that guide the work. In an existing project, **current mode · Change** switches writing mode without deleting the sources, graph, voice or manuscript. Review the brief and refresh affected generated work afterward.
+**Sources → Graph → Angles → Outline → Write.** Every mode has Find sources; Science adds protocol, screening and appraisal controls. **System One** exposes the focused judgments and policies that guide the work. In an existing project, **current mode · Change** switches writing mode without deleting the sources, graph, voice or manuscript. Review the brief and refresh affected generated work afterward.
 
 ## Work with your material
 
 | Guide | Covers |
 |---|---|
+| [Find sources](SOURCE-DISCOVERY.md) | Six databases, OpenAlex meaning search, JEV relevance, direct import and search logs |
 | [Projects and sources](PROJECTS-AND-SOURCES.md) | Uploads, source roles, project Inbox, local storage and backups |
 | [Spatial graph studio](GRAPH-STUDIO.md) | God nodes, 3D/2D, orbit/pan/zoom, density, connection styles, node/edge editing and undo |
 | [Graph exploration and JEV](GRAPH-AND-JEV.md) | Extraction, Graphify, evidence status, paths, pins and bounded typed decisions |

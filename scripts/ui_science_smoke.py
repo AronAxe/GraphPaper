@@ -79,12 +79,12 @@ def main():
                 pid=page.evaluate('() => state.p.id');base='/api/projects/'+pid
                 assert client.get(base).json()['mode']=='science';check('Science project opens directly on the research desk')
                 page.get_by_role('button',name='Research protocol',exact=True).click();page.locator('#rp-queries').fill('sleep AND memory')
-                for db in ['semantic_scholar','arxiv','crossref','europe_pmc']:page.locator('.rp-database[value="'+db+'"]').uncheck()
+                for db in ['openalex','semantic_scholar','arxiv','crossref','europe_pmc']:page.locator('.rp-database[value="'+db+'"]').uncheck()
                 page.locator('#rp-inclusion').fill('Studies of sleep and memory outcomes');page.locator('#rp-exclusion').fill('Unrelated outcomes')
                 for key,value in {'author_names':'Alex Example','affiliation':'Test Research Institute','funding':'No external funding','conflicts':'None declared','data_availability':'Synthetic test fixture','ethics':'Not applicable to this synthetic workflow'}.items():page.locator('#rp-'+key).fill(value)
                 page.get_by_role('button',name='Save research plan',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 check('Research protocol, search terms, eligibility and APA author declarations save')
-                page.get_by_role('button',name='Search databases',exact=True).first.click();wait_job(page,'science-search')
+                page.get_by_role('button',name='Search databases',exact=True).first.click();wait_job(page,'source-search')
                 expect(page.locator('.science-paper')).to_have_count(2);check('Database search result cards carry metadata and access labels')
                 page.get_by_role('button',name='Search log',exact=True).click();expect(page.locator('.science-search')).to_have_count(1)
                 assert 'sleep AND memory' in page.locator('.science-search').inner_text();check('Actual query, count and search status are visible in the audit log')
@@ -92,7 +92,7 @@ def main():
                 for checkbox in page.locator('.science-paper-select').all():checkbox.check()
                 page.get_by_role('button',name='Include selected',exact=True).click();page.locator('#science-reason').fill('Fits the test criteria');page.get_by_role('button',name='Save screening decision',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 assert len(client.get(base).json()['sources'])==2;check('Screened studies become correctly associated evidence sources')
-                page.get_by_role('button',name='Fetch open full text',exact=True).click();wait_job(page,'science-fulltext')
+                page.get_by_role('button',name='Fetch open full text',exact=True).click();wait_job(page,'source-fulltext')
                 assert all(r['metadata']['content_scope']=='full_text' for r in client.get(base).json()['research']['records'])
                 page.get_by_role('button',name='Appraise included papers',exact=True).click();wait_job(page,'science-appraise')
                 page.get_by_role('button',name='Evidence matrix',exact=True).click();expect(page.locator('.science-table tbody tr')).to_have_count(2)
@@ -114,6 +114,23 @@ def main():
                 for checkbox in page.locator('.science-confirm').all():checkbox.check()
                 page.get_by_role('button',name='Save author confirmations',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 response=client.get(base+'/export/submission');assert response.status_code==200,response.text[:300]
+                confirmed=client.get(base).json()
+                for label in ['Research protocol','Abstract & authors']:
+                    page.get_by_role('button',name=label,exact=True).click();page.wait_for_selector('#rp-question')
+                    page.get_by_role('button',name='Close dialog',exact=True).click()
+                    unchanged=client.get(base).json()
+                    assert unchanged['version']==confirmed['version']
+                    assert unchanged['research']['confirmation_hash']==confirmed['research']['confirmation_hash']
+                    assert unchanged['research']['acknowledgements']==confirmed['research']['acknowledgements']
+                page.locator('.nav-section [data-action="science-home"]').click()
+                page.get_by_role('button',name='Research protocol',exact=True).click();page.wait_for_selector('#rp-question')
+                page.get_by_role('button',name='Close dialog',exact=True).click()
+                unchanged=client.get(base).json()
+                assert unchanged['version']==confirmed['version']
+                assert unchanged['research']['confirmation_hash']==confirmed['research']['confirmation_hash']
+                assert client.get(base+'/export/submission').status_code==200
+                check('Reading or cancelling protocol and author dialogs does not save unchanged search settings or invalidate confirmations')
+                page.locator('.nav-section [data-tab="write"]').click();page.wait_for_selector('#manuscript')
                 page.locator('#manuscript').fill(page.locator('#manuscript').input_value()+'\n\nA further edit.')
                 page.evaluate('() => flush()');assert client.get(base+'/export/submission').status_code==400
                 check('Submission package requires author confirmation and rejects stale approval after edits')

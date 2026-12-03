@@ -1,6 +1,6 @@
 # System One decision studio
 
-GraphPaper 0.7 uses TypeSafe's **Choice, Score and Noul** judgments to select material and control work, not merely rate a finished article. The writing model still generates prose. Ordinary code owns budgets, thresholds, persistence and actions. The author owns the thesis and the final words.
+GraphPaper uses TypeSafe's **Choice, Score and Noul** judgments to select material and control work, not merely rate a finished article. The writing model still generates prose. Ordinary code owns budgets, thresholds, persistence and actions. The author owns the thesis and the final words.
 
 ## Open it
 
@@ -10,6 +10,7 @@ Open a project and select **System One** in the sidebar. **Evaluate current work
 
 | Stage | Focused judgments | What code does with them |
 |---|---|---|
+| Source discovery | Actual-record relevance, useful findings, perspective, full-text need and terminology gaps | Interleaves database results, ranks a bounded shortlist, and may run one confidence-gated OpenAlex meaning search. Basic search uses no AI; author choices remain unchanged |
 | Graph opportunities | Relevance, grounding, descriptive craft/novelty levels | Ranks comparable scored candidates separately from unscored fallbacks; expands a bounded set of promising neighborhoods |
 | Angles | Stance, distinct reasoning, voice, added allegations, irrelevant caveats and evidence needs | Requests at most one targeted intent repair; preserves the original proposal for inspection; flags uncertainty without moderating the thesis |
 | Sources | Relevance, direct support, contrary evidence and useful examples | Reranks whole nominated passages within the writer's context budget; keeps required-source coverage explicit |
@@ -20,6 +21,10 @@ Open a project and select **System One** in the sidebar. **Evaluate current work
 | Fiction | Explicit canon, character knowledge, motivation and repeated beats | Checks scenes before the continuity-ledger update and attempts one targeted correction when a concrete conflict is detected |
 | Entity identity | Same, related, different or uncertain | Presents possible matches. Only the author can apply a merge; graph Undo preserves recovery |
 | Approved model routing | Local/simple task versus difficult synthesis | Uses only explicitly configured alternatives with their selected reasoning effort. Default is off |
+
+## Search uses the right model for each step
+
+Database adapters retrieve all papers, abstracts and citation identifiers. **Smart search** uses JEV typed judgments and ordinary branching code; it does not require a generative writing model. **Plan search queries** is a separate optional generation step for editable terms. JEV can judge those proposals, but never invents bibliographic records. Scientific relevance omits learned writing-style preferences, includes the actual research question and PICO criteria, and preserves contrary results. [Source discovery details and current TypeSafe references](SOURCE-DISCOVERY.md).
 
 ## The argument is not an average
 

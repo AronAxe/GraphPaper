@@ -1,0 +1,24 @@
+{
+  "mode": "real HTTP browser",
+  "live_models": false,
+  "live_databases": false,
+  "checks": [
+    "Find sources is visible beside manual uploads and opens a six-database search desk",
+    "Topic, selected providers, dates and access filters survive rendering",
+    "Basic search needs no AI connection, deduplicates papers, preserves the brief and reports provider failure",
+    "Inspect and Add imports the actual abstract and reference metadata directly, with an S1 source link",
+    "Metadata-only papers stay explicitly metadata-only after import",
+    "Search drafts survive a visit to Sources; imported papers coexist with uploads and folders",
+    "Nonfiction, Fiction, Polemic and Science all search in place without changing writing mode",
+    "Project switching preserves its draft; new search results stay distinct from the retained library",
+    "Smart search records typed JEV relevance and bounded follow-up without calling a writer or importing papers automatically",
+    "Reranking uses the saved records and makes no additional database requests",
+    "Open full text upgrades the already imported sources without duplicate sources or uploads",
+    "Smart search retains real database records with explicit unscored fallback when JEV is off",
+    "A total provider failure is explicit; saved papers remain reachable in the library",
+    "Explicit query planning makes one writer call, no search; provider suggestions require author selection and clear on topic changes",
+    "Shared discovery fits a smaller window, works in light mode, and has unique DOM identifiers"
+  ],
+  "page_errors": [],
+  "ok": true
+}

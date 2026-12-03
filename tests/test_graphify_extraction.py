@@ -28,6 +28,11 @@ def prepare(client,app,cls=FixtureClients):
 
 def test_public_graphify_action(client,app):
     pid=prepare(client,app)
+    from graphpaper.science_models import ScholarlyMeta
+    original=app.state.store.get(pid)
+    original.sources[0].scholarly=ScholarlyMeta(title=original.sources[0].title,content_scope='abstract',retracted=True)
+    original.sources[0].warnings=['Synthetic retraction flag for this extraction test.']
+    app.state.store.save(original,original.version)
     settings=app.state.store.settings()
     job=client.post('/api/projects/'+pid+'/jobs',json={'action':'graph'}).json()
     result=wait_for_job(client,job['id'])
@@ -40,6 +45,8 @@ def test_public_graphify_action(client,app):
     assert all('voice sample' not in x['user'].lower() for x in FixtureClients.seen)
     assert all(x['model']=='extract-fixture' and x['effort']=='high' for x in FixtureClients.seen)
     assert any(n['source_ids'] for n in p['graph']['nodes'])
+    assert any('"content_scope": "abstract"' in x['user'] and '"retracted": true' in x['user'] for x in FixtureClients.seen)
+    assert p['graph']['warnings'].count('Synthetic retraction flag for this extraction test.')==1
     assert all(n['status']=='imported' for n in p['graph']['nodes'])
     assert app.state.store.settings()==settings
 

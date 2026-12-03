@@ -35,11 +35,12 @@ def main():
                 page.locator('#writing-mode').select_option('polemic')
                 page.get_by_role('button',name='Apply writing mode',exact=True).click()
                 expect(page.locator('.modal')).to_have_count(0)
-                page.wait_for_selector('#dropzone')
-                expect(page.get_by_role('button',name='Creative brief',exact=True)).to_be_visible()
-                assert page.evaluate('() => state.tab')=='sources'
+                page.wait_for_selector('#discovery-form')
+                assert page.evaluate('() => state.tab')=='research'
                 assert page.evaluate('() => ({id:state.p.id,sources:state.p.sources,graph:state.p.graph,draft:state.p.draft})')==before
-                check('Leaving the Science-only research tab restores a usable writing workspace without changing material')
+                page.locator('.nav-section [data-tab="sources"]').click();page.wait_for_selector('#dropzone')
+                expect(page.get_by_role('button',name='Creative brief',exact=True)).to_be_visible()
+                check('Changing Science to Polemic preserves the shared discovery desk and material; Sources remains reachable')
                 report['library']=exercise(page,check,out)
                 page.set_viewport_size({'width':1000,'height':800});page.wait_for_timeout(100)
                 assert page.evaluate('() => document.documentElement.scrollWidth')<=1000

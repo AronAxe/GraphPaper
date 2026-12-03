@@ -1,6 +1,6 @@
 """Persistent, inspectable scientific research state. Provider records are not LLM inventions."""
 from __future__ import annotations
-from typing import Literal, Any
+from typing import Annotated, Literal, Any
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 class Strict(BaseModel):
@@ -23,12 +23,17 @@ class ScholarlyMeta(Strict):
     pmid: str = Field('', max_length=40)
     pmcid: str = Field('', max_length=40)
     arxiv_id: str = Field('', max_length=100)
+    openalex_id: str = Field('', max_length=100)
+    semantic_scholar_id: str = Field('', max_length=100)
     url: str = Field('', max_length=2000)
     fulltext_url: str = Field('', max_length=2000)
     publication_type: str = Field('', max_length=400)
     reference_override: str = Field('', max_length=6000)
     preprint: bool = False
     retracted: bool = False
+    open_access: bool | None = None
+    keywords: list[Annotated[str, Field(max_length=200)]] = Field(default_factory=list, max_length=100)
+    citations: int | None = Field(None, ge=0)
     metadata_sources: list[str] = Field(default_factory=list)
     retrieved_at: str = ''
     content_scope: Literal['metadata', 'abstract', 'full_text', 'user_supplied'] = 'metadata'
@@ -50,7 +55,9 @@ class ResearchPlan(Strict):
     article_type: Literal['narrative_review', 'scoping_review', 'systematic_review', 'protocol', 'empirical'] = 'narrative_review'
     queries: list[str] = Field(default_factory=list, max_length=6)
     database_queries: dict[str, str] = Field(default_factory=dict)
-    databases: list[Literal['pubmed','semantic_scholar','arxiv','crossref','europe_pmc']] = Field(default_factory=lambda:['pubmed','semantic_scholar','arxiv','crossref'])
+    databases: list[Literal['openalex','pubmed','semantic_scholar','arxiv','crossref','europe_pmc']] = Field(default_factory=lambda:['openalex','pubmed','semantic_scholar'], max_length=6)
+    open_access_only: bool = False
+    search_mode: Literal['keywords', 'semantic'] = 'keywords'
     year_from: int | None = Field(None, ge=1400, le=2200)
     year_to: int | None = Field(None, ge=1400, le=2200)
     per_database: int = Field(20, ge=1, le=100)
@@ -87,6 +94,7 @@ class ResearchWorkspace(Strict):
     plan: ResearchPlan = Field(default_factory=ResearchPlan)
     records: list[ResearchRecord] = Field(default_factory=list, max_length=600)
     searches: list[dict[str, Any]] = Field(default_factory=list, max_length=300)
+    discovery: dict[str, Any] = Field(default_factory=dict)
     abstract: str = Field('', max_length=12000)
     keywords: list[str] = Field(default_factory=list, max_length=12)
     synthesis: dict[str, Any] = Field(default_factory=dict)

@@ -4,7 +4,7 @@ GraphPaper is a single-user local desktop application. Local-first describes whe
 
 ## What stays on the device
 
-The SQLite database holds source text, manuscripts, settings, extraction cache and revisions. Project folders hold Inbox material and preserved originals. This content is **not database-encrypted**. Use OS account protections, disk encryption and appropriate backups for confidential work.
+The SQLite database holds source text, manuscripts, settings, extraction cache and revisions, plus retrieved research records, actual search logs and cached query responses. Project folders hold Inbox material and preserved originals. This content is **not database-encrypted**. Use OS account protections, disk encryption and appropriate backups for confidential work.
 
 Project JSON backups include source text. Research packages include the manuscript, protocol and evidence metadata. Treat both as documents that may contain sensitive information; they are not anonymized automatically.
 
@@ -23,11 +23,18 @@ Do not paste tokens into manuscript prompts, source documents, command examples 
 | Cloud extraction, drafting, review, voice learning or prose editing | Task-relevant project text sent to the selected writing provider |
 | JEV decisions | The candidate/evidence or editorial state required for the decision |
 | Public URL import / author-page discovery | The requested URL and ordinary network request information |
-| Scholarly search / full-text retrieval | Search terms, requested identifiers, and an optional service credential |
+| Basic database or OpenAlex meaning search | Topic/query text, selected filters and ordinary request information sent to the selected databases; a service key when configured |
+| Smart search / rank retrieved papers | The topic, research criteria and retrieved titles/abstracts needed for JEV relevance or coverage judgments |
+| Plan search queries | The topic and search plan sent to the configured extraction/writing model; optional proposed-query judgments through JEV |
+| Open full-text retrieval | Requested identifiers or document URLs; optional JEV prioritization uses the relevant research question and retrieved record context |
 | Codex browser sign-in | The official account-authentication flow handled by Codex |
 | External Graphify subprocess | Enabled non-voice source text and a temporary loopback credential; inference is routed by GraphPaper |
 
-Cloud generation requires permission. Website imports and scholarly searches are distinct user-triggered network operations and do not require an LLM key. Provider processing, retention, account and rate-limit policies still apply. The app has no analytics or hidden automatic publishing.
+Cloud model requests, including JEV, require the permission to send selected content to providers. **Search databases** and OpenAlex **Meaning search** are explicit database requests and work without that AI permission or a model key. They transmit the topic/query to the selected research services; they do not call a writing model or JEV. Manual uploads and Inbox import do not themselves invoke AI.
+
+Smart search or explicit ranking sends the relevant retrieved context to JEV only when invoked with a configured, authorized connection. It does not automatically send the manuscript or voice-training library for source relevance, and saved writing preferences are excluded from those judgments. A confident smart-search decision can make one additional OpenAlex meaning request for the same topic within the user's selected providers and query constraints. Opening the research desk or reading saved results makes no model call. Provider processing, retention, account and rate-limit policies still apply. The app has no analytics or hidden automatic publishing.
+
+Search logs record submitted queries, filters, timestamps, cache reuse, limits and provider failures. They can reveal a private research topic even without manuscript text. Service credentials use the protected vault, are not stored in these logs or project exports, and are not passed to JEV as search context. [Search behavior and provenance](SOURCE-DISCOVERY.md).
 
 ## Local interface protections
 

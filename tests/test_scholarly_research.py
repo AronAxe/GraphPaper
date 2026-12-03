@@ -209,4 +209,5 @@ def test_screening_and_project_boundaries(client):
     result=client.put('/api/projects/'+p['id']+'/research/plan',json={'version':99,'plan':{}})
     assert result.status_code==409
     n=client.post('/api/projects',json={'mode':'nonfiction'}).json()
-    assert client.put('/api/projects/'+n['id']+'/research/plan',json={'version':0,'plan':{}}).status_code==400
+    assert client.put('/api/projects/'+n['id']+'/research/plan',json={'version':n['version'],'plan':{}}).status_code==200
+    assert client.get('/api/projects/'+n['id']+'/research/readiness').status_code==400

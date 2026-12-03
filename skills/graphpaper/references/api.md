@@ -1,4 +1,4 @@
-# API recipes (GraphPaper 0.9.0)
+# API recipes (GraphPaper 0.10.0)
 
 `gp.py` is a small standard-library client. Global `--url` and `--timeout` precede the subcommand. Every command performs the normal local session-cookie handshake and sends `X-GraphPaper: 1`. It does not disable the application's origin checks. No redirects or environment proxy are followed.
 
@@ -50,7 +50,40 @@ Use **one** ingestion route per document. For Inbox, use the server-returned pat
 
 `graph/god-nodes` ranks the full stored graph by distinct connected neighbors, not the current screen or a model score. It returns `project_id`, `project_version`, `graph_nodes`, `graph_edges` (stored relationship count), `unique_connections` (valid undirected neighbor pairs), `connected_nodes` and `nodes`. Each ranked node includes `id`, `label`, `degree`, `degree_centrality`, `community` and `source_ids`. The `adaptation` is `writing-concepts`: ideas without code filenames are eligible; duplicate/reverse links, self-links, missing endpoints and isolates do not inflate ranks. Read sources and relationships before using a hub in an argument. This GET neither edits the project nor invokes a model. The MCP equivalent is `god_nodes(project_id, limit=10)` and is available in read-only mode.
 
-## Model jobs
+## Search and import research sources
+
+These routes work in all project modes. Preserve the existing plan fields when editing; the Science plan includes manuscript declarations. General-project search changes do not replace the writing brief.
+
+```python
+path = '/api/projects/' + project_id
+p = c.request('GET', path)
+plan = {**p['research']['plan'], 'question': 'Does sleep improve delayed recall?',
+        'databases': ['openalex', 'pubmed', 'semantic_scholar'],
+        'queries': [], 'database_queries': {}, 'per_database': 20,
+        'search_mode': 'keywords', 'open_access_only': False}
+p = c.request('PUT', path + '/research/plan', {'version': p['version'], 'plan': plan})
+job = c.request('POST', path + '/jobs', {'version': p['version'], 'action': 'source-search'})
+# Poll GET /api/jobs/JID until terminal; then inspect saved results and actual search logs.
+found = c.request('GET', path + '/research/discovery?view=records&limit=20')
+```
+
+The discovery GET accepts `offset` (0+), `limit` (1–100, default 50), `view` (`overview`, `records`, `searches`) and `decision` (`all`, `unscreened`, `include`, `exclude`). It returns `project_id`, `project_version`, `mode`, `plan`, `discovery`, paginated `records` or `searches`, `records_total`, `searches_total` and `next_offset`. Read `discovery.status` and the search logs even when the job completed; a provider can fail while others succeed. Reading makes no external or model call.
+
+After inspecting records, POST `/api/projects/PID/research/screen` with current `version`, selected record `ids`, `decision: "include"` and optional `reason`. This adds evidence sources immediately and retains citation metadata and abstract/full-text scope. A repeated inclusion reuses the linked source. The entire selection is validated before import; retracted records and source-cap overflow are refused. `exclude` requires a reason. Do not use a record ID where an `[S#]` source ID is required.
+
+| Action | Behavior |
+|---|---|
+| `source-search` | Database retrieval only; no LLM or JEV calls |
+| `source-smart-search` | Retrieve records, optional JEV relevance judgments, at most one confidence-gated OpenAlex meaning-search follow-up; no writer call |
+| `source-rank` | JEV assessment of saved results; no new database search |
+| `source-plan` | Configured extraction/writing model proposes editable queries; optional JEV checks; no database search |
+| `source-fulltext` | Try available complete papers for included records; JEV can prioritize when connected; individual failures retain prior text |
+
+Accepted databases: `openalex`, `pubmed`, `semantic_scholar`, `arxiv`, `crossref`, `europe_pmc`. `search_mode: "semantic"` applies only to OpenAlex and limits its query to 2,000 characters and at most 50 records. Other services retain their supported keyword search. OpenAlex public access works without a key; an optional free personal key increases the allowance. OpenAlex, NCBI and Semantic Scholar keys use the existing protected settings/vault, never the project plan.
+
+MCP equivalents are `configure_source_search`, `read_discovery`, `add_research_sources` and `start_job`. `read_discovery` defaults to overview; use `view="records"` or `view="searches"` explicitly. Its `abstract_chars` parameter (0–12,000, default 2,000) bounds excerpts and exposes `abstract_clipped`. Read-only MCP mode exposes inspection only. `read_source` includes scholarly metadata and warnings after import. A new search preserves prior source text, saved records and screening choices.
+
+## Jobs and provider accounting
 
 ```sh
 python /path/to/skill/scripts/gp.py job PID graph --wait-seconds 1800
@@ -61,7 +94,7 @@ python /path/to/skill/scripts/gp.py cancel JID
 
 The `job` command posts once, writes `submitted_job` to stderr immediately, then polls until the backend reports a terminal state. HTTP failure never retries a write automatically. `wait` resumes polling. Exit codes: **0 completed command; 2 request/configuration error; 3 failed/cancelled job; 4 polling deadline; 130 interruption**. A deadline does not cancel the job or start a replacement. A raw `api POST .../jobs` only submits: follow it with `wait`.
 
-Actions: `graph`, `angles`, `outline`, `draft`, `review`, `revise`, `voice`, `humanize`, `deslop`, `both`, `system-one-audit`, `science-plan`, `science-search`, `science-screen`, `science-fulltext`, `science-appraise`, `science-outline`, `science-draft`, `science-review`. Use `--instruction-file` for revision direction. The 8,000-character instruction limit is checked before submission, not silently clipped.
+Actions: `graph`, `angles`, `outline`, `draft`, `review`, `revise`, `voice`, `humanize`, `deslop`, `both`, `system-one-audit`, `source-search`, `source-smart-search`, `source-plan`, `source-rank`, `source-fulltext`, `science-plan`, `science-search`, `science-screen`, `science-fulltext`, `science-appraise`, `science-outline`, `science-draft`, `science-review`. Use `--instruction-file` for revision direction. The 8,000-character instruction limit is checked before submission, not silently clipped.
 
 ## Decisions and exports
 

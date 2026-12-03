@@ -33,6 +33,9 @@ def record_source(p,r):
     if source:
         source.enabled=True
         return source
+    maximum = 600 if p.mode == 'science' else 100
+    if len(p.sources) >= maximum:
+        raise ValueError(f'This project supports at most {maximum} sources. Remove a source before adding another paper.')
     n=max([int(s.id[1:]) for s in p.sources if re.fullmatch(r'S\d+',s.id)]+[0])+1
     m=r.metadata
     body=r.abstract or 'No abstract or full text was available from this metadata record. Do not infer study findings from the title.'
@@ -102,6 +105,7 @@ def fetch_fulltexts(p,clients,store,job):
     targets=prioritize_fulltexts(p,clients,[r for r in included(p) if r.metadata.content_scope!='full_text'])[:30]
     net=getattr(clients,'scholarly_factory',ScholarlyClient)(getattr(clients,'vault',None),job)
     if not targets:raise ValueError('Include papers that need full text first.')
+    changed = False
     for i,r in enumerate(targets):
         job.note(f'Fetching available full text {i+1}/{len(targets)}: {r.metadata.title[:70]}',10+int(80*i/len(targets)))
         try:
@@ -111,7 +115,10 @@ def fetch_fulltexts(p,clients,store,job):
             r.metadata.content_scope='full_text';r.metadata.fulltext_url=url;s.scholarly=r.metadata.model_copy(deep=True)
             s.warnings=['Machine-extracted full text. Figures, tables and layout still need author inspection.']
             r.fulltext_error='';r.appraisal={};r.appraisal_source_hash=''
-        except (ValueError,http_errors(),OSError) as exc:r.fulltext_error=str(exc)[:1000]
+            changed = True
+        except (ValueError,http_errors(),OSError,ParseError,DefusedXmlException) as exc:r.fulltext_error=str(exc)[:1000]
+    if changed and p.graph.nodes:
+        p.graph.warnings=list(dict.fromkeys(p.graph.warnings+['Sources changed after full-text retrieval. Rebuild the graph before relying on its coverage.']))
     mark_changed(p)
     job.note('Full-text pass complete. Unavailable papers retain their previous content and show an explicit reason.',95)
 

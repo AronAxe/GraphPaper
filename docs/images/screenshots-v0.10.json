@@ -1,0 +1,156 @@
+{
+  "version": "0.10.0",
+  "source_revision": "96b7bbfd30f678a46df048a808bebf149e93c257",
+  "validation_run": "https://github.com/AronAxe/GraphPaper/actions/runs/47223733470",
+  "capture_kind": "Actual Chromium interface served by the application over loopback HTTP on a GitHub-hosted runner",
+  "material": "Included illustrative project and clearly synthetic test fixtures; no private manuscripts or accounts",
+  "processing": "Natural notification expiry and live-interface scrolling before capture; WebP format conversion only, no retouching, image generation or compositing",
+  "artifacts": {
+    "browser-workflows": {
+      "id": 15783855295,
+      "sha256": "941ce1bddebb7a24b50196aca1afa1b64144e17e551667391f29b32bcc5a4c38"
+    },
+    "source-discovery-browser": {
+      "id": 15780899947,
+      "sha256": "27725de25720820921ea67f95df2b11d030a319c45b20b09f0a5a9ea035b2eb1"
+    }
+  },
+  "images": {
+    "god-nodes-v0.10.webp": {
+      "capture": "graph-studio/god-nodes.png",
+      "artifact": "browser-workflows",
+      "width": 1580,
+      "height": 1623,
+      "original_sha256": "969ad77b68975bc6f759c4a6431b52ecbd5faf63ba361964261e157ea2672219",
+      "webp_sha256": "1fa645e106ec88e8177f4f050cec873b83176745b68af0de5ce523e743c4d2d8"
+    },
+    "dense-graph-v0.10.webp": {
+      "capture": "graph-studio/dense-overview.png",
+      "artifact": "browser-workflows",
+      "width": 1580,
+      "height": 1678,
+      "original_sha256": "a54496327ea1e3cfe5aca9d61ef0bc73c749293ec03a4a38b70b6763e7571d56",
+      "webp_sha256": "f72655592813c1cf7d9ced48407df63a667e61970f34e0e4ca78f2770b72404d"
+    },
+    "angles-v0.10.webp": {
+      "capture": "ui/angles.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1418,
+      "original_sha256": "20c40aca6210e0302e4f71a0c108404f744622caa6782a652c55e0a9200e0068",
+      "webp_sha256": "c6c8281edced3aa39ab9f2c5c30059512b6071ace00513de03f015ad48371855"
+    },
+    "writing-v0.10.webp": {
+      "capture": "ui/writing.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1761,
+      "original_sha256": "be0b581b298bd3075d77ae1c68a47de4b1a2adb9bce4717cf7e30860c2efadfb",
+      "webp_sha256": "e4fea634cf95b248d9f229ee0eb81872a62e0c44176955ebd7a40a4cba5e8a6b"
+    },
+    "reusable-voice-v0.10.webp": {
+      "capture": "voices-ui/reusable-voice.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "8d120daef548b20c3301c8abe84cdac01969e225ed74bd039f4ef765fbb17950",
+      "webp_sha256": "caaf579054b3e2e283b16291b4b0540b6f845416a5c315939d0ac640321a7f9e"
+    },
+    "research-v0.10.webp": {
+      "capture": "science-ui/research.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1903,
+      "original_sha256": "df336526febaf7312270b105bcf8926c05a58a176188e42a40b2c77b0869b9bc",
+      "webp_sha256": "8e36922b970419a87018f6a67ab49ef3744b75e194c63eb02d2f802c89f9383e"
+    },
+    "evidence-v0.10.webp": {
+      "capture": "science-ui/evidence.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1742,
+      "original_sha256": "be23d4c890bdbab23f57ccdcdce7b7db7bd9d3cba0b1c6bfb9a5b1ff40880268",
+      "webp_sha256": "62ccfaf39946f1f8fdac85dfeef7ea9d16274789263cde48be24b1578319f503"
+    },
+    "apa-preview-v0.10.webp": {
+      "capture": "science-ui/apa-preview.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "6b7fac4d20c7dd9fa94de972fe273ce60e6bdbfb42257537f8c2ced4985fc9e2",
+      "webp_sha256": "4752408409786acfc757f3b8133aba0b3e27346a133d0211a006d7c45848d292"
+    },
+    "reasoning-v0.10.webp": {
+      "capture": "science-ui/reasoning.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "ea00dcb9c4e3631ec141cc3eba4159fc185c109190e884320979df97ad23ef05",
+      "webp_sha256": "0160bd7e258e45fc97aee9cad715d3b327c664da992908b396df63dd81fd9c25"
+    },
+    "graphify-settings-v0.10.webp": {
+      "capture": "graphify-ui/graphify-settings.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1040,
+      "original_sha256": "c82ac6f79ab90b9efb1b044f1d263d47f4c4ddf82c84f8a960074134dac7608f",
+      "webp_sha256": "6e6702673c09d5e5317587a1503e2e47fed0f378073da547733fb07772023173"
+    },
+    "folder-v0.10.webp": {
+      "capture": "studio/folder.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "c599a84bd8ae205e0f3ccc1a023f75ef54d5abdbb2b539ae9c5e1f718dc984fb",
+      "webp_sha256": "b978335748f434f0fd55cdbe2ba6ff5ee6ff1c5df3394b9e12de601f66040c18"
+    },
+    "humanizer-v0.10.webp": {
+      "capture": "studio/humanizer.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1000,
+      "original_sha256": "fc3809a3583d80c3e7abc95e356e0917b132de7592f158c4959f01e82ac2e58f",
+      "webp_sha256": "af79a8975dbaa341fd0064658353e40985fe6e3b74d03ea09ef273e6ef2e2408"
+    },
+    "light-v0.10.webp": {
+      "capture": "ui/light.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1318,
+      "original_sha256": "1c6a057e0fdec4ba0c57ff1b976390522c09ca0bff191dbb41f844f341e6dbfc",
+      "webp_sha256": "be353dcd53d0b1dc87005605e7c793f633e01eb8e9c4039f405dd657307ca3e6"
+    },
+    "system-one-v0.10.webp": {
+      "capture": "system-one-ui/system-one.png",
+      "artifact": "browser-workflows",
+      "width": 1440,
+      "height": 1349,
+      "original_sha256": "49fbe2787a370a451cff025b7b3fcc2ac51deeb7cc17aa1ea2ce59153357b97a",
+      "webp_sha256": "3ef3ea369e3feaf06161aa84e9d6d25652cff53d040d0e43060f6acddc68a949"
+    },
+    "source-discovery-v0.10.webp": {
+      "capture": "source-discovery.png",
+      "artifact": "source-discovery-browser",
+      "width": 1440,
+      "height": 1878,
+      "original_sha256": "debfbf621066f3c178a7a8f7587dbc5ef4f114ce987972b0a740853a07acdcce",
+      "webp_sha256": "f18b8a0e0b99d20ea9aee4f23e983619e9e0b25ca72e318ac894defa27e272c9"
+    },
+    "smart-source-discovery-v0.10.webp": {
+      "capture": "smart-source-discovery.png",
+      "artifact": "source-discovery-browser",
+      "width": 1440,
+      "height": 2079,
+      "original_sha256": "9b67e737af288c7e7415084eb6377150b8c7a19d8438a1b2555bb4e99e2265f9",
+      "webp_sha256": "e794530a25fe6fca7f254d9bccf7921fecfd803d7445bd609499612f2d52c5bc"
+    },
+    "source-discovery-light-v0.10.webp": {
+      "capture": "source-discovery-light.png",
+      "artifact": "source-discovery-browser",
+      "width": 1000,
+      "height": 1893,
+      "original_sha256": "46da363ed909d60bb9d0172fba314965ac758d39dda28c19dbe8aaf97e3fe4b8",
+      "webp_sha256": "20baae0a0aeefc3be666f869ef6c706c4535a3bae391a75b81e2a8500d7d8a50"
+    }
+  }
+}

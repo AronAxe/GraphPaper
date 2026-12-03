@@ -1,5 +1,10 @@
 # Projects, sources and folders
 
+## Find material without an upload
+
+Choose **Find sources** in any project to search OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC. Inspect a result and choose **Add to sources** to import its available abstract or metadata directly. Optional open full-text retrieval can replace the abstract with readable paper text. You do not need to download and re-upload database results. Your own files, Inbox folders, text and URLs remain equally valid starting points. [Search and import guide](SOURCE-DISCOVERY.md).
+
+
 A project brings together its brief, sources, graph, angles, outline, draft and review. Science projects also retain search records, screening decisions and their research protocol. Projects have stable internal IDs; renaming one does not change its identity.
 
 ## Source roles
