@@ -1,5 +1,24 @@
 # Validation and quality
 
+## Version 0.9.0 source and browser checks
+
+The [0.9.0 validation run](https://github.com/AronAxe/GraphPaper/actions/runs/47012542233) tests source revision `ae561e58f2c395fa7a1755f1195b8a09e7669ecd`, including the God nodes request-lifecycle fixes and bundled Graphify 0.9.125.
+
+| Check | Recorded result |
+|---|---|
+| Linux Python regression suite | 493 passed; Windows-only DPAPI test skipped |
+| Windows Python regression suite | 494 passed |
+| Graph geometry tests | 6 passed |
+| Real-HTTP browser workflows | All 8 suites passed |
+
+The graph checks cover ranking across the full stored graph, unique-neighbor counts, read-only API/MCP access, edits and undo, dense-graph navigation, unsaved inspector text, and responses arriving after autosave or a trip to Home. Real upstream Graphify process tests use a controlled HTTP provider to exercise directions, parallel links, quotations, source provenance, model/reasoning routing and accounting. No paid model calls or private manuscripts are used.
+
+The [visual tour](VISUAL-TOUR.md) uses actual 0.9.0 browser captures from this run; its [per-image manifest](images/screenshots-v0.9.json) records the source revision, artifact and checksums. These are source-interface captures. The Windows ZIP is published only after the separate [release workflow](../.github/workflows/windows.yml) passes compiled-window and fresh downloaded-ZIP checks; each [published release](https://github.com/AronAxe/GraphPaper/releases) links its exact build and validation run.
+
+## Historical validation
+
+The following versioned records describe earlier releases, not the current screenshot set.
+
 ## Version 0.6.0 validation
 
 The published v0.6.0 build corresponds to source `00cab75a2cfc13f541573be3bce14f0cc5b97684`. Its [GitHub-hosted release validation](https://github.com/AronAxe/GraphPaper/actions/runs/37807775156) completed successfully before publication.
@@ -11,11 +30,7 @@ The published v0.6.0 build corresponds to source `00cab75a2cfc13f541573be3bce14f
 | Real-HTTP browser workflows | All 7 suites passed |
 | Compiled Windows native checks | 28 passed, including graph editing/undo, voice reuse, dialogs and save-on-close |
 
-Provider and JEV responses were controlled synthetic fixtures; the results test routing, UI and storage rather than live editorial quality. No private project, model account or user computer was used. The [release](https://github.com/AronAxe/GraphPaper/releases/tag/v0.6.0) records the archive checksum. The [visual tour](VISUAL-TOUR.md) uses actual captures from this exact release run, with a [per-image provenance manifest](images/screenshots-v0.6.json).
-
-## Historical validation
-
-The following versioned reports describe earlier releases, not the current screenshot set or current documentation version.
+Provider and JEV responses were controlled synthetic fixtures; the results test routing, UI and storage rather than live editorial quality. No private project, model account or user computer was used. The [release](https://github.com/AronAxe/GraphPaper/releases/tag/v0.6.0) records the archive checksum. Its [versioned screenshot manifest](images/screenshots-v0.6.json) retains the capture provenance for that historical release.
 
 ## Version 0.4.0 validation
 

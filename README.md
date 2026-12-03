@@ -80,18 +80,18 @@ The portable build needs Microsoft Edge WebView2 and is currently unsigned. Exis
 
 ## Inside GraphPaper
 
-![GraphPaper 0.6 spatial graph studio with real graph-paper sidebar](docs/images/graph-studio-v0.6.webp)
-*Actual v0.6 capture of the spatial graph workspace retained in v0.7. [Visual tour and capture provenance](docs/VISUAL-TOUR.md).*
+![GraphPaper 0.9 spatial graph studio with real graph-paper sidebar](docs/images/god-nodes-v0.9.webp)
+*Actual v0.9.0 capture with the God nodes panel and gray scanned-paper sidebar. [Visual tour and capture provenance](docs/VISUAL-TOUR.md).*
 
 <details>
-<summary><strong>Science, writing and reusable voice graphs — v0.6 screenshots</strong></summary>
+<summary><strong>Science, writing and reusable voice graphs — v0.9 screenshots</strong></summary>
 
-![GraphPaper 0.6 Science research desk](docs/images/research-v0.6.webp)
+![GraphPaper 0.9 Science research desk](docs/images/research-v0.9.webp)
 *Actual interface with clearly labelled synthetic workflow-test material.*
 
-![GraphPaper 0.6 writing workspace](docs/images/writing-v0.6.webp)
+![GraphPaper 0.9 writing workspace](docs/images/writing-v0.9.webp)
 
-![GraphPaper 0.6 reusable voice library](docs/images/reusable-voice-v0.6.webp)
+![GraphPaper 0.9 reusable voice library](docs/images/reusable-voice-v0.9.webp)
 *The editable voice mini-graph, with a synthetic style example. Save once, reuse across projects.*
 
 </details>

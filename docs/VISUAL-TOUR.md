@@ -1,48 +1,48 @@
-# Visual tour: GraphPaper 0.6.0
+# Visual tour: GraphPaper 0.9.0
 
-These are **screenshots of the actual running v0.6 interface**, not generated mockups. They were captured over loopback HTTP in Chromium during the successful [v0.6 release validation](https://github.com/AronAxe/GraphPaper/actions/runs/37807775156). The application UI is shared with the Windows desktop, but these images are browser captures, not screenshots of Windows window chrome.
+These are **screenshots of the actual running v0.9.0 interface**. They were captured over loopback HTTP in Chromium during [v0.9 browser validation](https://github.com/AronAxe/GraphPaper/actions/runs/47012542233). The application UI is shared with the Windows desktop; the images show the application without Windows window chrome.
 
-The nonfiction project is an included illustrative example. Research records, provider responses and voice examples are synthetic test material, not published studies, private writing or measurements of model quality. Images were converted to WebP without retouching, compositing or changing interface content. [Capture provenance and checksums](images/screenshots-v0.6.json).
+The nonfiction project is an included illustrative example. Research records, provider responses and voice examples are synthetic test material, not published studies, private writing or measurements of model quality. Notifications were allowed to expire and the live interface was scrolled into position before capture. Images were converted to WebP without retouching, compositing or changing interface content. [Capture provenance and checksums](images/screenshots-v0.9.json).
 
-## Spatial graph studio
+## God nodes and the spatial graph studio
 
-![GraphPaper 0.6 spatial graph studio with real graph-paper sidebar and colored connections](images/graph-studio-v0.6.webp)
+![GraphPaper 0.9 spatial graph studio with real graph-paper sidebar and colored connections](images/god-nodes-v0.9.webp)
 
-Orbit or flatten the view, focus neighborhoods, filter relationships, and edit nodes or connections in the inspector. [Graph studio guide](GRAPH-STUDIO.md).
+Open **God nodes** to find the full graph’s main hubs. Choose one to center it and focus its immediate neighborhood. Orbit or flatten the view, filter relationships, and edit nodes or connections in the inspector. [Graph studio guide](GRAPH-STUDIO.md).
 
 ## Dense graph overview
 
-![A bounded overview of a synthetic 600-node graph in GraphPaper 0.6](images/dense-graph-v0.6.webp)
+![A bounded overview of a synthetic 600-node graph in GraphPaper 0.9](images/dense-graph-v0.9.webp)
 
-A synthetic 600-node graph exercises the default 60-node display budget. Full-graph search still reaches hidden nodes; view limits do not remove project data.
+A synthetic 600-node graph exercises the default 60-node display budget. God nodes ranks all stored ideas while the canvas stays bounded. Full-graph search still reaches hidden nodes; view limits do not remove project data.
 
 ## Angles and the writing desk
 
-![Editable angles in GraphPaper 0.6](images/angles-v0.6.webp)
+![Editable angles in GraphPaper 0.9](images/angles-v0.9.webp)
 
 Choose, edit or replace an angle. [Nonfiction](NONFICTION.md) · [Polemic](POLEMIC.md).
 
-![GraphPaper 0.6 writing workspace with Markdown and preview](images/writing-v0.6.webp)
+![GraphPaper 0.9 writing workspace with Markdown and preview](images/writing-v0.9.webp)
 
 The illustrative manuscript, preview, editorial actions and saved versions belong to the same project. [Voice and prose tools](VOICE-AND-PROSE.md).
 
 ## Reusable voice graphs
 
-![My voices library and editable miniature voice graph in GraphPaper 0.6](images/reusable-voice-v0.6.webp)
+![My voices library and editable miniature voice graph in GraphPaper 0.9](images/reusable-voice-v0.9.webp)
 
 Name a voice once and reuse its compact graph without copying training pieces into each article. This capture uses an explicitly entered synthetic style example. [Voice library guide](VOICE-GRAPHS.md).
 
 ## Science research desk
 
-![GraphPaper 0.6 Science desk showing synthetic research records](images/research-v0.6.webp)
+![GraphPaper 0.9 Science desk showing synthetic research records](images/research-v0.9.webp)
 
 Search protocols, screening, references and retrieval status are visible together. The records in this image are labelled synthetic test fixtures. [Science workflow](SCIENCE.md).
 
-![GraphPaper 0.6 evidence matrix with synthetic appraisal data](images/evidence-v0.6.webp)
+![GraphPaper 0.9 evidence matrix with synthetic appraisal data](images/evidence-v0.9.webp)
 
 Inspect evidence scope rather than assuming every retrieved record has full text.
 
-![GraphPaper 0.6 APA manuscript preview with synthetic content](images/apa-preview-v0.6.webp)
+![GraphPaper 0.9 APA manuscript preview with synthetic content](images/apa-preview-v0.9.webp)
 
 Review author-year references and export readiness. [Exports and APA](EXPORTS-AND-APA.md).
 
@@ -51,9 +51,9 @@ Review author-year references and export readiness. [Exports and APA](EXPORTS-AN
 <details>
 <summary><strong>Model reasoning and the bundled Graphify runtime</strong></summary>
 
-![Role-specific reasoning controls in GraphPaper 0.6](images/reasoning-v0.6.webp)
+![Role-specific reasoning controls in GraphPaper 0.9](images/reasoning-v0.9.webp)
 
-![Graphify runtime settings in GraphPaper 0.6](images/graphify-settings-v0.6.webp)
+![Graphify runtime settings in GraphPaper 0.9](images/graphify-settings-v0.9.webp)
 
 The captures use test model metadata. Available model IDs and reasoning levels depend on the selected provider. [Model setup](CONNECTIONS.md).
 
@@ -62,16 +62,22 @@ The captures use test model metadata. Available model IDs and reasoning levels d
 <details>
 <summary><strong>Project folder and reversible prose edits</strong></summary>
 
-![Project-folder controls in GraphPaper 0.6](images/folder-v0.6.webp)
+![Project-folder controls in GraphPaper 0.9](images/folder-v0.9.webp)
 
-![Original and proposed prose edit in GraphPaper 0.6](images/humanizer-v0.6.webp)
+![Original and proposed prose edit in GraphPaper 0.9](images/humanizer-v0.9.webp)
 
 [Project folders](PROJECTS-AND-SOURCES.md) · [Humanize and Deslop](VOICE-AND-PROSE.md).
 
 </details>
 
+## System One decision studio
+
+![GraphPaper 0.9 System One controls and synthetic decision receipts](images/system-one-v0.9.webp)
+
+Inspect saved decisions, routing settings and feedback in one workspace. Opening the desk reads stored results; model evaluation is an explicit action. [System One guide](SYSTEM-ONE.md).
+
 ## Light theme
 
-![GraphPaper 0.6 light theme with the real graph-paper sidebar](images/light-v0.6.webp)
+![GraphPaper 0.9 light theme with the real graph-paper sidebar](images/light-v0.9.webp)
 
-The theme switch changes the workspace while retaining the paper sidebar. [Get started](GETTING-STARTED.md).
+The theme switch changes the workspace while retaining the cool gray scanned-paper sidebar. [Get started](GETTING-STARTED.md).
