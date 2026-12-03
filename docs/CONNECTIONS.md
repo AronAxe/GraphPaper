@@ -59,7 +59,7 @@ Without JEV, writing remains available and graph candidates are explicitly unsco
 
 ## Scholarly database keys
 
-The optional NCBI and Semantic Scholar fields are separate from writing-provider credentials. Database search does not require an LLM API key. Anonymous Semantic Scholar access can be throttled; the search log records this as a failed request, not zero evidence. [Science connections →](SCIENCE.md#search-the-databases)
+The optional OpenAlex, NCBI and Semantic Scholar fields are separate from writing-provider credentials. Basic database search and OpenAlex meaning search need no writing-model or JEV key. OpenAlex works without a key; a free personal key provides a higher allowance. Anonymous Semantic Scholar access can be throttled; the search log records this as a failed request, not zero evidence. [Find sources and database access →](SOURCE-DISCOVERY.md#six-research-databases)
 
 ## Costs, consent and limits
 

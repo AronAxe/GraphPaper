@@ -114,6 +114,23 @@ def main():
                 for checkbox in page.locator('.science-confirm').all():checkbox.check()
                 page.get_by_role('button',name='Save author confirmations',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 response=client.get(base+'/export/submission');assert response.status_code==200,response.text[:300]
+                confirmed=client.get(base).json()
+                for label in ['Research protocol','Abstract & authors']:
+                    page.get_by_role('button',name=label,exact=True).click();page.wait_for_selector('#rp-question')
+                    page.get_by_role('button',name='Close dialog',exact=True).click()
+                    unchanged=client.get(base).json()
+                    assert unchanged['version']==confirmed['version']
+                    assert unchanged['research']['confirmation_hash']==confirmed['research']['confirmation_hash']
+                    assert unchanged['research']['acknowledgements']==confirmed['research']['acknowledgements']
+                page.locator('.nav-section [data-action="science-home"]').click()
+                page.get_by_role('button',name='Research protocol',exact=True).click();page.wait_for_selector('#rp-question')
+                page.get_by_role('button',name='Close dialog',exact=True).click()
+                unchanged=client.get(base).json()
+                assert unchanged['version']==confirmed['version']
+                assert unchanged['research']['confirmation_hash']==confirmed['research']['confirmation_hash']
+                assert client.get(base+'/export/submission').status_code==200
+                check('Reading or cancelling protocol and author dialogs does not save unchanged search settings or invalidate confirmations')
+                page.locator('.nav-section [data-tab="write"]').click();page.wait_for_selector('#manuscript')
                 page.locator('#manuscript').fill(page.locator('#manuscript').input_value()+'\n\nA further edit.')
                 page.evaluate('() => flush()');assert client.get(base+'/export/submission').status_code==400
                 check('Submission package requires author confirmation and rejects stale approval after edits')

@@ -12,3 +12,4 @@
 .discovery-unscored{font-size:10px;line-height:1.6;color:var(--muted);margin-top:11px}
 /* The additional discovery route must not collapse project navigation at shorter heights. */
 .sidebar>*{flex-shrink:0}.sidebar>.project-list{min-height:64px;align-content:start}
+.discovery-preview-scope{display:block;color:var(--accent);font-size:10px;font-weight:650;margin-bottom:5px}

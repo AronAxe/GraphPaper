@@ -1,6 +1,20 @@
 # Frequently asked questions
 
-These answers describe GraphPaper **0.6.0**. For error-specific steps, see [Troubleshooting](TROUBLESHOOTING.md).
+These answers describe GraphPaper **0.10.0**. For error-specific steps, see [Troubleshooting](TROUBLESHOOTING.md).
+
+## Can GraphPaper find sources, or do I have to supply everything?
+
+Choose **Sources → Find sources** in any project, enter a topic and search OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref or Europe PMC. Inspect results and **Add to sources** directly. Uploads, pasted text, URL imports and project Inbox files remain available. Science adds protocol, screening, appraisal and APA manuscript tools; searching is not restricted to Science mode. [Find sources](SOURCE-DISCOVERY.md).
+
+## Do I need an AI connection to search?
+
+No. **Search databases** makes no writing-model or JEV calls. OpenAlex **Meaning search** uses OpenAlex's own search capability and also needs no separate AI connection. Public database access is subject to each service's quotas; optional OpenAlex, NCBI and Semantic Scholar keys are separate from model credentials.
+
+**Smart search** uses optional JEV judgments to rank real returned titles and abstracts and may choose one extra OpenAlex meaning search. It does not need a writing model. Missing JEV assessments are disclosed and database results remain available. **Plan search queries** is the separate step that uses the configured extraction/writing model to propose search language; it does not execute a database search.
+
+## Does adding a paper mean the full text was read?
+
+Only if readable full text was actually retrieved or you attached and confirmed the complete paper. A result can contain metadata or an abstract only, and the app retains that label after import. **Fetch open full text** tries available copies; failures leave the earlier material in place. An open-access label or a JEV relevance score does not establish that the full paper was read or that its findings are correct.
 
 ## Do I need to rebuild my graph after upgrading?
 
@@ -44,7 +58,7 @@ Not for the Windows release. Select **Graphify (external process)** and leave **
 
 ## What uses model allowance or API credit?
 
-Extraction, learning a voice, generating angles/outlines/drafts, model review and prose-editing passes can make calls. Navigation, manual edits, applying a saved voice, exporting and local prose inspection do not. A connection test makes a small real call. URL fetching and database search are separate network operations. Missing provider cost is unknown, not free; cancellation cannot refund a submitted request.
+Extraction, learning a voice, generating angles/outlines/drafts, query planning, model review and prose-editing passes can make calls. Smart search and explicit relevance ranking use JEV when connected and authorized; full-text retrieval can use JEV to prioritize papers. Basic database search and OpenAlex meaning search make no model calls. Navigation, manual edits, applying a saved voice, exporting and local prose inspection also make none. A connection test makes a small real call. URL fetching and database requests are separate network operations. Missing provider cost is unknown, not free; cancellation cannot refund a submitted request.
 
 ## Where are my projects, voices and backups?
 

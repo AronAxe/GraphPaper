@@ -129,6 +129,16 @@ def create_project(page, mode, title):
     return page.evaluate('() => state.p.id')
 
 
+def capture_discovery(page, path):
+    # Use the actual compact default view; screenshots are never edited afterward.
+    for ident in ['discovery-filters', 'discovery-query-details']:
+        details = page.locator('#' + ident)
+        if details.get_attribute('open') is not None:
+            details.locator('summary').first.click()
+    page.locator('.sidebar').evaluate('el => {el.scrollTop=0;}')
+    capture(page, path)
+
+
 def run_checks(page, client, out, check, base_url):
     page.goto(base_url)
     page.wait_for_selector('.welcome')
@@ -189,7 +199,7 @@ def run_checks(page, client, out, check, base_url):
     assert project['sources'][1]['scholarly']['content_scope'] == 'metadata'
     assert 'Do not infer study findings' in project['sources'][1]['text']
     check('Metadata-only papers stay explicitly metadata-only after import')
-    capture(page, out / 'source-discovery.png')
+    capture_discovery(page, out / 'source-discovery.png')
 
     page.locator('#discovery-question').fill('An unfinished search draft')
     page.locator('.steps [data-tab="sources"]').click()
@@ -240,6 +250,8 @@ def run_checks(page, client, out, check, base_url):
     page.evaluate('async () => {state.settings=await api("/settings");render();}')
     page.locator('#discovery-question').fill('Smart coverage of memory terminology')
     select_databases(page, {'openalex', 'pubmed'})
+    if not page.locator('#discovery-search_mode').is_visible():
+        page.locator('#discovery-filters summary').first.click()
     page.locator('#discovery-search_mode').select_option('keywords')
     before = len(DiscoveryScholar.calls)
     page.get_by_role('button', name='Smart search', exact=True).click()
@@ -255,7 +267,7 @@ def run_checks(page, client, out, check, base_url):
     assert DiscoveryClients.writer_calls == 0
     assert len(project['sources']) == 2
     check('Smart search records typed JEV relevance and bounded follow-up without calling a writer or importing papers automatically')
-    capture(page, out / 'smart-source-discovery.png')
+    capture_discovery(page, out / 'smart-source-discovery.png')
 
     before = len(DiscoveryScholar.calls)
     page.locator('#discovery-query-details summary').first.click()
@@ -270,6 +282,11 @@ def run_checks(page, client, out, check, base_url):
     project = client.get('/api/projects/' + pid).json()
     assert all(source['scholarly']['content_scope'] == 'full_text' for source in project['sources'])
     assert all('Synthetic full text' in source['text'] for source in project['sources'])
+    page.locator('#discovery-scope').select_option('added')
+    upgraded = page.locator('.science-paper').filter(has=page.get_by_role('heading', name='Synthetic discovery fixture: bibliography only', exact=True))
+    expect(upgraded).to_contain_text('Imported full text excerpt')
+    expect(upgraded.locator('.discovery-abstract')).to_contain_text('Synthetic full text')
+    expect(upgraded.locator('.discovery-abstract')).not_to_contain_text('metadata only')
     check('Open full text upgrades the already imported sources without duplicate sources or uploads')
 
     settings = client.get('/api/settings').json()
@@ -329,15 +346,21 @@ def run_checks(page, client, out, check, base_url):
     page.locator('#discovery-question').fill('A changed topic clears the old planned overrides')
     expect(page.locator('#discovery-queries')).to_have_value('')
     expect(page.locator('#discovery-query-pubmed')).to_have_value('')
+    expect(page.locator('.discovery-query-plan')).not_to_be_visible()
     check('Explicit query planning makes one writer call, no search; provider suggestions require author selection and clear on topic changes')
 
+    # Keep the documentation capture representative after the deliberately failed cases.
+    page.locator('#discovery-question').fill('New topic: evidence for an article')
+    page.get_by_role('button', name='Search databases', exact=True).click()
+    wait_job(page, 'source-search')
+    expect(page.locator('.science-paper')).to_have_count(1)
     page.set_viewport_size({'width': 1000, 'height': 850})
     assert page.evaluate('() => document.documentElement.scrollWidth') <= 1000
     ids = page.locator('[id]').evaluate_all('(elements) => elements.map(el => el.id)')
     assert len(ids) == len(set(ids))
     page.locator('[data-action="theme"]').first.click()
     expect(page.locator('html')).to_have_attribute('data-theme', 'light')
-    capture(page, out / 'source-discovery-light.png')
+    capture_discovery(page, out / 'source-discovery-light.png')
     assert DiscoveryClients.writer_calls == 1
     check('Shared discovery fits a smaller window, works in light mode, and has unique DOM identifiers')
 
