@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0 — source discovery in every project
+
+- Added a visible Find sources desk with OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC, topic/date/access controls, previews and direct selected-paper import.
+- Added OpenAlex meaning search and JEV relevance/coverage decisions with one bounded optional follow-up; ordinary search makes no model calls. Optional query generation remains separately reviewable.
+- Preserved provider provenance, author screening, existing source text and writing briefs across repeated searches. Improved deduplication, optional API keys, rate limits, query syntax, partial failures and request-key redaction.
+- Exposed shared discovery to MCP agents, retained Science manuscript tools, and updated the README/wiki and release validation.
+
+[Release details](docs/RELEASE-0.10.0.md).
+
+
 ## 0.9.0 — God nodes and gray paper
 
 - Add a ranked God nodes panel and graph highlights. Jump directly to a hub and its immediate neighborhood, with unsaved graph edits guarded.

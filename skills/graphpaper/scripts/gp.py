@@ -27,7 +27,8 @@ MAX_RESPONSE = 100 * 1024 * 1024
 ACTIONS = ('graph', 'angles', 'outline', 'draft', 'review', 'revise', 'voice',
            'humanize', 'deslop', 'both', 'system-one-audit', 'science-plan',
            'science-search', 'science-screen', 'science-fulltext', 'science-appraise',
-           'science-outline', 'science-draft', 'science-review')
+           'science-outline', 'science-draft', 'science-review', 'source-search',
+           'source-smart-search', 'source-plan', 'source-rank', 'source-fulltext')
 
 
 class ClientError(RuntimeError):

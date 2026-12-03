@@ -141,7 +141,9 @@ def run_graphify(project,clients,job):
         files={}
         for i,s in enumerate(sources,1):
             filename=f'source-{i:04d}.md';files[filename]=s
-            (input_root/filename).write_text(f'# {s.title}\n\nSource ID: {s.id}\nRole: {s.role}\n\n{s.text}\n',encoding='utf-8',newline='\n')
+            from .pipeline import source_access
+            access=json.dumps(source_access(s),ensure_ascii=False)
+            (input_root/filename).write_text(f'# {s.title}\n\nSource ID: {s.id}\nRole: {s.role}\nSource access: {access}\nAn abstract or metadata record is not a full paper. A retracted paper may be discussed with attribution, but is not unqualified supporting evidence.\n\n{s.text}\n',encoding='utf-8',newline='\n')
         with Gateway(routed,scope) as gateway:
             env=isolated_environment(root/'home')
             env.update({'OPENAI_API_KEY':gateway.token,'OPENAI_BASE_URL':gateway.url,'OPENAI_MODEL':gateway.model,
@@ -179,7 +181,6 @@ def run_graphify(project,clients,job):
                 'scope':'Enabled source text exported in full; Graphify controls chunking and extraction. No extra Native extraction pass was run.'}
             graph.warnings=['Graphify relationships are externally generated interpretations. Source-file links and exact quotation matches establish attribution, not truth.']
             graph.warnings.extend(dict.fromkeys(w for source in sources for w in source.warnings))
-            graph.warnings.extend(dict.fromkeys(w for s in sources for w in s.warnings))
             if raw.get('hyperedges'):
                 graph.coverage['hyperedge_count']=len(raw['hyperedges'])
                 graph.warnings.append('This view displays pairwise edges. Graphify hyperedges are not displayed as independent hyperedge objects.')

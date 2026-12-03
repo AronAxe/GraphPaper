@@ -3,16 +3,16 @@
 ![Actual v0.6 research desk; these records are synthetic test fixtures.](images/research-v0.6.webp)
 *Actual v0.6 research desk; these records are synthetic test fixtures. [Capture details](VISUAL-TOUR.md).*
 
-Science is a separate project mode for scholarly discovery, documented screening, evidence appraisal and academic writing. The default output is an **evidence-led narrative review**: real secondary research, not a fabricated new experiment.
+Source discovery is available in every project through **Find sources**. Science adds documented screening, evidence appraisal and academic writing. The default output is an **evidence-led narrative review**: real secondary research, not a fabricated new experiment.
 
 ![Science research desk](images/research-v0.3.webp)
 *Actual interface with clearly labelled synthetic test material; this screenshot is not a scientific finding.*
 
 ## Define the protocol
 
-Create a Science project and open **Research protocol**. Set a focused question, manuscript type, databases, date range, eligibility criteria and result limit. Optional population, intervention/exposure, comparator and outcome fields can make the question more precise.
+Create a Science project and enter your topic in the visible search form. Open **Research protocol** for the complete research method and manuscript details. Set a focused question, manuscript type, databases, date range, eligibility criteria and result limit. Optional population, intervention/exposure, comparator and outcome fields can make the question more precise.
 
-Enter queries manually or use **Plan search queries**. The model proposes queries and criteria for you to review; planning does not claim that searches have been executed. Database-specific query overrides are available for syntax such as PubMed fields or arXiv’s `all:`, `ti:`, `abs:` and `cat:`.
+Enter queries manually or use **Plan search queries**. The optional writing model proposes editable queries for you to review; planning does not claim that searches have been executed. Database-specific query overrides are available for syntax such as PubMed fields or arXiv’s `all:`, `ti:`, `abs:` and `cat:`.
 
 Record preregistration only if it exists. The interface does not register a review or invent an identifier. A user-supplied field is an author statement, not an independently verified external record.
 
@@ -22,17 +22,20 @@ Record preregistration only if it exists. The interface does not register a revi
 
 | Service | Role in GraphPaper |
 |---|---|
+| **OpenAlex** | Broad scholarly metadata with keyword and meaning-based search; optional free key |
 | **PubMed** | Biomedical bibliographic records, structured author information and available abstracts |
 | **Semantic Scholar** | Academic Graph records and available links; optional API key |
 | **arXiv** | Preprints with explicit preprint labels |
-| **Crossref** | DOI metadata discovery, scoped to journal articles |
+| **Crossref** | Publisher-deposited DOI and bibliographic metadata |
 | **Europe PMC** | Literature metadata, abstracts and available PMC full text |
 
-A writing-model key is not needed for search. NCBI and Semantic Scholar keys are optional fields in Connections. Availability and rate limits belong to the services. If one fails, the app records the failure alongside successful searches; it does not describe the failure as an empty literature result.
+A writing-model key is not needed for search. OpenAlex, NCBI and Semantic Scholar keys are optional fields in Connections. Availability and rate limits belong to the services. If one fails, the app records the failure alongside successful searches; it does not describe the failure as an empty literature result.
 
 Open **Search log** for the actual query, date, status, returned counts, duplicates and caps. Up to six general queries and 100 records per query per database can be requested, with a project ceiling of 600 unique research records. These are bounded searches, not an automatic promise of exhaustive retrieval.
 
 Duplicate matching uses DOI and other identifiers, with cautious title/year matching when needed. Inspect ambiguous records and preserve provenance rather than treating deduplication as perfect entity resolution.
+
+Use **Smart search** for JEV relevance and a bounded meaning-search follow-up, or ordinary **Search databases** for zero model calls. Neither imports evidence without your selection. [Search modes, limits and JEV details](SOURCE-DISCOVERY.md).
 
 ## Screen before synthesizing
 

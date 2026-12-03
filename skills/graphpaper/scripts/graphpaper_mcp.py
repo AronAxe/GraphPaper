@@ -21,6 +21,7 @@ Offset = Annotated[int, Field(ge=0)]
 PageSize = Annotated[int, Field(ge=1, le=100)]
 HubLimit = Annotated[int, Field(ge=1, le=50)]
 TextSize = Annotated[int, Field(ge=1, le=30000)]
+Database = Literal["openalex", "pubmed", "semantic_scholar", "arxiv", "crossref", "europe_pmc"]
 READ = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 EDIT = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
 REPLACE = ToolAnnotations(readOnlyHint=False, destructiveHint=True, openWorldHint=False)
@@ -44,7 +45,11 @@ def summary(project):
 
 
 def source_details(source):
-    return {key: source[key] for key in ("id", "title", "role", "enabled", "author", "published", "url")}
+    result = {key: source[key] for key in ("id", "title", "role", "enabled", "author", "published", "url")}
+    if source.get("scholarly"):
+        result["scholarly"] = source["scholarly"]
+        result["warnings"] = source.get("warnings", [])
+    return result
 
 
 def page(items, offset, limit):
@@ -129,6 +134,32 @@ def build_server(url: str, workspace: Path, export_dir: Path | None, read_only: 
         raise ValueError("Source ID is not in this project.")
 
     @server.tool(annotations=READ)
+    def read_discovery(
+        project_id: str,
+        view: Literal["overview", "records", "searches"] = "overview",
+        offset: Offset = 0, limit: PageSize = 20,
+        decision: Literal["all", "unscreened", "include", "exclude"] = "all",
+        abstract_chars: Annotated[int, Field(ge=0, le=12000)] = 2000,
+    ) -> dict[str, Any]:
+        """Inspect saved source discovery, actual search logs or paginated paper previews; no network search or AI call.
+
+        Returned abstract excerpts state whether they are clipped. Imported papers
+        have a source_id for read_source. Metadata and relevance are not proof of findings.
+        """
+        query = urlencode({"view": view, "offset": offset, "limit": limit, "decision": decision})
+        result = connect().request("GET", project_path(project_id) + "/research/discovery?" + query)
+        if view == "records":
+            selected = result["records"]
+            result["records"] = []
+            for record in selected:
+                preview = {key: record[key] for key in ("id", "metadata", "decision", "reason", "source_id", "searches", "fulltext_error")}
+                preview["abstract"] = record["abstract"][:abstract_chars]
+                preview["abstract_chars"] = len(record["abstract"])
+                preview["abstract_clipped"] = len(record["abstract"]) > abstract_chars
+                result["records"].append(preview)
+        return result
+
+    @server.tool(annotations=READ)
     def graph_path(project_id: str, from_node: str, to_node: str) -> dict[str, Any]:
         """Find a conceptual path between two stored knowledge graph nodes."""
         query = urlencode({"a": from_node, "b": to_node})
@@ -195,6 +226,57 @@ def build_server(url: str, workspace: Path, export_dir: Path | None, read_only: 
             "title": title, "text": text, "role": role, "author": author, "published": published, "url": url,
         })
         return summary(project) | {"source": source_details(project["sources"][-1])}
+
+    @server.tool(annotations=EDIT)
+    def configure_source_search(
+        project_id: str, version: Offset,
+        question: Annotated[str, Field(min_length=1, max_length=4000)],
+        databases: Annotated[list[Database], Field(min_length=1, max_length=6)] | None = None,
+        queries: Annotated[list[Annotated[str, Field(max_length=2000)]], Field(max_length=6)] | None = None,
+        per_database: Annotated[int, Field(ge=1, le=100)] = 20,
+        year_from: Annotated[int, Field(ge=1400, le=2200)] | None = None,
+        year_to: Annotated[int, Field(ge=1400, le=2200)] | None = None,
+        open_access_only: bool = False, preprints: bool = True,
+        search_mode: Literal["keywords", "semantic"] = "keywords",
+    ) -> dict[str, Any]:
+        """Save a source search in any project without running it or replacing a general writing brief.
+
+        Omitted queries clear previous expansions so a new topic cannot run stale queries.
+        Use start_job(action='source-search') for database retrieval without a model key;
+        source-smart-search, source-plan and source-rank use the configured AI providers.
+        Semantic search uses OpenAlex when selected; other databases retain their own syntax.
+        """
+        path = project_path(project_id)
+        client = connect()
+        current = client.request("GET", path)
+        plan = dict(current["research"]["plan"])
+        plan.update({"question": question, "queries": queries or [], "database_queries": {},
+                     "per_database": per_database, "year_from": year_from, "year_to": year_to,
+                     "open_access_only": open_access_only, "preprints": preprints, "search_mode": search_mode})
+        if databases is not None:
+            plan["databases"] = databases
+        project = client.request("PUT", path + "/research/plan", {"version": version, "plan": plan})
+        return summary(project) | {"plan": project["research"]["plan"]}
+
+    @server.tool(annotations=EDIT)
+    def add_research_sources(
+        project_id: str, version: Offset,
+        record_ids: Annotated[list[Annotated[str, Field(min_length=1, max_length=200)]], Field(min_length=1, max_length=600)],
+        reason: Annotated[str, Field(max_length=3000)] = "",
+    ) -> dict[str, Any]:
+        """Include selected retrieved records as evidence sources, preserving citations and text scope.
+
+        Read the saved records first. Imports are atomic and refuse retracted papers
+        and project source limits. Full text is a separate source-fulltext job; an
+        abstract import is never represented as having read the complete paper.
+        """
+        project = connect().request("POST", project_path(project_id) + "/research/screen", {
+            "version": version, "ids": record_ids, "decision": "include", "reason": reason,
+        })
+        selected = set(record_ids)
+        records = [row for row in project["research"]["records"] if row["id"] in selected]
+        return summary(project) | {"imported": [{"record_id": row["id"], "source_id": row["source_id"],
+                                                 "content_scope": row["metadata"]["content_scope"]} for row in records]}
 
     @server.tool(annotations=REPLACE)
     def apply_voice(project_id: str, version: Offset, voice_id: str) -> dict[str, Any]:

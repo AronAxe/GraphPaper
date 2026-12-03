@@ -21,11 +21,11 @@
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-GraphPaper is a **local-first writing studio for nonfiction, fiction, polemic and scientific manuscripts**. Upload your material, explore its knowledge graph, choose a direction, shape the outline and refine the draft—all in a Windows desktop interface.
+GraphPaper is a **local-first writing studio for nonfiction, fiction, polemic and scientific manuscripts**. Search for research or upload your own material, explore its knowledge graph, choose a direction, shape the outline and refine the draft—all in a Windows desktop interface.
 
 Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argument, the evidence and the final words. **Polemic and argument-led nonfiction preserve your thesis and voice across angle selection, outlining and review.** [Continue an existing project in Polemic](docs/POLEMIC.md).
 
-**New in 0.9.0: find your graph’s main hubs.** Open **Graph → God nodes** to see the ten most connected ideas, highlight them in the graph and jump into a hub’s immediate neighborhood. Rankings use the whole saved graph and refresh after edits. The sidebar is now cool gray, with the real paper grid and subtle pencil and eraser marks. Bundled Graphify is updated to **0.9.125**. [Release notes](docs/RELEASE-0.9.0.md) · [Graph studio guide](docs/GRAPH-STUDIO.md)
+**New in 0.10.0: find sources without leaving GraphPaper.** Open **Sources → Find sources** in any project. Search **OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC**, inspect papers and add selected abstracts or metadata directly as cited sources. Ordinary search needs no AI connection. **Smart search** uses JEV to assess real results and choose a bounded follow-up; OpenAlex also supports meaning-based search. [Source discovery guide](docs/SOURCE-DISCOVERY.md) · [Release notes](docs/RELEASE-0.10.0.md)
 
 **Humanizer v4.** Humanize uses the 26-pattern method from [blader/humanizer](https://github.com/blader/humanizer): rewrite the manuscript, inspect what remains, revise when needed, then check fidelity to the original. Your voice and factual meaning guide every stage. [Humanize and Deslop](docs/VOICE-AND-PROSE.md)
 
@@ -56,14 +56,14 @@ Sources become a navigable graph, then an angle you choose, an outline you can e
 
 **Sources → Graph → Angles → Outline → Write**
 
-Science adds a **Research** desk for scholarly search, screening and evidence appraisal. **System One** makes the decision layer visible across the workflow. [Explore the workflows →](docs/README.md)
+**Find sources** brings database search to every mode. Science adds protocol, screening and evidence appraisal controls to its **Research** desk. **System One** makes the decision layer visible across the workflow. [Explore the workflows →](docs/README.md)
 
 ## Open the studio
 
 1. Download the **Windows x64 ZIP** from [Releases](https://github.com/AronAxe/GraphPaper/releases/latest)—not GitHub’s “Source code” archive.
 2. Extract the entire folder and open **`GraphPaper.exe`**. Keep `_internal` beside it. **No separate Python installation is needed.**
 3. Open **Connections & settings**. Sign in with ChatGPT through Codex, or configure a supported API provider. Permit cloud processing before sending project material.
-4. Create a project, add sources and begin. The included examples can be explored without model calls.
+4. Create a project, search for sources or add your own material, and begin. The included examples can be explored without model calls.
 
 The portable build needs Microsoft Edge WebView2 and is currently unsigned. Existing projects live separately from the executable. [Windows setup and upgrades →](docs/WINDOWS.md)
 
@@ -76,7 +76,8 @@ The portable build needs Microsoft Edge WebView2 and is currently unsigned. Exis
 - **Improve prose without losing the original.** Humanize and Deslop offer separate or combined passes, protected factual spans, side-by-side proposals and explicit acceptance.
 - **Work from a project folder.** Drop documents into a project’s Inbox. Role-specific subfolders distinguish evidence, canon, inspiration and voice samples; idle-time imports do not trigger paid model calls.
 - **Choose where reasoning happens.** Configure writer, editor and extraction models separately, with provider-native reasoning controls. Optional JEV evaluates graph candidates, evidence gaps and revision decisions.
-- **Do traceable literature work.** Search PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC; screen papers, inspect accessible text and export the search log with the manuscript.
+- **Find source material in the app.** Search six research databases, including OpenAlex. Preview and add papers directly; keep current results distinct from your saved library. JEV can rank relevance, while your source choices stay yours.
+- **Do traceable literature work.** Record real queries, limits, provider failures and duplicate merges; screen papers, inspect accessible text and export the search log with the manuscript.
 
 ## Inside GraphPaper
 
@@ -106,7 +107,7 @@ A graph suggests connections; it does not prove them. Science keeps capped searc
 
 ## Documentation and development
 
-[Getting started](docs/GETTING-STARTED.md) · [System One](docs/SYSTEM-ONE.md) · [Project folders](docs/PROJECTS-AND-SOURCES.md) · [Author voice](docs/VOICE-AND-PROSE.md) · [Graph and JEV](docs/GRAPH-AND-JEV.md) · [Exports and APA](docs/EXPORTS-AND-APA.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
+[Getting started](docs/GETTING-STARTED.md) · [Find sources](docs/SOURCE-DISCOVERY.md) · [System One](docs/SYSTEM-ONE.md) · [Project folders](docs/PROJECTS-AND-SOURCES.md) · [Author voice](docs/VOICE-AND-PROSE.md) · [Graph and JEV](docs/GRAPH-AND-JEV.md) · [Exports and APA](docs/EXPORTS-AND-APA.md) · [Troubleshooting](docs/TROUBLESHOOTING.md)
 
 For implementation details, tests and builds, see the [developer guide](docs/DEVELOPMENT.md) and [architecture](docs/ARCHITECTURE.md). Recorded release validation is separate from the live CI badge: [test reports and scope](docs/QUALITY.md).
 

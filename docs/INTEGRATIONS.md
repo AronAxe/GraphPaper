@@ -1,6 +1,6 @@
 # Integration reference
 
-This page describes the interfaces implemented in GraphPaper 0.6.0. User-facing setup is in [Models and reasoning](CONNECTIONS.md). External endpoints, model IDs and capability vocabularies can change independently; consult the linked primary documentation and test a connection before a large job.
+This page describes the interfaces implemented in GraphPaper 0.10.0. User-facing setup is in [Models and reasoning](CONNECTIONS.md) and [Find sources](SOURCE-DISCOVERY.md). External endpoints, model IDs and capability vocabularies can change independently; consult the linked primary documentation and test a connection before a large job.
 
 ## Writing providers
 
@@ -24,7 +24,7 @@ Primary references: [Codex authentication](https://developers.openai.com/codex/a
 | OpenRouter | `https://openrouter.ai/api/alpha/decisions` | `~typesafe/jev-latest` |
 | Direct TypeSafe | `https://api.typesafe.ai/v1/systemone` | `jev-latest` |
 
-Requests include `model`, `state` and typed `questions`, with bearer authorization. The application uses bounded numeric estimates (`noul`) and `choice` responses with explicit criteria. Parsing validates answer types, numeric range and declared choices.
+Requests include `model`, `state` and typed `questions`, with bearer authorization. The application uses `noul`, `score` and `choice` judgments with explicit criteria. Parsing validates types, ranges and probability distributions. Confidence gates control optional actions; a model judgment is not measured scientific validity.
 
 Auto prefers available OpenRouter credentials, then direct TypeSafe; it does not silently fail over after a rejected paid request. No connection means no fabricated JEV score. The application’s combined editorial score is not a calibration result.
 
@@ -32,19 +32,26 @@ The `model`/`state`/`questions` envelope is sized in UTF-8 bytes before sending.
 
 Primary references: [OpenRouter JEV guide](https://openrouter.ai/docs/guides/community/jev-tutorial), [TypeSafe quickstart](https://docs.typesafe.ai/introduction/quickstart), [TypeSafe SDK constants](https://docs.typesafe.ai/sdk/python/api/constants).
 
+Source discovery uses JEV to assess relevance, accessible evidence, perspective and a need for full text. It can select one bounded OpenAlex meaning-search follow-up when the original query and provider choices permit it. It does not generate bibliographic records or silently select sources. Research relevance excludes saved writing preferences. Direct search makes no model calls; only the separate query-planning action uses the configured extraction/writing model. [Re-ranking](https://docs.typesafe.ai/cookbooks/rerank_typesafe) and [confidence routing](https://docs.typesafe.ai/patterns/confidence-routing) describe the underlying patterns.
+
 ## Scholarly adapters
 
 | Service | Interface |
 |---|---|
+| OpenAlex | `/works` keyword search and `search.semantic`, structured metadata, inverted-index abstracts and reported open copies |
 | PubMed | E-utilities search and record retrieval, including structured XML metadata |
 | Semantic Scholar | Academic Graph paper search with metadata, abstracts and available links |
 | arXiv | Atom query API |
-| Crossref | REST works discovery, journal-article filter |
+| Crossref | REST works discovery with provider-compatible lexical queries and optional date filters |
 | Europe PMC | REST search and available full-text XML |
 
-Queries, limits, timestamps and partial failures are stored. Optional NCBI/Semantic Scholar credentials do not double as writing-model keys. Full-text fetching uses accessible URLs and explicit uploaded-source attachment, not authenticated browser scraping.
+All six services are available in every project mode. OpenAlex public access works without a key; an optional free personal key provides a higher allowance. Optional NCBI and Semantic Scholar keys have their own service quotas and do not double as writing-model credentials. The vault exposes presence flags only. Provider availability and free allowances remain controlled by the services.
 
-Primary references: [NCBI](https://www.ncbi.nlm.nih.gov/home/develop/api/), [Semantic Scholar](https://api.semanticscholar.org/api-docs/graph), [arXiv](https://info.arxiv.org/help/api/user-manual.html), [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Europe PMC](https://europepmc.org/RestfulWebService).
+Queries, provider-specific transformations, limits, timestamps, cached reuse and partial failures are stored. Keyword runs can request up to 100 records per query per database; OpenAlex meaning search has a 2,000-character query and 50-record cap. A 15-minute exact-query cache reuses successful complete responses. Failed or incomplete responses are not cached as complete results. Date/access filters and deduplication are deterministic. An unknown access status does not count as confirmed open access.
+
+Selected records become project sources without a download/upload round trip. Full-text fetching uses accessible URLs with the existing public-address validation or explicit uploaded-source attachment. Abstracts, metadata and user-supplied text retain separate access labels; a database's open-access flag is not proof that the app retrieved the complete paper.
+
+Primary references: [OpenAlex authentication](https://help.openalex.org/api/authentication/), [OpenAlex semantic search](https://help.openalex.org/api/semantic-search/), [NCBI](https://www.ncbi.nlm.nih.gov/home/develop/api/), [Semantic Scholar](https://api.semanticscholar.org/api-docs/graphs), [arXiv](https://info.arxiv.org/help/api/user-manual.html), [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [Europe PMC](https://europepmc.org/RestfulWebService).
 
 ## Graphify
 
@@ -65,5 +72,7 @@ Primary references: [public Graphify distribution](https://pypi.org/project/grap
 ## Local API and desktop bridge
 
 The local API is a session-protected implementation interface, not a public multi-tenant service. Routes cover projects, sources, graph operations, jobs, settings, prose proposals, scientific research and exports. Inspect [server.py](../graphpaper/server.py), [studio_routes.py](../graphpaper/studio_routes.py) and [science_routes.py](../graphpaper/science_routes.py) for the base schemas; [graph editing routes](../graphpaper/graph_editing.py) and [voice library routes](../graphpaper/voice_routes.py) cover the current graph/voice extensions.
+
+The bundled stdio MCP adapter exposes saved discovery through `read_discovery`, plan updates through `configure_source_search`, and inspected selected imports through `add_research_sources`. `start_job` supports the `source-search`, `source-smart-search`, `source-plan`, `source-rank` and `source-fulltext` actions. Mutations use the current project version; read-only mode exposes saved records without running searches. [Agent interface](AGENT-MCP.md).
 
 The native bridge is intentionally narrow; its four methods are `notify_ready`, `save_export`, `request_close` and `cancel_close`. Do not attach public native/store objects to it. [pywebview API](https://pywebview.flowrl.com/api/) provides the underlying desktop contract.
