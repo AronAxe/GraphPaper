@@ -46,12 +46,27 @@ jobs:
       - run: python scripts/ui_voices_smoke.py
       - run: python scripts/ui_graph_studio_smoke.py
       - run: python scripts/ui_system_one_smoke.py
-      - run: python scripts/source_discovery_ui_checks.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: browser-workflows
           path: test-results/
+  source-discovery-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q -r requirements-dev.txt
+      - run: python -m playwright install chromium
+      - run: python scripts/source_discovery_ui_checks.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: source-discovery-browser
+          path: test-results/source-discovery-ui/
   scholarly-live:
     if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/feat/source-discovery')
     runs-on: ubuntu-latest

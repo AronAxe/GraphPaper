@@ -1,5 +1,14 @@
 # Validation and quality
 
+## Version 0.10.0 source discovery
+
+Local regression checks passed: **614 Python tests** with one Windows-only DPAPI skip, **22 agent-bundle tests plus 25 subtests**, and six graph geometry checks. Hosted browser and compiled-release results are recorded by the linked release workflows; publication remains gated on their success.
+
+The [live research API run](https://github.com/AronAxe/GraphPaper/actions/runs/47221121431) used source `4518ec03d5b446b1d78f28a351031b3d9257ce1f`, public test queries, no saved API keys and no model calls. Six of seven cases returned two usable real records: OpenAlex keywords, PubMed, arXiv, Crossref, Europe PMC and OpenAlex meaning search. Semantic Scholar returned HTTP 429 on anonymous access and is explicitly recorded as failed, not as zero matching literature. [Exact public-query results](validation/v0.10.0/scholarly-live.json).
+
+The discovery tests cover all project modes, provider syntax, incomplete responses, record identity conflicts, atomic imports, actual source scope, saved writing briefs, current-query ordering, balanced JEV sampling, PICO cache invalidation, retained decisions after budget exhaustion, and one bounded meaning-search follow-up. Controlled provider/JEV fixtures verify program behavior; they do not measure scientific judgment quality.
+
+
 ## Version 0.9.0 source and browser checks
 
 The [0.9.0 validation run](https://github.com/AronAxe/GraphPaper/actions/runs/47012542233) tests source revision `ae561e58f2c395fa7a1755f1195b8a09e7669ecd`, including the God nodes request-lifecycle fixes and bundled Graphify 0.9.125.

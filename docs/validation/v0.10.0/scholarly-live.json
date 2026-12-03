@@ -1,0 +1,210 @@
+{
+  "checked_at": "2026-12-03T22:48:24.979531+00:00",
+  "live_metadata": true,
+  "live_models": false,
+  "api_keys_used": false,
+  "semantic_requested": true,
+  "ok": false,
+  "successful_checks": 6,
+  "checks": [
+    {
+      "database": "openalex",
+      "mode": "keywords",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 2549222,
+      "query": "working memory",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "10.1016/s0079-7421(08)60452-1",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "W4240553276",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "10.1126/science.1736359",
+          "pmid": "1736359",
+          "arxiv": "",
+          "openalex": "W4213346165",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "metadata",
+        "abstract"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    },
+    {
+      "database": "pubmed",
+      "mode": "keywords",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 86436,
+      "query": "working memory",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "10.1126/science.1736359",
+          "pmid": "1736359",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "10.1016/j.tics.2021.12.004",
+          "pmid": "35031211",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "abstract",
+        "abstract"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    },
+    {
+      "database": "semantic_scholar",
+      "mode": "keywords",
+      "ok": false,
+      "retrieved": 0,
+      "error": "ValueError: Semantic Scholar returned HTTP 429. Try later or check its optional API key."
+    },
+    {
+      "database": "arxiv",
+      "mode": "keywords",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 18762,
+      "query": "all:working AND all:memory",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "",
+          "pmid": "",
+          "arxiv": "1805.09354v1",
+          "openalex": "",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "",
+          "pmid": "",
+          "arxiv": "2006.16850v1",
+          "openalex": "",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "abstract",
+        "abstract"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    },
+    {
+      "database": "crossref",
+      "mode": "keywords",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 866704,
+      "query": "working memory",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "10.4135/9781036235390.n2",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "10.37473/dac/10.1037/neu0000811",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "metadata",
+        "metadata"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    },
+    {
+      "database": "europe_pmc",
+      "mode": "keywords",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 383743,
+      "query": "working memory",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "10.31234/osf.io/64b9q_v3",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "10.31234/osf.io/64b9q",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "abstract",
+        "abstract"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    },
+    {
+      "database": "openalex",
+      "mode": "semantic",
+      "ok": true,
+      "retrieved": 2,
+      "total_hits": 50,
+      "query": "How does sleep affect working memory in adults?",
+      "capped": true,
+      "identifiers": [
+        {
+          "doi": "10.1101/lm.803708",
+          "pmid": "18441295",
+          "arxiv": "",
+          "openalex": "W2157871359",
+          "semantic_scholar": ""
+        },
+        {
+          "doi": "10.1016/j.jarmac.2016.10.001",
+          "pmid": "",
+          "arxiv": "",
+          "openalex": "W2552980158",
+          "semantic_scholar": ""
+        }
+      ],
+      "scopes": [
+        "abstract",
+        "abstract"
+      ],
+      "incomplete": false,
+      "warnings": [],
+      "error": ""
+    }
+  ]
+}

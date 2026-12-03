@@ -134,6 +134,7 @@ def run_checks(page, client, out, check, base_url):
     page.wait_for_selector('.welcome')
     pid = create_project(page, 'nonfiction', 'Sources for a nonfiction article')
     expect(page.locator('.discovery-entry')).to_contain_text('Need sources?')
+    assert page.locator('.project-list').bounding_box()['height'] >= 52
     page.locator('.discovery-entry [data-action="science-home"]').click()
     expect(page.locator('#discovery-question')).to_be_visible()
     expect(page.locator('.discovery-database')).to_have_count(6)
