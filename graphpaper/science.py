@@ -260,7 +260,7 @@ def review_science(p,clients,store,job):
     p.research.readiness['reviewed_draft_hash']=digest(p.draft)
 
 def readiness(p):
-    from .apa import citation_map
+    from .apa import citation_map, cited_source_ids, imported_citations
     rows=included(p);blockers=[];warnings=[];plan=p.research.plan
     if not p.draft.strip():blockers.append('No manuscript draft.')
     if not p.research.abstract.strip():blockers.append('Abstract missing.')
@@ -270,10 +270,17 @@ def readiness(p):
         if not getattr(plan,key).strip():blockers.append(label+' is missing (state not applicable where appropriate).')
     if not rows:blockers.append('No included studies.')
     if any(r.metadata.retracted for r in rows):blockers.append('A retracted paper remains included.')
-    refs=set(re.findall(r'\[(S\d+)\]',p.draft))
+    refs=cited_source_ids(p)
+    original_refs=imported_citations(p)
     cmap=citation_map(p)
     if refs-set(cmap):blockers.append('Citations reference missing, disabled or unlinked bibliographic records: '+', '.join(sorted(refs-set(cmap))))
-    if rows and not refs:blockers.append('No source citations were found in the manuscript.')
+    if rows and not refs:
+        blockers.append('No imported citations have linked bibliographic records.' if original_refs else 'No source citations were found in the manuscript.')
+    unresolved_originals=[ref for ref in original_refs if not ref.source_id or ref.source_id not in cmap]
+    if unresolved_originals:
+        warnings.append(f'{len(unresolved_originals)} existing article reference(s) still need matching or bibliographic details. Their original text remains in the manuscript.')
+    if p.article_import and re.search(r'\[S\d+\]',p.draft) and original_refs:
+        warnings.append('The manuscript mixes original citation text with GraphPaper source markers. Check citation style and same-author/year suffixes in the export.')
     for r in rows:
         if any(kind in r.metadata.publication_type.lower() for kind in ['book','conference','proceedings']) and not r.metadata.reference_override.strip():blockers.append('Verify a specialized APA reference for '+r.metadata.title[:80]+' using Reference details / APA override.')
         if not r.metadata.authors or not r.metadata.year:blockers.append('Check author/year metadata for '+r.metadata.title[:80])
@@ -299,5 +306,6 @@ def readiness(p):
         'methods_checked':'Confirm that the Method accurately describes completed work and discloses search limits.'}
     return {'status':'Needs completion' if blockers else 'Ready for final author checks','blockers':list(dict.fromkeys(blockers)),
         'warnings':list(dict.fromkeys(warnings)),'author_checks':acknowledgements,
+        'cited_source_count':len(refs),'linked_citation_count':len(refs & set(cmap)),
         'submission_allowed':not blockers and all(p.research.acknowledgements.get(k) for k in acknowledgements) and p.research.confirmation_hash==digest(research_fingerprint(p)+p.draft+p.research.abstract),
         'note':'Software checks do not confer peer-review acceptance or ethics approval.'}

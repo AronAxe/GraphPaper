@@ -239,7 +239,7 @@ def self_test(output):
                     break
                 time.sleep(.05)
             checks = {}
-            for path in ["/health", "/", "/static/app.js", "/static/styles.css"]:
+            for path in ["/health", "/", "/static/app.js", "/static/styles.css", "/static/article.js", "/static/article.css"]:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=10) as r:
                     body = r.read()
                     checks[path] = {"status": r.status, "bytes": len(body)}
@@ -250,8 +250,24 @@ def self_test(output):
             pdf, _, _ = export(sample, "pdf")
             rendered = PdfReader(BytesIO(pdf)).pages[0].extract_text()
             pdf_ok = "[1] Reference fixture" in rendered
+            from .article_documents import extract_article
+            from .article import prepare_article
+            from docx import Document
+            import olefile
+            document = Document()
+            document.add_heading('Imported package fixture', 0)
+            document.add_paragraph('The author can continue this existing article.')
+            word_file = BytesIO()
+            document.save(word_file)
+            text, warnings = extract_article(word_file.getvalue(), 'fixture.docx')
+            manuscript = Project()
+            prepare_article(manuscript, text, 'fixture.docx', warnings)
+            article_ok = bool('The author can continue this existing article.' in manuscript.draft
+                              and manuscript.graph.nodes and manuscript.article_import
+                              and callable(olefile.OleFileIO))
             http_ok = all(v["status"] == 200 and v["bytes"] > 0 for v in checks.values())
-            Path(output).write_text(json.dumps({"ok": http_ok and pdf_ok, "checks": checks, "pdf": pdf_ok}), encoding="utf-8")
+            Path(output).write_text(json.dumps({"ok": http_ok and pdf_ok and article_ok, "checks": checks,
+                                               "pdf": pdf_ok, "article_import": article_ok}), encoding="utf-8")
         finally:
             server.should_exit = True
             t.join(timeout=4)

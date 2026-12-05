@@ -119,6 +119,8 @@ def run_graphify(project,clients,job):
     runtime=check_runtime(clients.settings.graphify_executable)
     if not runtime['available']: raise ValueError(runtime['error'])
     sources=[s for s in project.sources if s.enabled and s.role!='voice']
+    if project.article_import:
+        sources=[s for s in sources if not (s.scholarly and s.scholarly.content_scope=='metadata')]
     if not sources: raise ValueError('No enabled non-voice sources are available for Graphify.')
     if sum(len(s.text.encode('utf-8')) for s in sources)>64_000_000:
         raise ValueError('Graphify input exceeds the 64 MB text limit. Split the project; no sources were truncated.')

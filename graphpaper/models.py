@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from .science_models import ResearchWorkspace, ScholarlyMeta
+from .article_models import ArticleImport
 
 
 def uid(prefix: str = "") -> str:
@@ -199,6 +200,7 @@ class Project(Model):
     auto_import: bool = True
     system_one: dict[str, Any] = Field(default_factory=dict)
     research: ResearchWorkspace = Field(default_factory=ResearchWorkspace)
+    article_import: ArticleImport | None = None
 
 
 class Settings(Model):

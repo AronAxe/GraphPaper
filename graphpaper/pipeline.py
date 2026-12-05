@@ -80,6 +80,7 @@ def source_access(source):
     """Keep the scope and publication warnings beside every supplied passage."""
     metadata=source.scholarly
     return {'content_scope':metadata.content_scope if metadata else 'user_supplied',
+            'author_manuscript':source.kind == 'manuscript',
             'retracted':bool(metadata and metadata.retracted),
             'preprint':bool(metadata and metadata.preprint),'warnings':list(source.warnings)}
 
@@ -91,6 +92,8 @@ def graph_fingerprint(p: Project, clients: Clients):
 
 def build_graph(p: Project, clients: Clients, store: Store, job: Job):
     sources = [s for s in p.sources if s.enabled and s.role != "voice"]
+    metadata_only = [s for s in sources if p.article_import and s.scholarly and s.scholarly.content_scope == 'metadata']
+    sources = [s for s in sources if s not in metadata_only]
     if not sources:
         if p.mode == "fiction" and (p.brief.direction.strip() or p.brief.canon.strip()):
             text = p.brief.direction + "\n\n" + p.brief.canon
@@ -108,6 +111,11 @@ def build_graph(p: Project, clients: Clients, store: Store, job: Job):
         result = run_graphify(p, clients, job)
         job.check()
         p.graph = result
+        if metadata_only:
+            p.graph.warnings.append(f'{len(metadata_only)} citation records have metadata only. They remain citation nodes; no paper claims were extracted from them.')
+        if p.article_import:
+            from .article import refresh_article_graph
+            refresh_article_graph(p)
         p.angles, p.selected_angle = [], ""
         job.note(f"External Graphify complete: {len(result.nodes)} nodes and {len(result.edges)} edges. No duplicate Native extraction pass.", 95)
         return
@@ -131,10 +139,15 @@ def build_graph(p: Project, clients: Clients, store: Store, job: Job):
     g = merge_graphs(graphs)
     g.coverage = {"sources": len(sources), "chunks": len(parts), "processed_chunks": len(parts), "characters": sum(len(s.text) for s in sources), "fingerprint": graph_fingerprint(p, clients)}
     g.warnings = list(dict.fromkeys(w for s in sources for w in s.warnings))
+    if metadata_only:
+        g.warnings.append(f'{len(metadata_only)} citation records have metadata only. They remain citation nodes; no paper claims were extracted from them.')
     bad_quotes = sum(not ev.verified for n in g.nodes for ev in n.evidence) + sum(not ev.verified for e in g.edges for ev in e.evidence)
     if bad_quotes:
         g.warnings.append(f"{bad_quotes} extracted quote anchors did not exactly match the text. These are flagged, not accepted as evidence.")
     p.graph = g
+    if p.article_import:
+        from .article import refresh_article_graph
+        refresh_article_graph(p)
     p.angles, p.selected_angle = [], ""
     job.note(f"Graph ready: {len(g.nodes)} concepts and {len(g.edges)} relationships. All {len(parts)} text passages processed.", 95)
 
@@ -324,8 +337,13 @@ def citation_audit(p: Project, text: str):
         return {"mode": "fiction", "note": "Fiction is checked against canon by the editor; narrative claims are not forced to carry citations."}
     allowed = {s.id for s in p.sources if s.enabled and s.role == "evidence"}
     refs = set(citation_ids(text)) if p.mode in {"nonfiction", "polemic"} else set(re.findall(r"\[(S\d+)\]", text))
+    from .article import cited_import_references
+    imported = cited_import_references(p, text)
+    refs.update(r.source_id for r in imported if r.source_id and r.status in {'matched', 'manual'})
     used = sorted(refs & allowed)
-    return {"valid_references": used, "unknown_or_ineligible_references": sorted(refs - allowed), "missing_all_citations": not refs and bool(allowed), "note": "Deterministic reference integrity only. Valid IDs do not prove that the source supports the claim. Read the editorial issues and source excerpts."}
+    return {"valid_references": used, "unknown_or_ineligible_references": sorted(refs - allowed),
+            "unresolved_imported_references": [{'id':r.id,'citation':r.raw[:500],'status':r.status} for r in imported if r.status not in {'matched','manual'}],
+            "missing_all_citations": not refs and bool(allowed), "note": "Deterministic reference integrity only. Valid IDs do not prove that the source supports the claim. Read the editorial issues and source excerpts."}
 
 
 def review_draft(p: Project, clients: Clients, job: Job, text=None) -> Review:
@@ -369,7 +387,9 @@ def revise(p: Project, clients: Clients, job: Job, store: Store, instruction="",
     review = review_draft(p, clients, job) if not p.review.summary or p.review.draft_hash != digest(p.draft) or p.review.context_hash != review_stamp(p) else p.review
     pack = source_pack(p, (instruction or review.summary) + original[:4000], min(28000, clients.settings.context_chars // 3), clients=clients)
     job.note("Revising the draft without changing its intended thesis or fictional canon.", 87)
-    revised = clients.complete(editorial_system(p, 'revise'), dumps({"task": "Revise this complete piece. Preserve its best lines, nuance, voice, factual limits and intentional ending. Fix material issues rather than flattening style. Do not add unsupported claims. Return the complete revised Markdown only, not a critique or preface. Source citations remain [S1] format. Fiction has no inline scholarly citations.", "mode": p.mode, "brief": p.brief.model_dump(), "author_instruction": instruction, "review": review.model_dump(), "draft": original, "sources": pack, **editorial_context(p)}), role="editor")
+    citation_rule = ("Preserve the imported article's existing citation wording and reference list. Use the supplied citation-to-source mapping; use [S1] identifiers only for newly added source citations. "
+                     if p.article_import else "Source citations remain [S1] format. ")
+    revised = clients.complete(editorial_system(p, 'revise'), dumps({"task": "Revise this complete piece. Preserve its best lines, nuance, voice, factual limits and intentional ending. Fix material issues rather than flattening style. Do not add unsupported claims. Return the complete revised Markdown only, not a critique or preface. " + citation_rule + "Fiction has no inline scholarly citations.", "mode": p.mode, "brief": p.brief.model_dump(), "author_instruction": instruction, "review": review.model_dump(), "draft": original, "sources": pack, **editorial_context(p)}), role="editor")
     # Invalid references cannot be accepted through an automated revision gate.
     audit = citation_audit(p, revised)
     candidate_project = p.model_copy(deep=True)
@@ -442,7 +462,7 @@ class Runner:
         return next((j for j in self.jobs.values() if j.project_id == project_id and j.state in {"queued", "running"}), None)
 
     def start(self, project_id, action, instruction="", *, expected_version=None):
-        if action not in {"graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit", "source-search", "source-smart-search", "source-plan", "source-rank", "source-fulltext"}:
+        if action not in {"graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit", "source-search", "source-smart-search", "source-plan", "source-rank", "source-fulltext", "article-resolve"}:
             raise ValueError("Unknown action")
         with self.lock:
             if self.active(project_id):
@@ -468,7 +488,21 @@ class Runner:
         clients.system_one_store = self.store
         try:
             self.store.snapshot(p, "Before " + job.action)
-            if job.action.startswith('source-'):
+            if job.action == 'article-resolve':
+                from .article import resolve_article
+                options = json.loads(instruction or '{}')
+                if not isinstance(options, dict) or any(type(options.get(key, default)) is not bool for key,default in
+                    [('fetch_fulltext',False),('lookup_sources',True),('build_graph',False)]):
+                    raise ValueError('Article processing options must be true or false.')
+                if options.get('lookup_sources', True):
+                    resolve_article(p, clients, self.store, job, fetch_fulltext=options.get('fetch_fulltext', False))
+                # Reference batches checkpoint against the same optimistic version.
+                base = p.version
+                if options.get('build_graph', False):
+                    angles, selected, angles_hash = p.angles, p.selected_angle, p.angles_context_hash
+                    build_graph(p, clients, self.store, job)
+                    p.angles, p.selected_angle, p.angles_context_hash = angles, selected, angles_hash
+            elif job.action.startswith('source-'):
                 from . import discovery
                 if job.action in {'source-search','source-smart-search'}:
                     discovery.search_sources(p, clients, self.store, job, smart=job.action=='source-smart-search')

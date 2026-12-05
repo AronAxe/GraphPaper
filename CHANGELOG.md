@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 — Continue an existing article
+
+- Import Word DOC/DOCX, Markdown and text-based PDF manuscripts directly into the writing editor, with original files, draft checkpoints and an outline retained locally.
+- Detect existing bibliographies, numbered and author-year citations, DOI/PMID/arXiv identifiers, Markdown links and notes. Resolve real records automatically and keep ambiguous, missing and unavailable lookups inspectable.
+- Connect manuscripts, sections and deduplicated cited sources in the editable graph. Optionally retrieve accessible full text and extract ideas with the configured model in the same import action.
+- Preserve existing citation wording, author-uploaded evidence, source exclusions, edits and optimistic revisions. Partial reference batches survive cancellation.
+- Add import controls on the welcome screen, Sources and Write, reference review and manual linking, package support for legacy Word files, and regression/browser workflow coverage.
+
+[Release details](docs/RELEASE-0.11.0.md).
+
 ## 0.10.0 — source discovery in every project
 
 - Added a visible Find sources desk with OpenAlex, PubMed, Semantic Scholar, arXiv, Crossref and Europe PMC, topic/date/access controls, previews and direct selected-paper import.

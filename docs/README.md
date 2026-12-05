@@ -2,12 +2,13 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.10.0**. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. Your existing graph, gray paper sidebar and bundled Graphify 0.9.125 remain available. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.10.0.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.11.0**. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.11.0.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
 | You want to… | Read |
 |---|---|
+| Continue a draft you already wrote and find its cited sources | [Import an existing article](IMPORT-ARTICLE.md) |
 | Search a topic and add papers without uploading them again | [Find sources](SOURCE-DISCOVERY.md) |
 | See the real application before installing | [Visual tour](VISUAL-TOUR.md) |
 | Inspect JEV decisions, save corrections and configure routing | [System One decision studio](SYSTEM-ONE.md) |
@@ -32,6 +33,7 @@ These guides cover **GraphPaper 0.10.0**. Search six research databases from any
 
 | Guide | Covers |
 |---|---|
+| [Import an existing article](IMPORT-ARTICLE.md) | Word, Markdown and PDF manuscripts, citation matching, review and continuation |
 | [Find sources](SOURCE-DISCOVERY.md) | Six databases, OpenAlex meaning search, JEV relevance, direct import and search logs |
 | [Projects and sources](PROJECTS-AND-SOURCES.md) | Uploads, source roles, project Inbox, local storage and backups |
 | [Spatial graph studio](GRAPH-STUDIO.md) | God nodes, 3D/2D, orbit/pan/zoom, density, connection styles, node/edge editing and undo |
