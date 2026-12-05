@@ -41,6 +41,7 @@ jobs:
       - run: python scripts/ui_graph_studio_smoke.py
       - run: python scripts/ui_system_one_smoke.py
       - run: python scripts/source_discovery_ui_checks.py
+      - run: python scripts/article_import_ui_checks.py
   windows:
     needs: quality
     runs-on: windows-latest

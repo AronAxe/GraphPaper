@@ -6,7 +6,7 @@ import io
 import json
 import re
 import zipfile
-from .apa import markdown, title_of, body_of, inline_citations, references, bibliography_sources
+from .apa import markdown, title_of, body_of, inline_citations, appended_references, bibliography_heading, bibliography_sources
 
 
 def add_inline(paragraph,text):
@@ -77,12 +77,14 @@ def docx_bytes(project):
         match=re.match(r'^(#{1,4})\s+([^\n]+)(?:\n(.*))?$',block,re.S)
         if match:
             label=match[2].strip()
-            if label.lower() not in {'introduction','references','abstract'}:
+            if label.lower() not in {'introduction','references','abstract'} or (project.article_import and bibliography_heading(label)):
                 document.add_heading(label,min(3,max(1,len(match[1])-1)))
             if match[3]:add_inline(document.add_paragraph(),match[3])
         else:add_inline(document.add_paragraph(),block)
-    centered('References',True).paragraph_format.page_break_before=True
-    for _,parts in references(project):
+    heading, entries = appended_references(project)
+    if heading and (entries or not project.article_import):
+        centered(heading,True).paragraph_format.page_break_before=True
+    for _,parts in entries:
         paragraph=document.add_paragraph()
         paragraph.paragraph_format.left_indent=Inches(.5);paragraph.paragraph_format.first_line_indent=Inches(-.5)
         for value,italic in parts:paragraph.add_run(value).italic=italic

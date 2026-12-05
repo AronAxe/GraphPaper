@@ -61,8 +61,12 @@ def context(project,compact=False,include_selection=True):
     else:
         voice=voice_context(project,6500)
     selected=next((a for a in project.angles if a.id==project.selected_angle),None) if include_selection else None
-    return {'editorial_contract':contract(project),'author_voice':voice,
-            'selected_argument':{'title':selected.title,'thesis':selected.thesis,'hook':selected.hook} if selected else None}
+    result = {'editorial_contract':contract(project),'author_voice':voice,
+              'selected_argument':{'title':selected.title,'thesis':selected.thesis,'hook':selected.hook} if selected else None}
+    if project.article_import and not compact:
+        from .article import citation_context
+        result['imported_article_citations'] = citation_context(project)
+    return result
 
 
 def system(project,stage):

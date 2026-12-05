@@ -381,5 +381,7 @@ def create_app(root=None, *, agent_token=None):
     install_graph_editing(app, store, runner)
     from .s1_routes import install as install_system_one
     install_system_one(app,store,runner,settings)
+    from .article_routes import install as install_articles
+    install_articles(app,store,runner)
     app.mount("/static", StaticFiles(directory=asset_directory()), name="static")
     return app

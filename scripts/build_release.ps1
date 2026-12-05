@@ -21,7 +21,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Frozen runtime checksum verification failed.' 
 Copy-Item README.md, LICENSE, THIRD-PARTY-NOTICES.md -Destination dist/GraphPaper/
 New-Item -ItemType Directory -Force -Path dist/GraphPaper/agent, dist/GraphPaper/docs | Out-Null
 Copy-Item skills/graphpaper/scripts/gp.py, skills/graphpaper/scripts/graphpaper_mcp.py, skills/graphpaper/scripts/requirements-mcp.txt -Destination dist/GraphPaper/agent/
-Copy-Item docs/AGENT-MCP.md, docs/EXPORTS-AND-APA.md -Destination dist/GraphPaper/docs/
+Copy-Item docs/AGENT-MCP.md, docs/EXPORTS-AND-APA.md, docs/IMPORT-ARTICLE.md -Destination dist/GraphPaper/docs/
 Copy-Item ui/assets/CREDITS.md -Destination dist/GraphPaper/ASSET-CREDITS.md
 Copy-Item $releaseNotes -Destination dist/GraphPaper/WHATS-NEW.md
 python scripts/check_package.py dist/GraphPaper
