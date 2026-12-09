@@ -58,21 +58,23 @@ class Codex:
         self.proc = None
         self.pending = {}
         self.lock = threading.RLock()
+        self.lifecycle_lock = threading.RLock()
         self.sequence = 0
         self.login_id = None
         self.login_error = ''
 
     def start(self):
-        with self.lock:
-            if self.proc and self.proc.poll() is None:
-                return
-            flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
-            self.proc = subprocess.Popen([self.exe,'app-server'],cwd=self.home,env=self.env,
-                stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
-                text=True,encoding='utf-8',errors='strict',bufsize=1,creationflags=flags)
-            threading.Thread(target=self._read,args=(self.proc,),daemon=True,name='graphpaper-codex-auth').start()
-        self.rpc('initialize',{'clientInfo':{'name':'graphpaper','title':'GraphPaper','version':'0.3.1'}})
-        self._send({'method':'initialized','params':{}})
+        with self.lifecycle_lock:
+            with self.lock:
+                if self.proc and self.proc.poll() is None:
+                    return
+                flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
+                self.proc = subprocess.Popen([self.exe,'app-server'],cwd=self.home,env=self.env,
+                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                    text=True,encoding='utf-8',errors='strict',bufsize=1,creationflags=flags)
+                threading.Thread(target=self._read,args=(self.proc,),daemon=True,name='graphpaper-codex-auth').start()
+            self.rpc('initialize',{'clientInfo':{'name':'graphpaper','title':'GraphPaper','version':'0.3.1'}})
+            self._send({'method':'initialized','params':{}})
 
     def _send(self, value):
         with self.lock:
@@ -90,38 +92,48 @@ class Codex:
                 if len(line) > 2_000_000:
                     raise ValueError('Oversized protocol message')
                 data = json.loads(line)
-                if 'id' in data and 'method' not in data:
-                    waiter = self.pending.get(data['id'])
-                    if waiter:
-                        waiter.put(data)
-                elif 'id' in data:
-                    # Sign-in needs no command/file permission; never approve agent operations here.
-                    self._send({'id':data['id'],'error':{'code':-32601,'message':'GraphPaper does not authorize tool execution through the authentication connection.'}})
-                elif data.get('method') == 'account/login/completed':
-                    self.login_error = '' if data.get('params',{}).get('success') else 'Sign-in did not complete. Try again.'
+                with self.lock:
+                    if proc is not self.proc:
+                        return
+                    if 'id' in data and 'method' not in data:
+                        waiter = self.pending.get(data['id'])
+                        if waiter:
+                            waiter.put(data)
+                    elif 'id' in data:
+                        # Sign-in needs no command/file permission; never approve agent operations here.
+                        self._send({'id':data['id'],'error':{'code':-32601,'message':'GraphPaper does not authorize tool execution through the authentication connection.'}})
+                    elif data.get('method') == 'account/login/completed':
+                        self.login_error = '' if data.get('params',{}).get('success') else 'Sign-in did not complete. Try again.'
         except Exception:
-            self.login_error = 'The Codex connection stopped. Reconnect and try again.'
+            with self.lock:
+                if proc is self.proc:
+                    self.login_error = 'The Codex connection stopped. Reconnect and try again.'
         finally:
-            for waiter in list(self.pending.values()):
-                waiter.put({'error':{'message':'Codex connection closed'}})
+            with self.lock:
+                if proc is self.proc:
+                    for waiter in list(self.pending.values()):
+                        waiter.put({'error':{'message':'Codex connection closed'}})
 
     def rpc(self, method, params=None, timeout=40):
-        with self.lock:
-            self.sequence += 1
-            ident = self.sequence
-            waiter = queue.Queue()
-            self.pending[ident] = waiter
-        try:
-            self._send({'id':ident,'method':method,'params':params or {}})
+        # A refresh must not replace the authentication connection during an RPC.
+        with self.lifecycle_lock:
+            with self.lock:
+                self.sequence += 1
+                ident = self.sequence
+                waiter = queue.Queue()
+                self.pending[ident] = waiter
             try:
-                value = waiter.get(timeout=timeout)
-            except queue.Empty as exc:
-                raise ProviderError('Codex did not respond. Check the installed runtime and reconnect.') from exc
-            if 'error' in value:
-                raise ProviderError(f'Codex could not complete {method}. Reconnect or update the official runtime; no credentials were exposed.')
-            return value.get('result',{})
-        finally:
-            self.pending.pop(ident,None)
+                self._send({'id':ident,'method':method,'params':params or {}})
+                try:
+                    value = waiter.get(timeout=timeout)
+                except queue.Empty as exc:
+                    raise ProviderError('Codex did not respond. Check the installed runtime and reconnect.') from exc
+                if 'error' in value:
+                    raise ProviderError(f'Codex could not complete {method}. Reconnect or update the official runtime; no credentials were exposed.')
+                return value.get('result',{})
+            finally:
+                with self.lock:
+                    self.pending.pop(ident,None)
 
     def status(self):
         self.start()
@@ -146,18 +158,27 @@ class Codex:
         self.rpc('account/logout')
         return {'signed_in':False}
 
-    def models(self):
-        self.start()
-        from .reasoning import normalize_model
-        rows = []; cursor = None
-        for _ in range(10):
-            params = {'limit':100}
-            if cursor: params['cursor'] = cursor
-            result = self.rpc('model/list',params)
-            rows.extend(normalize_model(m,'codex') for m in result.get('data',[]) if m.get('model') or m.get('id'))
-            cursor = result.get('nextCursor')
-            if not cursor: break
-        return rows
+    def models(self, refresh=False):
+        with self.lifecycle_lock:
+            if refresh:
+                # model/list has no force-refresh RPC option. Only discard this
+                # application's model metadata; account credentials stay intact.
+                self.close()
+                try:
+                    (self.home/'models_cache.json').unlink(missing_ok=True)
+                except OSError as exc:
+                    raise ProviderError('Could not clear the Codex model cache. Your sign-in was preserved; retry Refresh models.') from exc
+            self.start()
+            from .reasoning import normalize_model
+            rows = []; cursor = None
+            for _ in range(10):
+                params = {'limit':100}
+                if cursor: params['cursor'] = cursor
+                result = self.rpc('model/list',params)
+                rows.extend(normalize_model(m,'codex') for m in result.get('data',[]) if m.get('model') or m.get('id'))
+                cursor = result.get('nextCursor')
+                if not cursor: break
+            return rows
 
     def complete(self, system, user, model, job=None, max_calls=80, reasoning_effort="default", timeout_seconds=600):
         if not self.status()['signed_in']:
@@ -221,13 +242,16 @@ class Codex:
                 owned.close()
 
     def close(self):
-        with self.lock:
-            if self.proc and self.proc.poll() is None:
-                self.proc.terminate()
+        with self.lifecycle_lock:
+            with self.lock:
+                proc, self.proc = self.proc, None
+            if proc and proc.poll() is None:
+                proc.terminate()
                 try:
-                    self.proc.wait(timeout=4)
+                    proc.wait(timeout=4)
                 except subprocess.TimeoutExpired:
-                    self.proc.kill()
+                    proc.kill()
+                    proc.wait(timeout=4)
 
 
 def get_codex(root, executable=''):

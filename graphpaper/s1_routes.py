@@ -17,12 +17,15 @@ class Feedback(Model):
 
 def install(app,store,runner,settings):
     s1_learning.initialize(store)
+    s1_learning.recover_selections(store)
 
     @app.get('/api/projects/{pid}/system-one')
     def status(pid:str):
         p=store.get(pid)
+        with store.lock:s1_learning.recover_selections(store,p)
         return {'state':p.system_one,'feedback':s1_learning.history(store,p),
                 'preference_model':s1_learning.model(store,p),'scope':s1_learning.scope(p),
+                'learning':s1_learning.learning_progress(store,p),
                 'settings':{k:v for k,v in settings().model_dump().items() if k.startswith('system_one_')},
                 'note':'Recorded judgments may predate edits. Current instructions override learned preferences. No model call is made by viewing this desk.'}
 
@@ -35,7 +38,9 @@ def install(app,store,runner,settings):
             if p.version!=raw.version:raise Conflict('The angle changed. Refresh before rating it.')
             a=next((a for a in p.angles if a.id==raw.angle_id),None)
             if a is None:raise KeyError(raw.angle_id)
-            return s1_learning.add_feedback(store,p,a.id,raw.label,a.scores,raw.correction)
+            event=s1_learning.add_feedback(store,p,a.id,raw.label,a.scores,raw.correction,example=a.model_dump())
+            if settings().system_one_learning:s1_learning.maybe_train(store,p)
+            return event
 
     @app.delete('/api/projects/{pid}/system-one/feedback/{fid}')
     def remove(pid:str,fid:str):

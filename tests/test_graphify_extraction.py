@@ -51,6 +51,79 @@ def test_public_graphify_action(client,app):
     assert app.state.store.settings()==settings
 
 
+@pytest.mark.parametrize('model,explicit_extraction',[
+    ('gpt-6.2-sol',True),('gpt-6.2-astra',False),
+])
+def test_codex_explicit_model_with_default_effort_is_not_blocked_by_old_catalog(client,app,monkeypatch,model,explicit_extraction):
+    """The real Graphify CLI reaches Codex with the chosen ID, without guessed capabilities."""
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from graphpaper.providers import Clients
+
+    pid=prepare(client,app)
+    app.state.runner.clients_factory=Clients
+    settings=fixture_settings().model_copy(update={
+        'provider':'codex','allow_cloud':True,'model':'writer-fixture' if explicit_extraction else model,
+        'extraction_model':model if explicit_extraction else '',
+        'extraction_reasoning_effort':'default',
+    })
+    app.state.store.set_settings(settings.model_dump())
+    seen=[]
+    def complete(system,user,selected,job,max_calls,*,reasoning_effort,timeout_seconds):
+        seen.append((selected,reasoning_effort))
+        job.before_call('Synthetic Codex extraction',max_calls)
+        job.record_usage('Synthetic Codex extraction',{'input_tokens':20,'output_tokens':10},selected)
+        return json.dumps({'nodes':[
+            {'id':'eva','label':'Eva','file_type':'document','source_file':'source-0001.md'},
+            {'id':'observatory','label':'Observatory','file_type':'document','source_file':'source-0001.md'}],
+            'edges':[{'source':'eva','target':'observatory','relation':'maintains',
+                'confidence':'EXTRACTED','source_file':'source-0001.md'}]})
+    bridge=SimpleNamespace(status=lambda:{'signed_in':True},
+        models=Mock(return_value=[{'id':'gpt-6.1-sol','is_default':True,'reasoning_levels':['low','high']}]),
+        complete=complete)
+    monkeypatch.setattr('graphpaper.codex.get_codex',lambda *args:bridge)
+    job=client.post('/api/projects/'+pid+'/jobs',json={'action':'graph'}).json()
+    result=wait_for_job(client,job['id'])
+    assert result['state']=='completed',result
+    project=client.get('/api/projects/'+pid).json()
+    assert seen and all(call==(model,'default') for call in seen)
+    assert project['graph']['coverage']['model']==model
+    assert project['graph']['coverage']['reasoning_effort']=='default'
+    assert project['graph']['coverage']['model_requests']==project['usage']['calls']==len(seen)
+    assert project['graph']['nodes'] and project['graph']['edges']
+    bridge.models.assert_not_called()
+    assert app.state.store.settings()==settings.model_dump()
+
+
+def test_codex_unknown_extraction_effort_still_needs_catalog_capabilities(client,app,monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from graphpaper.providers import Clients
+
+    pid=prepare(client,app)
+    app.state.runner.clients_factory=Clients
+    settings=fixture_settings().model_copy(update={
+        'provider':'codex','allow_cloud':True,'extraction_model':'gpt-6.2-astra',
+        'extraction_reasoning_effort':'high',
+    })
+    app.state.store.set_settings(settings.model_dump())
+    project=app.state.store.get(pid)
+    project.graph=Graph(nodes=[Node(id='prior',label='Prior graph')])
+    app.state.store.save(project,project.version)
+    bridge=SimpleNamespace(status=lambda:{'signed_in':True},
+        models=Mock(return_value=[{'id':'gpt-6.1-sol','is_default':True,'reasoning_levels':['high']}]),
+        complete=Mock(side_effect=AssertionError('No unvalidated inference is allowed')))
+    monkeypatch.setattr('graphpaper.codex.get_codex',lambda *args:bridge)
+    job=client.post('/api/projects/'+pid+'/jobs',json={'action':'graph'}).json()
+    result=wait_for_job(client,job['id'])
+    assert result['state']=='failed',result
+    assert "Load this model's capabilities" in result['error']
+    assert app.state.store.get(pid).graph==project.graph
+    assert app.state.store.get(pid).usage.get('calls',0)==0
+    bridge.complete.assert_not_called()
+
+
 def test_public_graphify_semantic_schema_through_http_provider(client,app,monkeypatch):
     """The real CLI keeps parallel relations, direction and exact attribution."""
     import graphpaper.graphify_adapter as adapter

@@ -37,5 +37,5 @@ def prepare_call(clients,system,user,role):
                 if key in data:data[key]=voice
     from .s1_learning import guidance
     learned=guidance(p,getattr(clients,'system_one_store',None))
-    if learned and clients.settings.system_one_learning:data['author_corrections']=learned
+    if learned and clients.settings.system_one_learning and role!='extraction':data['author_corrections']=learned
     return system,json.dumps(data,ensure_ascii=False),selected

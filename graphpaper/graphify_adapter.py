@@ -133,11 +133,14 @@ def run_graphify(project,clients,job):
         from .reasoning import validate_effort
         codex=get_codex(clients.vault.path.parent,clients.settings.codex_executable)
         if not codex.status()['signed_in']: raise ProviderError('Sign in with ChatGPT before running external Graphify with Codex.')
-        model=clients.settings.extraction_model or clients.settings.model
-        catalog=codex.models()
-        info=next((m for m in catalog if m['id']==model),None) if model else next((m for m in catalog if m.get('is_default')),None)
-        if model and info is None: raise ProviderError('The extraction model was not found in the Codex catalog. Refresh models in Connections.')
-        validate_effort(clients.settings.extraction_reasoning_effort,info,'codex')
+        # Match the writer: an explicit ID with provider-default effort goes to
+        # Codex unchanged, even if its picker cache predates the model. Only an
+        # explicit effort requires catalog capabilities; never invent those.
+        if clients.settings.extraction_reasoning_effort!='default':
+            model=clients.settings.extraction_model or clients.settings.model
+            catalog=codex.models()
+            info=next((m for m in catalog if m['id']==model),None) if model else next((m for m in catalog if m.get('is_default')),None)
+            validate_effort(clients.settings.extraction_reasoning_effort,info,'codex')
     with tempfile.TemporaryDirectory(prefix='graphpaper-graphify-') as temp:
         root=Path(temp);input_root=root/'input';input_root.mkdir();output=root/'output'
         files={}

@@ -41,6 +41,11 @@ def main():
     report={'mode':'real HTTP browser','live_models':False,'live_databases':False,'checks':[],'page_errors':[],'ok':False}
     def check(label):report['checks'].append(label);print('PASS',label,flush=True)
     catalog=[{'id':'fixture-science','name':'Fixture science model','reasoning_levels':['low','medium','high','xhigh','ultra'],'reasoning_source':'model catalog','default_reasoning':'medium','is_default':True,'supports_budget':False}]
+    catalog.extend({**catalog[0],'id':name,'name':name.replace('-', ' '),'is_default':False} for name in ['fixture-editor','fixture-extractor'])
+    catalog_requests=[]
+    def discover_models(self,refresh=False):
+        catalog_requests.append(refresh)
+        return list(catalog)
     with tempfile.TemporaryDirectory(prefix='GraphPaper-science-ui-') as temp:
         app=create_app(Path(temp));app.state.runner.clients_factory=ScienceClients
         client=TestClient(app);client.get('/');client.headers['X-GraphPaper']='1'
@@ -49,7 +54,7 @@ def main():
         deadline=time.monotonic()+15
         while not server.started and time.monotonic()<deadline:time.sleep(.05)
         assert server.started
-        with patch.object(Clients,'discover_models',lambda self:catalog),sync_playwright() as pw:
+        with patch.object(Clients,'discover_models',discover_models),sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True, executable_path=args.chromium)
             page=browser.new_page(viewport={'width':1440,'height':1040},accept_downloads=True);page.set_default_timeout(12000)
             page.on('pageerror',lambda err:report['page_errors'].append(str(err)))
@@ -63,16 +68,43 @@ def main():
                 expect(page.locator('.welcome-card')).to_have_count(4);check('Four distinct writing modes on the welcome screen')
                 expect(page.locator('.side-bottom .tiny').first).to_have_text(f'GraphPaper · {__version__}')
                 page.locator('[data-action="settings"]').click();page.locator('#s-provider').select_option('codex');page.locator('#s-allow_cloud').check();page.locator('#s-refine').uncheck();page.locator('#s-remember_keys').uncheck()
-                page.get_by_role('button',name='Load available models',exact=True).click()
+                page.get_by_role('button',name='Refresh models',exact=True).click()
+                expect(page.locator('#model-list option')).to_have_count(3)
                 expect(page.locator('#s-reasoning_effort option[value="ultra"]')).to_have_count(1)
-                page.locator('#s-model').fill('fixture-science');page.locator('#s-reasoning_effort').select_option('ultra')
+                selected={'model':'fixture-science','editor_model':'fixture-editor','extraction_model':'fixture-extractor'}
+                for key,value in selected.items():page.locator('#s-'+key).fill(value)
+                page.locator('#s-reasoning_effort').select_option('ultra')
                 page.locator('#s-editor_reasoning_effort').select_option('high');page.locator('#s-extraction_reasoning_effort').select_option('low')
+                # Exact provider IDs, synthetic capabilities: no sign-in or model request.
+                catalog.extend({**catalog[0],'id':model_id,'name':name,'is_default':False} for model_id,name in [('gpt-6.2-sol','GPT-6.2 Sol'),('gpt-6.2-astra','GPT-6.2 Astra')])
+                page.get_by_role('button',name='Refresh models',exact=True).click()
+                expect(page.locator('#model-list option')).to_have_count(5)
+                assert catalog_requests==[True,True]
+                for key,value in selected.items():expect(page.locator('#s-'+key)).to_have_value(value)
+                for model_id,name in [('gpt-6.2-sol','GPT-6.2 Sol'),('gpt-6.2-astra','GPT-6.2 Astra')]:
+                    expect(page.locator('#model-list option[value="'+model_id+'"]')).to_have_attribute('label',name)
+                page.locator('#s-model').fill('gpt-6.2-sol');page.locator('#s-editor_model').fill('gpt-6.2-astra')
+                selected.update(model='gpt-6.2-sol',editor_model='gpt-6.2-astra')
+                check('Refresh explicitly reloads the provider catalogue, displays new model names and preserves all selected IDs')
                 page.get_by_role('heading',name='Reasoning depth',exact=True).evaluate("el => el.scrollIntoView({block:'start',behavior:'instant'})")
                 capture(page,out/'reasoning.png',modal_top=False)
                 page.get_by_role('button',name='Save connections',exact=True).click();expect(page.locator('.modal')).to_have_count(0)
                 settings=client.get('/api/settings').json()
                 assert [settings[k] for k in ['reasoning_effort','editor_reasoning_effort','extraction_reasoning_effort']]==['ultra','high','low']
                 check('Advertised Codex ultra and independent writer/editor/extractor efforts persist')
+                page.locator('[data-action="settings"]').click()
+                expect(page.locator('#model-list option')).to_have_count(5)
+                for key,value in selected.items():
+                    expect(page.locator('#s-'+key)).to_have_value(value)
+                    assert settings[key]==value
+                original_base=page.locator('#s-base_url').input_value()
+                page.locator('#s-base_url').fill('https://catalogue-fixture.invalid/v1')
+                expect(page.locator('#model-list option')).to_have_count(0)
+                page.locator('#s-base_url').fill(original_base)
+                expect(page.locator('#model-list option')).to_have_count(5)
+                assert catalog_requests==[True,True]
+                page.get_by_role('button',name='Close dialog',exact=True).click()
+                check('Reopening Connections restores its catalogue and selected models; another endpoint cannot reuse that list')
                 page.locator('.welcome-card[data-mode="science"]').click();page.locator('#project-title').fill('Sleep and memory research')
                 page.locator('#project-premise').fill('How does sleep relate to memory performance?');page.locator('#project-words').fill('1600')
                 page.get_by_role('button',name='Create project',exact=True).click();page.wait_for_selector('.science-stats')

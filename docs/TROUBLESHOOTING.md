@@ -25,6 +25,12 @@ Start with the exact application version and the action that failed. Preserve yo
 
 For Codex sign-in problems, use its GraphPaper-specific sign-in controls and check that the bundled runtime is intact. A blank writer model can use the Codex default. JEV is separate: being signed into Codex does not authenticate TypeSafe or OpenRouter.
 
+**Refresh still shows only older Codex models:** use v0.11.1 or later, leave the custom Codex executable blank to use the updated bundle, and press **Refresh models**. An existing model ID narrows the browser's suggestions; clear that field to browse other names. Refresh replaces the model metadata cache without signing out. A model's presence in the catalogue does not guarantee account access; preserve the exact error if generation fails.
+
+**Extraction fails with “The extraction model was not found in the Codex catalog”:** v0.11.1 removes this premature rejection when using **Provider default** extraction reasoning. Enter your intended supported model ID and keep that reasoning setting, or refresh the updated runtime's catalogue before choosing an explicit reasoning level. Switching to an older model is not required by this fix.
+
+**System One reports no learning after several articles:** v0.11.1 connects ordinary angle selections to the feedback store and can recover compatible saved choices. Actual preference examples and corrections can guide later writing immediately within their scope. The optional local ranker needs fully scored positive and negative feedback across at least four projects sharing a saved voice and mode; writing three articles is not equivalent to those labels. Check the panel's feedback counts, learning scope and ranker progress. [Learning details](SYSTEM-ONE.md#reusable-feedback-and-local-learning).
+
 A network timeout can represent a request the provider already processed. The app avoids assuming that an unobserved request was free. Repeated retries can incur additional charges.
 
 ## Graph studio and reusable voices

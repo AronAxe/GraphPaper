@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.1 — Model refresh and writing feedback
+
+- Update the bundled Codex runtime and make explicit model refresh discard only GraphPaper’s model metadata cache before reloading the catalogue. Account credentials remain managed by Codex.
+- Preserve selected models while refreshing, display provider model names, and restore model suggestions when reopening Connections.
+- Let Graphify pass an explicit Codex model ID through with provider-default reasoning even when an older catalogue lacks it; retain capability checks for explicit reasoning overrides.
+- Record normal author angle selections as local System One preferences and recover compatible selections from existing projects.
+- Reuse bounded actual preference examples and corrections in later writing within the same saved voice and mode, without treating them as source evidence.
+- Show recorded feedback separately from the evidence required to activate the optional local ranker; retain its validation and fidelity gates.
+
+[Release details](docs/RELEASE-0.11.1.md).
+
 ## 0.11.0 — Continue an existing article
 
 - Import Word DOC/DOCX, Markdown and text-based PDF manuscripts directly into the writing editor, with original files, draft checkpoints and an outline retained locally.

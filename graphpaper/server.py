@@ -139,8 +139,8 @@ def create_app(root=None, *, agent_token=None):
         return {k:v for k,v in result.items() if k != "command"}
 
     @app.get("/api/models")
-    async def get_models():
-        return await run_in_threadpool(Clients(settings(), vault).discover_models)
+    async def get_models(refresh: bool = False):
+        return await run_in_threadpool(Clients(settings(), vault).discover_models, refresh=refresh)
 
     @app.post("/api/test-connection")
     async def test_connection(request: Request):
@@ -207,7 +207,17 @@ def create_app(root=None, *, agent_token=None):
         if 'outline' in raw: new.outline_context_hash = review_stamp(new)
         if len(new.draft) > 1_000_000 or len(new.angles) > 100 or len(new.outline) > 40 or len(new.feedback) > 1000:
             raise ValueError("Project field exceeds size limits.")
-        return store.save(new, version)
+        saved = store.save(new, version)
+        if "selected_angle" in raw and saved.selected_angle:
+            from .s1_learning import record_selection, maybe_train
+            before = next((a for a in p.angles if a.id == saved.selected_angle), None)
+            chosen = next((a for a in saved.angles if a.id == saved.selected_angle), None)
+            if chosen:
+                # Edited/author-created angles cannot inherit a different proposal's JEV features.
+                unchanged = before and before.model_dump() == chosen.model_dump() and p.brief == saved.brief and p.voice_profile == saved.voice_profile
+                if record_selection(store, saved, chosen.id, before.scores if unchanged else {}) and settings().system_one_learning:
+                    maybe_train(store, saved)
+        return saved
 
     @app.delete("/api/projects/{pid}")
     def delete_project(pid: str):

@@ -16,15 +16,21 @@ GraphPaper never silently changes a Codex subscription request into API billing.
 
 ## Codex sign-in
 
-Select **Codex — sign in with ChatGPT**, press **Sign in with ChatGPT**, and complete the official browser flow. Load available models afterward. A blank writer model can use Codex’s configured default; loading its catalog makes explicit reasoning choices possible.
+Select **Codex — sign in with ChatGPT**, press **Sign in with ChatGPT**, and complete the official browser flow. Press **Refresh models** afterward. A blank writer model can use Codex’s configured default; loading its catalog makes explicit reasoning choices possible.
 
 Codex manages credentials under GraphPaper’s separate `codex-account` directory. GraphPaper does not ask for pasted browser session tokens or reuse another application’s account file. Signing out applies to this account directory, not every Codex installation on the machine.
 
 The runtime is bundled in the compiled Windows release. A source installation can select an existing native executable. Keep the release’s vendor files and provenance together.
 
+**Refresh models** reloads Codex's catalogue using a new GraphPaper-owned connection and clears only its saved model metadata, preserving sign-in. Version 0.11.1 also updates the bundled runtime to include GPT-6.2 Sol and Astra metadata. Clear **Custom Codex executable** to use that bundle; refreshing cannot update an older executable selected manually. Account access still determines which model requests succeed.
+
+Refreshing preserves the writer, editor and extraction model selections. Suggestions include provider display names. Clear the text in a model field to see other suggestions, or enter an exact provider-supported ID. The previously loaded catalogue is restored when Connections is reopened for the same connection.
+
+With **Provider default** reasoning, writing and Graphify extraction pass your explicit model ID to Codex even if the cached suggestions do not yet include it. Explicit reasoning levels still require advertised model capabilities. GraphPaper does not replace the chosen model with an older one.
+
 ## API and local-model setup
 
-Select the provider before entering its base URL. Save the correct key and use **Load available models**, or enter a model ID supported by that endpoint. OpenRouter can use its dedicated key field; direct TypeSafe is only for JEV decisions, not an ordinary writer.
+Select the provider before entering its base URL. Save the correct key and use **Refresh models**, or enter a model ID supported by that endpoint. OpenRouter can use its dedicated key field; direct TypeSafe is only for JEV decisions, not an ordinary writer.
 
 The compatible API base should point to the service’s API root, commonly ending in `/v1`, rather than to a model’s website. The application supports unencrypted HTTP only for a local model server. A remote provider should use HTTPS.
 

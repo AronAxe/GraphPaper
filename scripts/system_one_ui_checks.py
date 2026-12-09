@@ -33,9 +33,15 @@ def exercise(page,check,out,native=False):
     assert page.evaluate('() => s1UI.data.feedback[0].label')==0
     assert 'categorical' in page.evaluate('() => s1UI.data.feedback[0].correction')
     check('An explicit author correction persists without rewriting the manuscript')
+    memory=page.locator('.s1-angle').filter(has=page.get_by_role('heading',name='Writing memory',exact=True))
+    expect(memory).to_be_visible()
+    expect(memory.locator('strong').first).to_have_text('1')
+    assert page.evaluate('() => s1UI.data.learning.examples')==1
+    assert page.evaluate('() => s1UI.data.learning.corrections')==1
+    check('Writing memory shows a saved example and correction before statistical training')
     page.locator('.s1-receipt').filter(has=page.get_by_text('Saved corrections & local learning')).first.locator('summary').click()
-    page.locator('[data-action="s1-train"]').click()
-    expect(page.locator('.toast').filter(has_text='Use both prefer and reject')).to_be_visible()
+    expect(page.locator('[data-action="s1-train"]')).to_be_disabled()
+    assert page.evaluate('() => s1UI.data.learning.ready') is False
     assert page.evaluate('() => s1UI.data.preference_model.status')=='not_trained'
     check('Insufficient labels do not fabricate a trained preference model')
     report=page.evaluate('async () => api("/projects/"+state.p.id+"/export/system-one")')

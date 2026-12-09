@@ -175,12 +175,12 @@ class Clients:
         from .jev_budget import dispatch
         return dispatch(self,state,questions)
 
-    def discover_models(self):
-        if self._model_cache is not None:
+    def discover_models(self, refresh=False):
+        if self._model_cache is not None and not refresh:
             return self._model_cache
         if self.settings.provider == 'codex':
             from .codex import get_codex
-            self._model_cache = get_codex(self.vault.path.parent, self.settings.codex_executable).models()
+            self._model_cache = get_codex(self.vault.path.parent, self.settings.codex_executable).models(refresh=refresh)
             return self._model_cache
         if self.settings.provider == "anthropic":
             headers = {"x-api-key": self.llm_key(), "anthropic-version": "2023-06-01"}
