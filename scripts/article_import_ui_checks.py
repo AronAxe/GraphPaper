@@ -184,7 +184,10 @@ def run_checks(page, client, out, check, base_url):
     selected_source = selected["source_id"]
     before_sources = len(project["sources"])
     page.locator("#article-existing-source").select_option(selected_source)
+    before_link_version = page.evaluate("() => state.p.version")
     page.get_by_role("button", name="Link this source", exact=True).click()
+    # This match is already visible; wait for the link response before navigating away.
+    page.wait_for_function("version => state.p.version > version", arg=before_link_version)
     expect(page.locator(".article-current-match")).to_contain_text("Synthetic candidate B")
     assert len(client.get(base).json()["sources"]) == before_sources
     check("An author can select the intended candidate or link an existing source without rewriting prose or duplicating it")
