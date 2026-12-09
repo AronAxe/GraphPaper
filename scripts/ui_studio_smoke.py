@@ -102,6 +102,9 @@ def main():
                 page.wait_for_selector('.studio-sample');assert client.get(base).json()['sources'][0]['role']=='voice'
                 report['checks'].append('Voice sample upload through the actual file input')
                 page.get_by_role('button',name='Learn my writing style',exact=True).click();wait(page,'voice')
+                # The completed job arrives before the UI finishes reloading its project.
+                # Open the dialog only after that saved voice is available to render.
+                page.wait_for_function("() => state.p.voice_profile?.learned_at && state.p.voice_profile.instructions.includes('direct verbs')")
                 page.get_by_role('button',name='Your writing voice',exact=True).click();assert 'direct verbs' in page.locator('#voice-instructions').input_value()
                 page.locator('#voice-instructions').fill('Use precise verbs. Vary rhythm. Leave deliberate wit alone.')
                 page.get_by_role('button',name='Save voice settings',exact=True).click()
