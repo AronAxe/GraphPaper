@@ -435,6 +435,7 @@ def exercise(page,check,out,dense=True):
         page.evaluate('() => window.releaseHomeHubs()')
         page.wait_for_function('() => window.homeHubRequestSettled')
         page.locator(f'[data-action="open-project"][data-id="{home_id}"]').click()
+        page.wait_for_function('id => state.p?.id===id && GM.pid===id',arg=home_id)
         open_connections(page)
         page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && gsHubData()?.project_version === state.p.version && !GS.hubs.loading')
         expect(page.locator('.gs-hub-list button')).to_have_count(10)
@@ -446,6 +447,9 @@ def exercise(page,check,out,dense=True):
         expect(page.locator('#gs-hubs-content')).to_contain_text('No connected ideas yet')
         expect(page.locator('#graph-svg [data-hub-rank]')).to_have_count(0)
         page.locator(f'[data-action="open-project"][data-id="{previous_id}"]').click()
+        # The old project's SVG can still exist while open-project awaits HTTP.
+        # Enter Connections only after the requested project has rendered Map.
+        page.wait_for_function('id => state.p?.id===id && GM.pid===id',arg=previous_id)
         open_connections(page)
         page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && gsHubData()?.project_version === state.p.version')
         page.locator('[data-action="gs-hubs-toggle"]').click()

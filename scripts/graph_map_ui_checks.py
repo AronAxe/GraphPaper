@@ -133,6 +133,29 @@ def assert_readable_cards(page, selector):
     assert not result['errors'], result
 
 
+def assert_overview_starts_with_material(page):
+    """The opening screen must show usable material, not only its controls."""
+    viewport = page.viewport_size
+    heights = [viewport['height'], 675] if viewport else [None]
+    try:
+        for height in heights:
+            if viewport:
+                page.set_viewport_size({'width': viewport['width'], 'height': height})
+            page.evaluate("() => window.scrollTo({top:0,left:0,behavior:'instant'})")
+            position = page.locator('.gm-group-card').first.evaluate('''card => {
+                const title=card.querySelector('h3').getBoundingClientRect();
+                const description=card.querySelector('.gm-card-description').getBoundingClientRect();
+                return {top:card.getBoundingClientRect().top+window.scrollY,
+                        titleBottom:title.bottom,descriptionTop:description.top,height:window.innerHeight};
+            }''')
+            assert position['top'] <= 450, position
+            assert position['titleBottom'] <= position['height'], position
+            assert position['descriptionTop'] + 24 <= position['height'], position
+    finally:
+        if viewport:
+            page.set_viewport_size(viewport)
+
+
 def exercise_map(page, check, out):
     """Called by the existing graph workflow, also in native dense=False mode."""
     original_id = page.evaluate('() => state.p.id')
@@ -150,6 +173,7 @@ def exercise_map(page, check, out):
     roots = page.locator('.gm-group-card')
     assert 1 <= roots.count() <= 8
     assert_readable_cards(page, '.gm-group-card')
+    assert_overview_starts_with_material(page)
     routes = page.evaluate('''() => {
         const found=[],visited=new Set(),pending=[GM.model.root],errors=[];
         while(pending.length){

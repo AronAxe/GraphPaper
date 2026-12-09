@@ -10,7 +10,7 @@ Open any existing project's **Graph** tab. It starts in **Map**, with an organiz
 
 Open an idea to read its full title, notes, relationships and source links. The editable inspector remains available. Descriptions come from saved material: the map does not fabricate explanations for an idea that has none. Names based on representative ideas are navigation labels, not new scientific claims.
 
-The overview shows your saved thesis or direction when one is present. Search reaches ideas and sources throughout the project, including material outside the open layer. Search and article lists use pages so results remain manageable without dropping the remaining items.
+The compact overview shows your article title and a short thesis or direction when one is present. Open **Full writing direction** for longer text. Search reaches ideas and sources throughout the project, including material outside the open layer. Search and article lists use pages so results remain manageable without dropping the remaining items.
 
 ## Understand an article before following its graph
 

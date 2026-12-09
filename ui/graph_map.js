@@ -41,8 +41,10 @@ function gmPage(items,size=GM_PAGE_SIZE){const pages=Math.max(1,Math.ceil(items.
 function gmPager(page,label){if(page.pages<=1)return '';return `<nav class="gm-pagination" aria-label="${esc(label)} pages">${gmButton('Previous','gm-prev',undefined,'small ghost').replace('<button ','<button '+(!GM.page?'disabled ':''))}<span class="gm-page-count">${GM.page+1} of ${page.pages} · ${page.total} ${esc(label)}</span>${gmButton('Next','gm-next',undefined,'small ghost').replace('<button ','<button '+(GM.page===page.pages-1?'disabled ':''))}</nav>`;}
 function gmArticleBrief(){
  const p=state.p,angle=selectedAngle(),thesis=p.brief.thesis||angle?.thesis||'',direction=p.brief.direction||'';
- if(!thesis&&!direction)return `<div class="gm-article-brief gm-brief-empty"><div><span class="gm-eyebrow">YOUR ARTICLE</span><strong>${esc(p.title)}</strong><p>Open a topic or source to explore the material. Your writing direction can be added here.</p></div>${btn('Set direction','brief','pen','small ghost')}</div>`;
- return `<section class="gm-article-brief"><div><span class="gm-eyebrow">YOUR ARTICLE</span><h2>${esc(p.title)}</h2>${thesis?`<p>${esc(thesis)}</p>`:''}${direction&&direction!==thesis?`<p class="gm-article-direction">${esc(direction)}</p>`:''}</div>${btn('Edit direction','brief','pen','small ghost')}</section>`;
+ const title=`<div class="gm-brief-title"><span class="gm-eyebrow">YOUR ARTICLE</span><strong>${esc(p.title)}</strong></div>`;
+ if(!thesis&&!direction)return `<section class="gm-article-brief gm-brief-empty"><div>${title}</div>${btn('Set direction','brief','pen','small ghost')}</section>`;
+ const main=thesis||direction,preview=gmSnippet(main,180),extra=!!(thesis&&direction&&direction!==thesis),long=preview!==String(main).replace(/\s+/g,' ').trim();
+ return `<section class="gm-article-brief"><div>${title}<p class="gm-brief-preview">${esc(preview)}</p>${long||extra?`<details class="gm-brief-details"><summary>Full writing direction</summary>${thesis?`<p><b>Thesis</b>${esc(thesis)}</p>`:''}${direction&&direction!==thesis?`<p><b>Direction</b>${esc(direction)}</p>`:''}</details>`:''}</div>${btn('Edit direction','brief','pen','small ghost')}</section>`;
 }
 function gmBreadcrumb(){
  let parts=[`<button data-action="gm-home">All topics</button>`];
@@ -168,5 +170,5 @@ document.addEventListener('input',event=>{
 document.addEventListener('graphpaper-project-saved',()=>{if(state.p&&state.tab==='graph'&&GM.view==='map')gmRefresh(true);});
 document.addEventListener('toggle',event=>{if(event.target.id==='gm-cross-links'&&event.target.isConnected)GM.crossOpen=event.target.open;},true);
 const gmPreviousRender=render;
-render=function(){gmPreviousRender();document.body.classList.toggle('map-workspace',!!state.p&&state.tab==='graph'&&GM.view==='map');};
+render=function(){gmPreviousRender();const map=!!state.p&&state.tab==='graph'&&GM.view==='map';document.body.classList.toggle('map-workspace',map);if(map){const actions=$('.workspace-head .header-actions'),bar=$('.gm-modebar');if(actions&&bar)bar.append(actions);}};
 if(state.p||state.projects.length)render();

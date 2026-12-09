@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.1 — Put the material on the first screen
+
+- Compact the Map header so topic cards are visible on shorter desktop displays.
+- Keep the article title and short thesis in view, with the complete writing direction available in a disclosure.
+- Check the first topic's position and readable content at a 675-pixel viewport height in the shared browser workflow.
+- Wait for project changes before entering Connections in the asynchronous regression checks.
+
+[Release details](docs/RELEASE-0.12.1.md).
+
 ## 0.12.0 — Expandable research map
 
 - Open the Graph tab in a structured topic overview, with bounded layers instead of an immediate canvas of individual nodes.

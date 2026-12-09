@@ -2,7 +2,7 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.12.0**. The Graph tab opens with expandable topics and a readable article library; use Connections when you want the spatial graph. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.12.0.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.12.1**. The Graph tab opens with expandable topics and a readable article library; use Connections when you want the spatial graph. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.12.1.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
