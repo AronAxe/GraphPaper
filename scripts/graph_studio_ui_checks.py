@@ -14,22 +14,29 @@ def assert_hub_painted(page,centered=False):
         const inside=p=>p.x>=bounds.left+12&&p.x<=bounds.right-12&&p.y>=bounds.top+12&&p.y<=bounds.bottom-12;
         const ids=['hub',...Array.from({length:34},(_,i)=>'n'+i)],errors=[];
         const positions=new Map();
+        const drawnEdges=new Map([...svg.querySelectorAll('.gs-link')].map(group=>[group.dataset.edgeId,group]));
         for(const id of ids){
             const node=svg.querySelector('[data-node="'+id+'"]');
             if(!node){errors.push('Missing node '+id);continue;}
             const p=point(node);positions.set(id,p);if(!inside(p))errors.push('Node outside canvas '+id);
         }
         for(let i=0;i<34;i++){
-            const group=svg.querySelector('[data-edge-id="h'+i+'"]'),path=group?.querySelector('.graph-edge');
-            if(!path){errors.push('Missing relationship h'+i);continue;}
-            if(!group.classList.contains('active'))errors.push('Hub relationship not highlighted h'+i);
+            // Import allocates fresh edge IDs. Resolve the saved relationship
+            // by its exact endpoints, then inspect the path for that saved ID.
+            const matches=state.p.graph.edges.filter(edge=>edge.source==='hub'&&edge.target==='n'+i);
+            if(matches.length!==1){errors.push('Expected one stored relationship hub → n'+i);continue;}
+            const edge=matches[0],name=edge.id+' (hub → n'+i+')',group=drawnEdges.get(edge.id),path=group?.querySelector('.graph-edge');
+            if(edge.relation!==['supports','contradicts','cites'][i%3])errors.push('Unexpected stored relationship '+name);
+            if(!path){errors.push('Missing relationship '+name);continue;}
+            if(group.dataset.source!==edge.source||group.dataset.target!==edge.target)errors.push('Wrong rendered endpoints '+name);
+            if(!group.classList.contains('active'))errors.push('Hub relationship not highlighted '+name);
             const length=path.getTotalLength(),matrix=path.getScreenCTM(),style=getComputedStyle(path);
-            if(length<5||style.display==='none'||style.visibility!=='visible'||parseFloat(style.strokeWidth)<2.7||parseFloat(style.strokeOpacity)<.99)errors.push('Relationship not visibly painted h'+i);
+            if(length<5||style.display==='none'||style.visibility!=='visible'||parseFloat(style.strokeWidth)<2.7||parseFloat(style.strokeOpacity)<.99)errors.push('Relationship not visibly painted '+name);
             const samples=[0,.25,.5,.75,1].map(f=>path.getPointAtLength(length*f).matrixTransform(matrix));
-            if(samples.some(p=>!inside(p)))errors.push('Relationship outside canvas h'+i);
+            if(samples.some(p=>!inside(p)))errors.push('Relationship outside canvas '+name);
             const source=positions.get('hub'),target=positions.get('n'+i);
-            if(source&&Math.hypot(samples[0].x-source.x,samples[0].y-source.y)>26)errors.push('Detached source h'+i);
-            if(target&&Math.hypot(samples[4].x-target.x,samples[4].y-target.y)>26)errors.push('Detached target h'+i);
+            if(source&&Math.hypot(samples[0].x-source.x,samples[0].y-source.y)>26)errors.push('Detached source '+name);
+            if(target&&Math.hypot(samples[4].x-target.x,samples[4].y-target.y)>26)errors.push('Detached target '+name);
         }
         if(centered){const hub=positions.get('hub');if(!hub||Math.abs(hub.x-(bounds.left+bounds.width/2))>1||Math.abs(hub.y-(bounds.top+bounds.height/2))>1)errors.push('Hub not centered');}
         return {errors,summary:document.querySelector('#graph-visibility').textContent};
@@ -78,8 +85,8 @@ def exercise_hub_visibility(page,check,out):
     graph={'nodes':[{'id':'hub','label':'Hub with 34 connected ideas','kind':'concept'}]
            +[{'id':f'n{i}','label':f'Connected idea {i}','kind':'concept'} for i in range(34)]
            +[{'id':f'r{i}','label':f'Background idea {i}','kind':'concept'} for i in range(565)],
-           'edges':[{'id':f'h{i}','source':'hub','target':f'n{i}','relation':['supports','contradicts','cites'][i%3]} for i in range(34)]
-           +[{'id':f'ring{i}','source':f'r{i}','target':f'r{(i+1)%565}','relation':'related_to'} for i in range(565)]}
+           'edges':[{'source':'hub','target':f'n{i}','relation':['supports','contradicts','cites'][i%3]} for i in range(34)]
+           +[{'source':f'r{i}','target':f'r{(i+1)%565}','relation':'related_to'} for i in range(565)]}
     page.evaluate('''async graph => {
         let project=await api('/projects',{title:'Visible hub regression',mode:'nonfiction'});
         project=await api('/projects/'+project.id+'/graph/import',graph);
@@ -98,6 +105,21 @@ def exercise_hub_visibility(page,check,out):
     page.wait_for_function('() => state.node==="hub" && document.querySelectorAll("#graph-svg [data-source=hub]").length===34')
     assert_hub_painted(page)
     check('Clicking a highlighted hub sphere in a 600-node overview visibly paints all 34 incident lines with their real endpoints')
+    # Relayout can move a path under the old pointer position. Keep hover out
+    # of this keyboard-focus check; hover is also allowed to reveal the label.
+    page.mouse.move(0,0)
+    expect(page.locator('#graph-svg [data-source="hub"] .gs-link-label.shown')).to_have_count(0)
+    relationship=page.locator('#graph-svg [data-source="hub"]').first
+    relationship_id=relationship.get_attribute('data-edge-id')
+    expected_relation=page.evaluate('id => state.p.graph.edges.find(edge=>edge.id===id).relation.replaceAll("_"," ")',relationship_id)
+    hit=relationship.locator('.gs-link-hit');label=relationship.locator('.gs-link-label')
+    expect(label).not_to_be_visible()
+    hit.focus()
+    expect(label).to_be_visible();expect(label).to_have_text(expected_relation)
+    assert page.evaluate('() => state.node==="hub" && state.edge===null')
+    hit.evaluate('element => element.blur()')
+    expect(label).not_to_be_visible()
+    check('A 34-link hub avoids overlapping persistent relationship labels; focusing a real line reveals its exact relation without changing selection')
     for theme in ['dark','light']:
         if page.evaluate('() => state.settings.theme')!=theme:page.get_by_role('button',name='Switch theme',exact=True).click()
         page.wait_for_function('theme => document.documentElement.dataset.theme===theme',arg=theme)

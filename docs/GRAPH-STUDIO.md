@@ -41,7 +41,7 @@ Node kinds use distinct colors and shapes: sources are blue squares, claims rose
 
 Relationships use color **and** line pattern **and** arrow direction. The legend identifies support, opposition, citation, consequence, style, question and association families. Other relationship names receive a stable accent/pattern, with their exact text available on hover or selection. Classification is deliberately lexical; a colored line does not prove causation or validate the relationship. Existing source/target direction is preserved.
 
-Click a connection itself or choose it in the selected node's connection list to inspect its endpoints and wording. On a crowded overview active/nearby labels receive emphasis. Ordinary and unrelated connection lines remain readable after selection; the selected idea's relationships use stronger styling.
+Click a connection itself or choose it in the selected node's connection list to inspect its endpoints and wording. Dense hub views show relationship labels on hover, keyboard focus or explicit connection selection, keeping repeated wording from obscuring the lines. Ordinary and unrelated connection lines remain readable after selection; the selected idea's relationships use stronger styling.
 
 ## Edit the graph itself
 

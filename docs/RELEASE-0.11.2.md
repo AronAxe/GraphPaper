@@ -8,7 +8,7 @@ Before selection, the overview also retains a real connecting line for displayed
 
 Choosing a God node fits the hub and its displayed neighbours together. The previous camera calculation could fit a neighbourhood and then push the neighbours outside the viewport while centering the hub. The view reports how many of the selected idea's neighbours and relationships are actually drawn, separately from its full saved connection count.
 
-Ordinary connections remain readable before and after selection. A selected connection receives stronger emphasis while other connections retain useful contrast.
+Ordinary connections remain readable before and after selection. A selected connection receives stronger emphasis while other connections retain useful contrast. Dense hub views reveal relationship labels on hover, keyboard focus or explicit connection selection instead of layering every label over the hub.
 
 ## A graph with depth
 
