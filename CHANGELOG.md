@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.2 — Visible connections and graph depth
+
+- Keep a selected idea's neighbours and actual connections in the overview before filling its display budget with unrelated nodes.
+- Fit a God node and its displayed neighbourhood together, and distinguish displayed connections from the full saved count.
+- Keep ordinary and unselected connections readable while emphasizing the selected idea.
+- Arrange the 3D graph through a volume using relationships in all three dimensions, with a separate flat 2D view.
+- Verify a 34-neighbour hub's rendered lines and endpoints in the browser and compiled Windows app.
+
+[Release details](docs/RELEASE-0.11.2.md).
+
 ## 0.11.1 — Model refresh and writing feedback
 
 - Update the bundled Codex runtime and make explicit model refresh discard only GraphPaper’s model metadata cache before reloading the catalogue. Account credentials remain managed by Codex.

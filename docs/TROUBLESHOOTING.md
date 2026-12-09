@@ -35,6 +35,10 @@ A network timeout can represent a request the provider already processed. The ap
 
 ## Graph studio and reusable voices
 
+**A God node reports connections but looks isolated:** update to v0.11.2. Earlier overview selection could omit the hub's neighbours from the display budget, and the focus camera could move them outside the viewport after fitting them. The updated view prioritizes real connected neighbours and fits them with the hub. Its displayed counts distinguish visible relationships from the full saved graph. You do not need to rebuild the graph or upload sources again for this display correction.
+
+**Connections are too faint or the 3D graph looks flat:** v0.11.2 raises ordinary connection visibility and arranges nodes through a 3D volume. Choose **3D**, then **Fit graph**, and drag the background to orbit. **2D** remains available as a separate flat view. Selection should emphasize a neighbourhood while leaving other connection lines readable.
+
 **Graph is too dense:** select a relevant node, use **Focus here** or one/two hops, reduce **Show**, or filter connection types. **Spread nodes apart** and zoom help; **2D** provides a flat view. Hidden nodes remain stored and searchable.
 
 **Graph seems to disappear:** clear the search and use **Reset filters**, then **Fit graph** or **Reset camera**. A view setting is not data deletion.

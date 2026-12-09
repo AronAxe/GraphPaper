@@ -6,6 +6,198 @@ except ImportError:
     from ui_capture import capture
 
 
+def assert_hub_painted(page,centered=False):
+    """Check painted SVG geometry, not only renderer state or element counts."""
+    result=page.evaluate('''centered => {
+        const svg=document.querySelector('#graph-svg'),bounds=svg.getBoundingClientRect();
+        const point=element=>new DOMPoint(0,0).matrixTransform(element.getScreenCTM());
+        const inside=p=>p.x>=bounds.left+12&&p.x<=bounds.right-12&&p.y>=bounds.top+12&&p.y<=bounds.bottom-12;
+        const ids=['hub',...Array.from({length:34},(_,i)=>'n'+i)],errors=[];
+        const positions=new Map();
+        for(const id of ids){
+            const node=svg.querySelector('[data-node="'+id+'"]');
+            if(!node){errors.push('Missing node '+id);continue;}
+            const p=point(node);positions.set(id,p);if(!inside(p))errors.push('Node outside canvas '+id);
+        }
+        for(let i=0;i<34;i++){
+            const group=svg.querySelector('[data-edge-id="h'+i+'"]'),path=group?.querySelector('.graph-edge');
+            if(!path){errors.push('Missing relationship h'+i);continue;}
+            if(!group.classList.contains('active'))errors.push('Hub relationship not highlighted h'+i);
+            const length=path.getTotalLength(),matrix=path.getScreenCTM(),style=getComputedStyle(path);
+            if(length<5||style.display==='none'||style.visibility!=='visible'||parseFloat(style.strokeWidth)<2.7||parseFloat(style.strokeOpacity)<.99)errors.push('Relationship not visibly painted h'+i);
+            const samples=[0,.25,.5,.75,1].map(f=>path.getPointAtLength(length*f).matrixTransform(matrix));
+            if(samples.some(p=>!inside(p)))errors.push('Relationship outside canvas h'+i);
+            const source=positions.get('hub'),target=positions.get('n'+i);
+            if(source&&Math.hypot(samples[0].x-source.x,samples[0].y-source.y)>26)errors.push('Detached source h'+i);
+            if(target&&Math.hypot(samples[4].x-target.x,samples[4].y-target.y)>26)errors.push('Detached target h'+i);
+        }
+        if(centered){const hub=positions.get('hub');if(!hub||Math.abs(hub.x-(bounds.left+bounds.width/2))>1||Math.abs(hub.y-(bounds.top+bounds.height/2))>1)errors.push('Hub not centered');}
+        return {errors,summary:document.querySelector('#graph-visibility').textContent};
+    }''',centered)
+    assert not result['errors'],result
+    assert '34 of 34 connected ideas' in result['summary'],result
+    assert '34 of 34 relationships shown' in result['summary'],result
+
+
+def assert_graph_paint(page,selected=False):
+    result=page.evaluate('''selected => {
+        const errors=[],svg=document.querySelector('#graph-svg'),stage=svg.parentElement;
+        const color=s=>{const values=s.match(/[\\d.]+/g)?.map(Number)||[];return values.length>=3?values.slice(0,3):[0,0,0];};
+        const composite=(fg,bg,a)=>fg.map((v,i)=>v*a+bg[i]*(1-a));
+        const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+        const contrast=(a,b)=>{a=luminance(a);b=luminance(b);return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);};
+        const opacity=element=>{let alpha=1;for(let e=element;e&&e!==stage;e=e.parentElement){const s=getComputedStyle(e);alpha*=Number(s.opacity);if(s.display==='none'||s.visibility==='hidden')return 0;}return alpha;};
+        const background=color(getComputedStyle(stage).backgroundColor);
+        const links=[...svg.querySelectorAll(selected?'.gs-link.muted-link .graph-edge':'.gs-link .graph-edge')];
+        if(!links.length)errors.push('No '+(selected?'unselected':'baseline')+' connections to inspect');
+        for(const path of links){
+            const style=getComputedStyle(path),alpha=opacity(path)*Number(style.strokeOpacity);
+            if(alpha<(selected?.7:.85)||parseFloat(style.strokeWidth)<1.7)errors.push('Connection faded below readable paint threshold');
+            if(contrast(composite(color(style.stroke),background,alpha),background)<3)errors.push('Connection contrast below 3:1');
+        }
+        const nodes=[...svg.querySelectorAll(selected?'.gs-node.gs-dim':'.gs-node')];
+        if(!nodes.length)errors.push('No context nodes to inspect');
+        for(const node of nodes)if(opacity(node)<.8)errors.push('Context node faded below readable opacity');
+        const captions=[...svg.querySelectorAll('.gs-node:not(.active) .gs-node-caption text')];
+        if(!captions.length)errors.push('No context labels to inspect');
+        for(const text of captions){const alpha=opacity(text),fill=color(getComputedStyle(text).fill),rect=text.parentElement.querySelector('rect'),paper=color(getComputedStyle(rect).fill);if(contrast(composite(fill,background,alpha),composite(paper,background,alpha))<4.5)errors.push('Label contrast below 4.5:1');}
+        return {errors,links:links.length,nodes:nodes.length,labels:captions.length,theme:document.documentElement.dataset.theme};
+    }''',selected)
+    assert not result['errors'],result
+
+
+def exercise_hub_visibility(page,check,out):
+    """Runs in Chromium and the installed desktop package, including dense=False."""
+    original_id=page.evaluate('() => state.p.id')
+    original_graph=page.evaluate('() => JSON.stringify(state.p.graph)')
+    original_theme=page.evaluate('() => state.settings.theme')
+    original_hubs_open=page.evaluate('() => GS.hubsOpen')
+    # The hub has 34 degree-one neighbours. A separate 565-node ring outranks
+    # those leaves in the initial overview: the old renderer selected the hub
+    # without any of its links, while continuing to draw unrelated ring edges.
+    graph={'nodes':[{'id':'hub','label':'Hub with 34 connected ideas','kind':'concept'}]
+           +[{'id':f'n{i}','label':f'Connected idea {i}','kind':'concept'} for i in range(34)]
+           +[{'id':f'r{i}','label':f'Background idea {i}','kind':'concept'} for i in range(565)],
+           'edges':[{'id':f'h{i}','source':'hub','target':f'n{i}','relation':['supports','contradicts','cites'][i%3]} for i in range(34)]
+           +[{'id':f'ring{i}','source':f'r{i}','target':f'r{(i+1)%565}','relation':'related_to'} for i in range(565)]}
+    page.evaluate('''async graph => {
+        let project=await api('/projects',{title:'Visible hub regression',mode:'nonfiction'});
+        project=await api('/projects/'+project.id+'/graph/import',graph);
+        await setProject(project,'graph');
+    }''',graph)
+    page.wait_for_function('() => gsHubData()?.graph_nodes===600 && !GS.hubs.loading && document.querySelector("#graph-svg [data-node=hub][data-hub-rank]")')
+    fixture_graph=page.evaluate('() => JSON.stringify(state.p.graph)')
+    fixture_calls=page.evaluate('() => state.p.usage.calls')
+    page.wait_for_function('() => document.querySelectorAll("#graph-svg [data-source=hub] .graph-edge").length>=1')
+    if page.evaluate('() => state.settings.theme')!='dark':page.get_by_role('button',name='Switch theme',exact=True).click()
+    assert_graph_paint(page)
+    check('A highlighted hub has a real visible connection in the initial overview before it is selected')
+    capture(page,out/'hub-initial-overview.png')
+    # Click the visible sphere itself, not the God nodes list or gsSelect().
+    page.locator('#graph-svg [data-node="hub"] > circle:not([class])').click()
+    page.wait_for_function('() => state.node==="hub" && document.querySelectorAll("#graph-svg [data-source=hub]").length===34')
+    assert_hub_painted(page)
+    check('Clicking a highlighted hub sphere in a 600-node overview visibly paints all 34 incident lines with their real endpoints')
+    for theme in ['dark','light']:
+        if page.evaluate('() => state.settings.theme')!=theme:page.get_by_role('button',name='Switch theme',exact=True).click()
+        page.wait_for_function('theme => document.documentElement.dataset.theme===theme',arg=theme)
+        assert_graph_paint(page,selected=True)
+    check('Unselected connections retain readable composite opacity, stroke width and contrast; context nodes and labels stay legible in both themes')
+    page.get_by_role('button',name='Switch theme',exact=True).click()
+    page.wait_for_function('() => document.documentElement.dataset.theme==="dark"')
+    capture(page,out/'hub-visible-overview.png')
+    page.locator('[data-action="gs-hubs-toggle"]').click()
+    page.locator('.gs-hub-list [data-id="hub"]').click()
+    page.wait_for_function('() => state.node==="hub" && GS.view.hops===1 && document.querySelectorAll("#graph-svg [data-node]").length===35')
+    assert_hub_painted(page,centered=True)
+    check('God nodes list focuses the complete 34-neighbour subgraph and keeps all painted connectors inside the canvas')
+    capture(page,out/'hub-visible-neighborhood.png')
+    # This legitimate saved hand-arrangement reproduces the old fit-then-pan
+    # defect: all 34 leaves were inside the first fit, then all moved offscreen.
+    page.evaluate('''() => {
+        const manual={hub:{x:-800,y:0,z:0}};
+        for(let i=0;i<34;i++)manual['n'+i]={x:800+i%7*58,y:(Math.floor(i/7)-2)*50,z:(i%3-1)*35};
+        GS.manualPositions['3d']=manual;GS.layoutKey='';GS.positions={};
+    }''')
+    page.locator('.gs-hub-list [data-id="hub"]').click()
+    page.wait_for_function('() => GS.positions.hub?.x===-800 && !GS.view.fit')
+    assert_hub_painted(page,centered=True)
+    check('Hub-centred camera fitting contains every endpoint and curve in a lopsided saved manual arrangement')
+    # Reset is explicit; it affects this dimension only and never source data.
+    page.locator('[data-action="gs-reset-layout"]').click()
+    page.locator('[data-action="gs-confirm-layout-reset"]').click()
+    page.wait_for_function('() => Object.keys(GS.manualPositions["3d"]).length===0 && GS.positions.hub && GS.positions.hub.x!==-800 && Object.keys(GS.positions).length===35')
+    assert page.evaluate('''() => {
+        const points=Object.values(GS.positions),span=axis=>Math.max(...points.map(p=>p[axis]))-Math.min(...points.map(p=>p[axis]));
+        return span('z')>Math.max(span('x'),span('y'))*.45;
+    }''')
+    page.locator('[data-action="gs-hubs-toggle"]').click()
+    page.locator('#graph-svg').scroll_into_view_if_needed()
+    before=page.evaluate('() => ({points:Object.fromEntries(GS.screen),order:[...document.querySelectorAll("#graph-svg [data-node]")].map(n=>n.dataset.node)})')
+    box=page.locator('#graph-svg').bounding_box()
+    page.mouse.move(box['x']+box['width']-25,box['y']+25);page.mouse.down()
+    page.mouse.move(box['x']+box['width']-145,box['y']+65,steps=10);page.mouse.up()
+    page.wait_for_function('''before => {
+        const shifted=GS.screen.filter(([id,p])=>Math.hypot(p.x-before.points[id].x,p.y-before.points[id].y)>10).length;
+        const order=[...document.querySelectorAll('#graph-svg [data-node]')].map(n=>n.dataset.node);
+        return shifted>10 && JSON.stringify(order)!==JSON.stringify(before.order);
+    }''',arg=before)
+    assert page.evaluate('() => Math.max(...GS.screen.map(([,p])=>p.scale))-Math.min(...GS.screen.map(([,p])=>p.scale))>.1')
+    check('Fresh 3D geometry has substantial depth; actual orbiting changes on-screen positions, perspective sizes and front-to-back draw order')
+    capture(page,out/'hub-depth-orbit.png')
+    # Node dragging follows the pointer at depth, including spread; its manual
+    # location survives mode changes instead of mixing generated subset layouts.
+    page.get_by_role('button',name='Spread nodes apart',exact=True).click()
+    page.get_by_role('button',name='Spread nodes apart',exact=True).click()
+    page.get_by_role('button',name='Fit graph',exact=True).click()
+    page.wait_for_timeout(100)
+    sphere=page.locator('#graph-svg [data-node="hub"] > circle:not([class])')
+    sphere.scroll_into_view_if_needed();box=sphere.bounding_box()
+    before=page.evaluate('() => GS.screen.find(([id])=>id==="hub")[1]')
+    page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down()
+    page.mouse.move(box['x']+box['width']/2+35,box['y']+box['height']/2-24,steps=8);page.mouse.up()
+    page.wait_for_function('''before => {
+        const point=GS.screen.find(([id])=>id==='hub')?.[1];
+        return GS.manualPositions['3d'].hub && point && Math.abs(point.x-before.x-35)<1.5 && Math.abs(point.y-before.y+24)<1.5;
+    }''',arg=before)
+    after=page.evaluate('() => GS.screen.find(([id])=>id==="hub")[1]')
+    assert abs(after['x']-before['x']-35)<1.5 and abs(after['y']-before['y']+24)<1.5,(before,after)
+    manual=page.evaluate('() => GS.manualPositions["3d"].hub')
+    page.locator('.gs-mode [data-action="gs-2d"]').click()
+    page.wait_for_function('() => Object.values(GS.positions).every(p=>p.z===0)')
+    page.locator('.gs-mode [data-action="gs-3d"]').click()
+    page.wait_for_function('manual => GS.pid===state.p.id && JSON.stringify(GS.positions.hub)===JSON.stringify(manual)',arg=manual)
+    page.wait_for_function('''manual => {
+        const saved=JSON.parse(storage.getItem('graphpaper.spatial.'+state.p.id)||'null');
+        return saved?.layoutVersion===GraphMath.LAYOUT_VERSION && JSON.stringify(saved.manualPositions?.['3d']?.hub)===JSON.stringify(manual);
+    }''',arg=manual)
+    page.evaluate('() => {GS.pid="";render();}')
+    page.wait_for_function('manual => GS.pid===state.p.id && JSON.stringify(GS.positions.hub)===JSON.stringify(manual)',arg=manual)
+    check('Dragging at depth and spread follows the pointer; separate 2D/3D arrangements and reopening retain manually moved nodes')
+    # Migrate the real old storage format. Its planar coordinates remain
+    # recoverable through the normal 2D toggle while 3D gets fresh volume.
+    page.evaluate('''() => {
+        clearTimeout(GS.saveTimer);const positions={hub:{x:-640,y:75,z:0}};
+        for(let i=0;i<34;i++)positions['n'+i]={x:100+i%7*80,y:Math.floor(i/7)*90,z:0};
+        storage.setItem('graphpaper.spatial.'+state.p.id,JSON.stringify({view:{...GS.view,mode:'3d'},positions}));
+        GS.pid='';render();
+    }''')
+    page.wait_for_function('() => GS.legacyLayout && GS.positions.hub?.x!==-640 && Object.values(GS.positions).some(p=>Math.abs(p.z)>100)')
+    expect(page.locator('.gs-layout-note')).to_contain_text('previous arrangement is preserved')
+    page.locator('.gs-mode [data-action="gs-2d"]').click()
+    page.wait_for_function('() => GS.positions.hub?.x===-640 && GS.positions.hub?.y===75 && Object.values(GS.positions).every(p=>p.z===0)')
+    page.locator('.gs-mode [data-action="gs-3d"]').click()
+    page.wait_for_function('() => GS.view.mode==="3d" && GS.positions.hub?.x!==-640')
+    assert page.evaluate('() => JSON.stringify(state.p.graph)')==fixture_graph
+    assert page.evaluate('() => state.p.usage.calls')==fixture_calls
+    check('Old flat caches migrate to fresh 3D while preserving the previous 2D arrangement, graph content and model-call count')
+    if page.evaluate('() => state.settings.theme')!=original_theme:page.get_by_role('button',name='Switch theme',exact=True).click()
+    page.evaluate('async id => {await setProject(await api("/projects/"+id),"graph");}',original_id)
+    page.wait_for_function('id => state.p.id===id && gsHubData()?.project_version===state.p.version && !GS.hubs.loading',arg=original_id)
+    page.evaluate('open => {GS.hubsOpen=open;gsUpdateHubs();}',original_hubs_open)
+    assert page.evaluate('() => JSON.stringify(state.p.graph)')==original_graph
+
+
 def exercise(page,check,out,dense=True):
     # The caller owns the isolated project. No direct backend save bypasses the
     # node/edge editing controls exercised below.
@@ -156,6 +348,7 @@ def exercise(page,check,out,dense=True):
     page.get_by_role('button',name='Clear graph selection',exact=True).click()
     page.get_by_role('button',name='3D',exact=True).click()
     capture(page,out/'graph-studio.png')
+    exercise_hub_visibility(page,check,out)
     if dense:
         graph={'nodes':[{'id':f'd{i}','label':('Needle in the archive' if i==599 else f'Concept {i}'),'kind':['claim','theme','evidence','concept'][i%4],'community':i%8} for i in range(600)],'edges':[{'id':f'l{i}','source':f'd{i%599}','target':f'd{(i*7+1)%599}','relation':['supports','contradicts','cites','leads_to','questions','related_to'][i%6]} for i in range(1500)]}
         page.evaluate('''async graph => {state.p=await api('/projects/'+state.p.id+'/graph/import',graph);GS.positions={};GS.view.fit=true;render();}''',graph)
