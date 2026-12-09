@@ -14,6 +14,7 @@ import traceback
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright,expect
+from graph_map_ui_checks import wait_graph
 from scripts.ui_capture import capture
 from graphpaper.server import create_app
 from graphpaper.models import Settings,Angle
@@ -76,7 +77,7 @@ def main():
                 expect(page.locator('.welcome-card')).to_have_count(4)
                 capture(page,out/'four-modes.png')
                 check('Four distinct modes are available, including Polemic')
-                page.locator('[data-action="open-project"][data-id="'+pid+'"]').click();page.wait_for_selector('#graph-svg')
+                page.locator('[data-action="open-project"][data-id="'+pid+'"]').click();wait_graph(page)
                 page.get_by_role('button',name='Nonfiction · Change',exact=True).click()
                 page.locator('#writing-mode').select_option('polemic')
                 page.get_by_role('button',name='Apply writing mode',exact=True).click()

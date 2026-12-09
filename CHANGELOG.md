@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 — Expandable research map
+
+- Open the Graph tab in a structured topic overview, with bounded layers instead of an immediate canvas of individual nodes.
+- Expand groups, follow breadcrumbs, and read full idea titles and saved descriptions before exploring relationships.
+- Browse Articles & sources with full scholarly titles, author details, saved abstracts or explicitly labelled source excerpts, and linked ideas.
+- Keep whole-project search available from every map layer; navigation does not change sources, graph content or the manuscript.
+- Make the 2D/3D Connections view an explicit choice, including a view of the current group's connections; preserve manual layouts and graph editing.
+- Exercise the new default using a dense synthetic research project in the browser, compiled Windows application and freshly extracted download.
+
+[Release details](docs/RELEASE-0.12.0.md).
+
 ## 0.11.2 — Visible connections and graph depth
 
 - Keep a selected idea's neighbours and actual connections in the overview before filling its display budget with unrelated nodes.

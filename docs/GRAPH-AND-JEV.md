@@ -24,13 +24,15 @@ External Graphify nodes also retain source-file links. These pointers support re
 
 ## Navigate and guide discovery
 
-Select nodes or relationships to inspect descriptions and evidence, or edit their wording. In 3D, drag the background to orbit, Shift-drag to pan, and scroll to zoom; 2D gives a flat pannable view. Search the whole graph by titles, notes or relationship names. **Focus here**, type filters and connection filters reduce clutter. [Full graph controls, editing and undo](GRAPH-STUDIO.md).
+The Graph tab starts with a **Map** of named topic groups. Expand a group to reveal a smaller layer of groups or ideas; full titles and saved descriptions help you decide what to open. **Articles & sources** shows the underlying documents and their linked ideas. Search reaches the whole project, including material outside the open layer. Breadcrumbs give a clear way back.
+
+Choose **Connections** to use the spatial graph, or open the current group's connections. In 3D, drag the background to orbit, Shift-drag to pan, and scroll to zoom; 2D gives a flat pannable view. Select ideas or relationships to inspect their evidence and edit their wording. **Focus here**, type filters and connection filters reduce clutter in this detailed view. [Full graph controls, editing and undo](GRAPH-STUDIO.md).
 
 **Pin** concepts to emphasize them. **Exclude** distractions from candidate discovery. Edit the direction and the exploration/evidence-discipline settings beside the graph. These controls influence exploration; they do not permit unsupported reasoning.
 
 **Find a path** highlights an undirected conceptual connection between two nodes. The highlighted sequence is not a causal proof. A graph can connect two concepts through a vague intermediate node while contributing little to a defensible article.
 
-The default overview displays 60 nodes; **Show** offers 40, 60, 100 or 180. At most 360 links are drawn. These are view limits: the complete stored graph remains available to search and downstream work. Imports are bounded to 5,000 nodes and 20,000 edges. The footer reports displayed versus stored data.
+The optional Connections view displays up to 60 nodes by default; **Show** offers 40, 60, 100 or 180. At most 360 links are drawn. These are view limits: the complete stored graph remains available to search and downstream work. Imports are bounded to 5,000 nodes and 20,000 edges. The footer reports displayed versus stored data.
 
 ## How angles are discovered
 

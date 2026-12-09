@@ -1,6 +1,6 @@
 /* GraphPaper spatial studio. Real XYZ projection; no CDN, WebGL or model calls. */
 'use strict';
-const GS={pid:'',view:null,positions:{},manualPositions:{'2d':{},'3d':{}},layoutKey:'',savedLayoutKey:'',legacyLayout:false,dirty:false,drag:null,svg:null,frame:0,saveTimer:0,canUndo:false,pending:null,linkFrom:null,screen:[],bound:null,hubs:{key:'',data:null,loading:false,error:''},hubRequest:0,hubsOpen:false,centerOn:null};
+const GS={pid:'',view:null,scopeIds:null,positions:{},manualPositions:{'2d':{},'3d':{}},layoutKey:'',savedLayoutKey:'',legacyLayout:false,dirty:false,drag:null,svg:null,frame:0,saveTimer:0,canUndo:false,pending:null,linkFrom:null,screen:[],bound:null,hubs:{key:'',data:null,loading:false,error:''},hubRequest:0,hubsOpen:false,centerOn:null};
 const GS_TYPES={source:{name:'Source',color:'#64a8ff',shape:'square'},claim:{name:'Claim',color:'#f38ab7',shape:'circle'},evidence:{name:'Evidence',color:'#bc9cff',shape:'hex'},theme:{name:'Theme',color:'#53cbd5',shape:'diamond'},angle:{name:'Angle / tension',color:'#ffc16c',shape:'triangle'},character:{name:'Person / character',color:'#f4977c',shape:'square'},section:{name:'Scene / section',color:'#d7a7ff',shape:'hex'},style:{name:'Style / canon',color:'#a3a4ff',shape:'diamond'},concept:{name:'Idea',color:'#97b5ed',shape:'circle'}};
 const GS_REL={support:{name:'Support',color:'#5cdbbf',dash:''},contradiction:{name:'Opposition',color:'#ff967d',dash:'7 4'},citation:{name:'Citation',color:'#75b5ff',dash:'2 4'},causal:{name:'Consequence',color:'#f8ca7d',dash:''},style:{name:'Style',color:'#c6a0ff',dash:'8 3 2 3'},question:{name:'Question',color:'#ed99cf',dash:'3 5'},association:{name:'Association',color:'#a0b0ca',dash:'2 5'}};
 const GS_OTHER=['#82b9ce','#b4a0d7','#c3ba91','#99b7de','#c69dab','#9fc1b0'];
@@ -15,7 +15,7 @@ function gsReadPositions(value,flat=false){
 function gsEnsure(){
  if(!state.p||GS.pid===state.p.id)return;
  clearTimeout(GS.saveTimer);gsSaveView();
- GS.pid=state.p.id;GS.view=gsDefaults();GS.positions=Object.create(null);GS.manualPositions={'2d':Object.create(null),'3d':Object.create(null)};GS.layoutKey='';GS.savedLayoutKey='';GS.legacyLayout=false;
+ GS.pid=state.p.id;GS.view=gsDefaults();GS.scopeIds=null;GS.positions=Object.create(null);GS.manualPositions={'2d':Object.create(null),'3d':Object.create(null)};GS.layoutKey='';GS.savedLayoutKey='';GS.legacyLayout=false;
  GS.dirty=false;GS.linkFrom=null;GS.canUndo=false;GS.drag=null;GS.hubs={key:'',data:null,loading:false,error:''};GS.hubRequest++;GS.hubsOpen=false;GS.centerOn=null;
  try{
   const saved=JSON.parse(storage.getItem('graphpaper.spatial.'+GS.pid)||'null');
@@ -89,7 +89,7 @@ async function gsLoadHubs(force=false){
 }
 function gsExploreHub(id){gsGuard(()=>{
  if(!state.p.graph.nodes.some(n=>n.id===id)){toast('This idea is no longer in the graph. Refresh the hubs.',true);gsLoadHubs(true);return;}
- GS.dirty=false;GS.linkFrom=null;state.node=id;state.edge=null;state.path=[];state.search='';
+ GS.dirty=false;GS.linkFrom=null;GS.scopeIds=null;state.node=id;state.edge=null;state.path=[];state.search='';
  GS.view.kind='';GS.view.relation='';GS.view.hops=1;GS.view.fit=true;GS.centerOn=id;render();
 });}
 function gsSaveView(){if(!GS.pid||!GS.view)return;try{storage.setItem('graphpaper.spatial.'+GS.pid,JSON.stringify({layoutVersion:GraphMath.LAYOUT_VERSION,layoutKey:GS.layoutKey,view:GS.view,manualPositions:GS.manualPositions,legacyLayout:GS.legacyLayout}));}catch{}}
@@ -107,14 +107,14 @@ directionHTML=function(){if(!state.p||state.tab!=='graph')return gsPreviousDirec
 function gsEndpointOptions(id){return state.p.graph.nodes.map(n=>`<option value="${esc(n.id)}" ${id===n.id?'selected':''}>${esc(n.label)}</option>`).join('');}
 function gsRelationList(){return '<datalist id="gs-relations">'+['supports','contradicts','cites','leads_to','influences_style','questions','related_to'].map(t=>`<option value="${t}">`).join('')+'</datalist>';}
 function gsGuard(fn){if(!GS.dirty){fn();return;}GS.pending=fn;showModal('Keep your graph edit?','There are unsaved changes in the graph inspector.','<p>Save them before continuing, or discard this edit. Your last saved graph is unchanged.</p>',btn('Stay here','close-modal','','small ghost')+btn('Discard edit','gs-discard','','small')+btn('Save and continue','gs-save-continue','check','primary'));}
-function gsSelect(id,edge=false){gsGuard(()=>{GS.dirty=false;state.node=edge?null:id;state.edge=edge?id:null;state.path=[];GS.view.fit=true;GS.centerOn=GS.view.hops&&!edge?id:null;gsRequestDraw();refreshDirection();});}
+function gsSelect(id,edge=false){gsGuard(()=>{GS.dirty=false;if(GS.scopeIds){if(edge){const link=state.p.graph.edges.find(e=>e.id===id);if(link)GS.scopeIds=[...new Set([...GS.scopeIds,link.source,link.target])];}else if(!GS.scopeIds.includes(id))GS.scopeIds=null;}state.node=edge?null:id;state.edge=edge?id:null;state.path=[];GS.view.fit=true;GS.centerOn=GS.view.hops&&!edge?id:null;gsRequestDraw();refreshDirection();});}
 selectNode=function(id){gsSelect(id);};
 function gsPoint(ev,svg){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
 function gsFit(points,width,height,center){if(!points.length)return;Object.assign(GS.view,GraphMath.fit(points,GS.view,width,height,{center}));GS.view.fit=false;}
 function gsShape(shape,r,fill){const common=`fill="${fill}" stroke="currentColor" stroke-width="1.2"`;if(shape==='diamond')return `<path d="M0 ${-r}L${r} 0 0 ${r} ${-r} 0Z" ${common}/>`;if(shape==='square')return `<rect x="${-r*.8}" y="${-r*.8}" width="${r*1.6}" height="${r*1.6}" rx="4" ${common}/>`;if(shape==='triangle')return `<path d="M0 ${-r}L${r} ${r*.85} ${-r} ${r*.85}Z" ${common}/>`;if(shape==='hex')return `<path d="M${-r} 0L${-r/2} ${-r*.87} ${r/2} ${-r*.87} ${r} 0 ${r/2} ${r*.87} ${-r/2} ${r*.87}Z" ${common}/>`;return `<circle r="${r}" ${common}/>`;}
 drawGraph=function(){gsEnsure();const svg=$('#graph-svg');if(!svg||!state.p)return;gsLoadHubs();const v=GS.view,g=state.p.graph;const hubRanks=new Map((v.showHubs?gsHubData()?.nodes||[]:[]).map((n,i)=>[n.id,{...n,rank:i+1}]));
  const selection=state.node||(state.edge?g.edges.find(e=>e.id===state.edge)?.source:null);
- const view=GraphMath.visible(g,{...v,search:state.search,selected:selection,edge:state.edge,hubs:(gsHubData()?.nodes||[]).map(n=>n.id),focus:v.hops?selection:null,pins:state.p.brief.pinned_nodes,path:state.path});
+ const view=GraphMath.visible(g,{...v,scopeIds:GS.scopeIds,search:state.search,selected:selection,edge:state.edge,hubs:(gsHubData()?.nodes||[]).map(n=>n.id),focus:v.hops?selection:null,pins:state.p.brief.pinned_nodes,path:state.path});
  const nodes=view.nodes,edges=view.edges;gsArrange(nodes,edges);
  const bounds=svg.getBoundingClientRect(),width=Math.max(300,bounds.width||900),height=Math.max(300,bounds.height||650);svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
  const world=n=>{const p=GS.positions[n.id];return {x:p.x*v.spread,y:p.y*v.spread,z:p.z*v.spread};};

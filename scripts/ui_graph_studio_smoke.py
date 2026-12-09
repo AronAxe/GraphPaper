@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from graphpaper.server import create_app
 from playwright.sync_api import sync_playwright
 from graph_studio_ui_checks import exercise
+from graph_map_ui_checks import wait_graph, open_map
 import uvicorn
 
 def main():
@@ -25,12 +26,17 @@ def main():
             page.on('pageerror',lambda e:report['page_errors'].append(str(e)))
             try:
                 page.goto(f'http://127.0.0.1:{port}/');page.wait_for_selector('.welcome')
-                page.get_by_role('button',name='The city after dark',exact=True).click();page.wait_for_selector('#graph-svg')
+                page.get_by_role('button',name='The city after dark',exact=True).click();wait_graph(page)
                 report['graph']=exercise(page,check,out)
                 for width in [1000,720,390]:
                     page.set_viewport_size({'width':width,'height':900});page.wait_for_timeout(200)
                     assert page.evaluate('() => document.documentElement.scrollWidth')<=width,(width,page.evaluate('() => document.documentElement.scrollWidth'))
                 check('Responsive graph and controls stay within 1000, 720 and 390 pixel viewports')
+                page.set_viewport_size({'width':1580,'height':1120});open_map(page)
+                for width in [1000,720,390]:
+                    page.set_viewport_size({'width':width,'height':900});page.wait_for_timeout(200)
+                    assert page.evaluate('() => document.documentElement.scrollWidth')<=width,(width,page.evaluate('() => document.documentElement.scrollWidth'))
+                check('Structured Map cards and navigation stay within 1000, 720 and 390 pixel viewports')
                 assert not report['page_errors'],report['page_errors'];report['ok']=True
             except Exception:
                 report['error']=traceback.format_exc();page.screenshot(path=str(out/'failure.png'),full_page=True);raise

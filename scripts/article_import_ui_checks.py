@@ -28,6 +28,7 @@ from graphpaper.science_models import ResearchAuthor, ScholarlyMeta
 from graphpaper.scholarly import record, stamp
 from graphpaper.server import create_app
 from scripts.ui_capture import capture
+from scripts.graph_map_ui_checks import wait_graph
 from tests.conftest import ScriptedClients
 
 
@@ -212,7 +213,7 @@ def run_checks(page, client, out, check, base_url):
     check("Retry recovers a failed source, while repeat lookup reuses linked records and preserves the draft")
 
     page.locator('.article-entry [data-action="tab"][data-tab="graph"]').click()
-    page.wait_for_selector("#graph-svg")
+    wait_graph(page)
     expect(page.locator(".article-graph-note")).to_contain_text("3 matched")
     capture(page, out / "article-graph-dark.png")
     page.locator('.steps [data-tab="write"]').click()

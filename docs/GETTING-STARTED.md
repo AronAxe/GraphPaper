@@ -50,7 +50,7 @@ The **Project folder** button opens the workspace in Explorer. Files dropped int
 
 ## 5. Explore, choose and structure
 
-For nonfiction, fiction or polemic, build the graph once from your material using your configured extraction model. An existing graph needs no rebuild merely because the interface was upgraded. Drag the background to orbit, Shift-drag to pan and scroll to zoom, or choose **2D**. Select a node or line to inspect and edit it; **Focus here** reduces clutter. Pin ideas you want to emphasize; exclude distractions. Then **Discover angles**. [Graph navigation, editing and undo](GRAPH-STUDIO.md).
+For nonfiction, fiction or polemic, build the graph once from your material using your configured extraction model. An existing graph needs no rebuild merely because the interface was upgraded. The Graph tab opens in **Map**, with a few named topics at a time. Open a topic to expand it, read an idea and its description, and use the breadcrumbs to return. **Articles & sources** helps you understand the material behind the ideas. Choose **Connections** when you want the spatial graph, then orbit or switch to **2D**. Select an idea or relationship to inspect and edit it. Pin ideas you want to emphasize; exclude distractions. Then **Discover angles**. [Graph navigation, editing and undo](GRAPH-STUDIO.md).
 
 Choose a suggested direction, edit its thesis or write your own. Develop an outline and review each section’s purpose, source assignments and word allocation before generating a full draft.
 

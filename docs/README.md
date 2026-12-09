@@ -2,7 +2,7 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.11.2**. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.11.2.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.12.0**. The Graph tab opens with expandable topics and a readable article library; use Connections when you want the spatial graph. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.12.0.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
@@ -36,7 +36,7 @@ These guides cover **GraphPaper 0.11.2**. Import an existing Word, Markdown or P
 | [Import an existing article](IMPORT-ARTICLE.md) | Word, Markdown and PDF manuscripts, citation matching, review and continuation |
 | [Find sources](SOURCE-DISCOVERY.md) | Six databases, OpenAlex meaning search, JEV relevance, direct import and search logs |
 | [Projects and sources](PROJECTS-AND-SOURCES.md) | Uploads, source roles, project Inbox, local storage and backups |
-| [Spatial graph studio](GRAPH-STUDIO.md) | God nodes, 3D/2D, orbit/pan/zoom, density, connection styles, node/edge editing and undo |
+| [Expandable graph studio](GRAPH-STUDIO.md) | Topic layers, article descriptions, whole-project search, 3D/2D connections, God nodes, editing and undo |
 | [Graph exploration and JEV](GRAPH-AND-JEV.md) | Extraction, Graphify, evidence status, paths, pins and bounded typed decisions |
 | [System One](SYSTEM-ONE.md) | Decision receipts, source selection, fidelity repair, research triage, feedback, local preference learning and approved routing |
 | [Reusable voice graphs](VOICE-GRAPHS.md) | Save a voice once, train separately, edit its graph, reuse it and inspect overlays |
@@ -45,7 +45,7 @@ These guides cover **GraphPaper 0.11.2**. Import an existing Word, Markdown or P
 
 ## Try it without model calls
 
-Open **The city after dark**, the included illustrative example. Explore the Graph tab: drag the background to orbit, Shift-drag to pan, and scroll to zoom. Open **God nodes** and choose a hub to see its immediate neighborhood. Click a node or connection to inspect and edit it. Try **Focus here**, then **Reset filters**. Hub discovery and manual graph editing do not call a model.
+Open **The city after dark**, the included illustrative example. In the Graph tab, open a topic to read its ideas, then follow the breadcrumbs back. **Articles & sources** shows the underlying material and its linked ideas. Choose **Connections** for the spatial graph: orbit, switch to 2D, or open **God nodes** to inspect a hub. Map navigation, hub discovery and manual graph editing do not call a model.
 
 Next, open Angles, edit a thesis and explore Outline and Write. These are your editorial decisions. Model calls start only when you explicitly run a generation or analysis action. Opening the **System One** desk only reads saved results; **Evaluate current work** explicitly runs JEV after provider configuration and consent.
 

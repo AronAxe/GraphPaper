@@ -3,6 +3,10 @@ from pathlib import Path
 import sys
 import time
 from playwright.sync_api import expect
+try:
+    from .graph_map_ui_checks import open_connections
+except ImportError:
+    from graph_map_ui_checks import open_connections
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from tests.graphify_http_fixture import FixtureServer
@@ -57,7 +61,7 @@ def exercise(page,check,out):
             if job and job['state'] in {'failed','cancelled'}:raise AssertionError(job)
             page.wait_for_timeout(100)
         else:raise AssertionError('Native external extraction timed out')
-        page.wait_for_selector('#graph-svg')
+        open_connections(page)
         page.wait_for_function("() => state.p.graph.coverage?.engine==='external_graphify' && state.p.graph.nodes.length>0")
         project=page.evaluate('() => state.p')
         graph=project['graph']

@@ -23,6 +23,7 @@ from graphpaper.server import create_app
 from tests.conftest import ScriptedClients
 from playwright.sync_api import sync_playwright
 from scripts.ui_capture import capture
+from scripts.graph_map_ui_checks import open_connections, wait_graph
 
 
 def wait_for_completion(page, action=None):
@@ -88,7 +89,7 @@ def main():
                     page.add_script_tag(content=(ROOT/'ui/app.js').read_text().replace('/static/icon.svg',icon))
                 else:page.goto(f'http://127.0.0.1:{port}/')
                 page.wait_for_selector('.welcome');capture(page,out/'welcome.png');check('Welcome and empty state')
-                page.get_by_role('button',name='The city after dark',exact=True).click();page.wait_for_selector('#graph-svg');page.wait_for_timeout(400)
+                page.get_by_role('button',name='The city after dark',exact=True).click();open_connections(page);page.wait_for_timeout(400)
                 assert page.locator('[data-node]').count()==18
                 sample_id=page.evaluate('state.p.id')
                 capture(page,out/'graph.png');check('Illustrative graph renders with 18 nodes')
@@ -148,7 +149,7 @@ def main():
                 chooser.value.set_files({'name':'notes.md','mimeType':'text/markdown','buffer':b'# Source notes\n\nPeople make choices about shared space. A design decision can have unintended consequences.'})
                 page.wait_for_selector('.source-card');check('Browser file-input upload and source ingestion')
                 pid=page.evaluate('state.p.id')
-                page.get_by_role('button',name='Build graph',exact=True).click();page.wait_for_selector('#graph-svg');wait_for_completion(page)
+                page.get_by_role('button',name='Build graph',exact=True).click();wait_graph(page);wait_for_completion(page)
                 page.get_by_role('button',name='Discover angles',exact=True).click();page.wait_for_selector('.angle-card');wait_for_completion(page)
                 assert '100 / 100' in page.locator('.angle-score').first.inner_text()
                 result=client.get('/api/projects/'+pid).json()
@@ -161,12 +162,12 @@ def main():
                 check('Complete graph → JEV → angle → outline → draft → review path with deterministic AI')
                 page.get_by_role('button',name='Revise with a direction',exact=True).click();page.locator('#revision-instruction').fill('Improve the ending.');page.get_by_role('button',name='Revise draft',exact=True).click();wait_for_completion(page, 'revise');check('Explicit revision job and versioning')
                 page.get_by_role('button',name='New project',exact=True).click();page.locator('#project-title').fill('UI integration fiction');page.locator('#project-mode').select_option('fiction');page.locator('#project-premise').fill('Mira must choose who gets to keep a memory.');page.get_by_role('button',name='Create project',exact=True).click();page.wait_for_selector('#dropzone')
-                page.get_by_role('button',name='Build graph',exact=True).click();page.wait_for_selector('#graph-svg');wait_for_completion(page)
+                page.get_by_role('button',name='Build graph',exact=True).click();wait_graph(page);wait_for_completion(page)
                 page.get_by_role('button',name='Discover angles',exact=True).click();page.wait_for_selector('.angle-card');wait_for_completion(page)
                 page.get_by_role('button',name='Take this angle',exact=True).click();page.get_by_role('button',name='Develop outline',exact=True).click();page.wait_for_selector('.outline-section');wait_for_completion(page)
                 page.get_by_role('button',name='Write draft',exact=True).first.click();wait_for_completion(page, 'draft')
                 page.get_by_role('button',name='Story ledger',exact=True).click();page.wait_for_selector('.source-text');assert 'Mira' in page.locator('.source-text').inner_text();page.get_by_role('button',name='Close dialog',exact=True).click();check('Fiction from premise, scene generation and continuity ledger')
-                page.locator(f'[data-action="open-project"][data-id="{sample_id}"]').click();page.wait_for_selector('#graph-svg')
+                page.locator(f'[data-action="open-project"][data-id="{sample_id}"]').click();wait_graph(page)
                 page.get_by_role('button',name='Switch theme',exact=True).click();page.wait_for_timeout(500);capture(page,out/'light.png');check('Light theme')
                 page.set_viewport_size({'width':390,'height':844});page.wait_for_timeout(300)
                 width=page.evaluate('document.documentElement.scrollWidth');assert width<=393,f'Mobile overflow: {width}'

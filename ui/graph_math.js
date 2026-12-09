@@ -20,8 +20,8 @@
   const matchingNeighbors=new Set(incident.filter(matchesRelation).map(other));
   const neighborhood=new Set();if(o.focus&&all.has(o.focus)){neighborhood.add(o.focus);let front=[o.focus];for(let i=0;i<(Number(o.hops)||1);i++){const next=[];for(const id of front)for(const n of adj.get(id)||[])if(!neighborhood.has(n)){neighborhood.add(n);next.push(n);}front=next;}}
   const matched=new Set();if(search){for(const n of g.nodes)if([n.label,n.kind,n.description].join(' ').toLowerCase().includes(search))matched.add(n.id);for(const e of validEdges)if([e.relation,e.description].join(' ').toLowerCase().includes(search)){matched.add(e.source);matched.add(e.target);}}
-  const path=new Set(o.path||[]),pins=new Set(o.pins||[]);
-  let candidates=g.nodes.filter(n=>(!o.kind||kind(n.kind)===o.kind)&&(!o.focus||neighborhood.has(n.id))&&(!search||matched.has(n.id)));
+  const path=new Set(o.path||[]),pins=new Set(o.pins||[]),scope=Array.isArray(o.scopeIds)?new Set(o.scopeIds):null;
+  let candidates=g.nodes.filter(n=>(!scope||scope.has(n.id))&&(!o.kind||kind(n.kind)===o.kind)&&(!o.focus||neighborhood.has(n.id))&&(!search||matched.has(n.id)));
   // Selecting an idea must retain its connections before filling the remaining
   // overview budget with unrelated, globally well-connected nodes.
   const rank=n=>(n.id===selected?1e9:0)+(endpoints.has(n.id)?1e8:0)+(path.has(n.id)?1e7:0)+(matchingNeighbors.has(n.id)?1e6:0)+(pins.has(n.id)?1e5:0)+(degree.get(n.id)||0);

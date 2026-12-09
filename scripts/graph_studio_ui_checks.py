@@ -1,6 +1,10 @@
 """Actual graph UI interactions; synthetic data, no AI or user installation."""
 from playwright.sync_api import expect
 try:
+    from .graph_map_ui_checks import exercise_map, open_connections
+except ImportError:
+    from graph_map_ui_checks import exercise_map, open_connections
+try:
     from .ui_capture import capture
 except ImportError:
     from ui_capture import capture
@@ -92,6 +96,7 @@ def exercise_hub_visibility(page,check,out):
         project=await api('/projects/'+project.id+'/graph/import',graph);
         await setProject(project,'graph');
     }''',graph)
+    open_connections(page)
     page.wait_for_function('() => gsHubData()?.graph_nodes===600 && !GS.hubs.loading && document.querySelector("#graph-svg [data-node=hub][data-hub-rank]")')
     fixture_graph=page.evaluate('() => JSON.stringify(state.p.graph)')
     fixture_calls=page.evaluate('() => state.p.usage.calls')
@@ -215,6 +220,7 @@ def exercise_hub_visibility(page,check,out):
     check('Old flat caches migrate to fresh 3D while preserving the previous 2D arrangement, graph content and model-call count')
     if page.evaluate('() => state.settings.theme')!=original_theme:page.get_by_role('button',name='Switch theme',exact=True).click()
     page.evaluate('async id => {await setProject(await api("/projects/"+id),"graph");}',original_id)
+    open_connections(page)
     page.wait_for_function('id => state.p.id===id && gsHubData()?.project_version===state.p.version && !GS.hubs.loading',arg=original_id)
     page.evaluate('open => {GS.hubsOpen=open;gsUpdateHubs();}',original_hubs_open)
     assert page.evaluate('() => JSON.stringify(state.p.graph)')==original_graph
@@ -224,6 +230,8 @@ def exercise(page,check,out,dense=True):
     # The caller owns the isolated project. No direct backend save bypasses the
     # node/edge editing controls exercised below.
     if page.locator('.step[data-tab="graph"]').count():page.locator('.step[data-tab="graph"]').click()
+    layered=exercise_map(page,check,out)
+    open_connections(page)
     expect(page.get_by_role('button',name='3D',exact=True)).to_be_visible()
     expect(page.locator('#graph-svg')).to_be_visible()
     page.wait_for_function('() => document.querySelectorAll("#graph-svg [data-node]").length > 0')
@@ -427,17 +435,20 @@ def exercise(page,check,out,dense=True):
         page.evaluate('() => window.releaseHomeHubs()')
         page.wait_for_function('() => window.homeHubRequestSettled')
         page.locator(f'[data-action="open-project"][data-id="{home_id}"]').click()
+        open_connections(page)
         page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && gsHubData()?.project_version === state.p.version && !GS.hubs.loading')
         expect(page.locator('.gs-hub-list button')).to_have_count(10)
         check('Leaving for Home during a hub request cannot leave the reopened project stuck loading')
         previous_id=page.evaluate('''async () => {const id=state.p.id;const empty=await api('/projects',{title:'Empty hub test',mode:'nonfiction'});await setProject(empty,'graph');return id;}''')
+        open_connections(page)
         page.wait_for_function('() => gsHubData()?.graph_nodes === 0 && !GS.hubs.loading')
         page.locator('[data-action="gs-hubs-toggle"]').click()
         expect(page.locator('#gs-hubs-content')).to_contain_text('No connected ideas yet')
         expect(page.locator('#graph-svg [data-hub-rank]')).to_have_count(0)
         page.locator(f'[data-action="open-project"][data-id="{previous_id}"]').click()
+        open_connections(page)
         page.wait_for_function('() => gsHubData()?.graph_nodes === 600 && gsHubData()?.project_version === state.p.version')
         page.locator('[data-action="gs-hubs-toggle"]').click()
         expect(page.locator('.gs-hub-list button')).to_have_count(10)
         check('Switching projects clears cached hubs and empty graphs show an honest empty state')
-    return {'real_spatial_projection':True,'manual_editing':True,'synthetic_data':True,'live_models':False}
+    return {'real_spatial_projection':True,'manual_editing':True,'synthetic_data':True,'live_models':False,'layered_map':layered}
