@@ -50,9 +50,9 @@ The **Project folder** button opens the workspace in Explorer. Files dropped int
 
 ## 5. Explore, choose and structure
 
-For nonfiction, fiction or polemic, build the graph once from your material using your configured extraction model. An existing graph needs no rebuild merely because the interface was upgraded. The Graph tab opens in **Map**, with a few named topics at a time. Open a topic to expand it, read an idea and its description, and use the breadcrumbs to return. **Articles & sources** helps you understand the material behind the ideas. Choose **Connections** when you want the spatial graph, then orbit or switch to **2D**. Select an idea or relationship to inspect and edit it. Pin ideas you want to emphasize; exclude distractions. Then **Discover angles**. [Graph navigation, editing and undo](GRAPH-STUDIO.md).
+For nonfiction, fiction or polemic, build the graph once from your material using your configured extraction model. An existing graph needs no rebuild for the new interface. **Graph** opens the **Topic tree**. Expand a topic or read a note, then choose **Use for my article** (or **Use for my story**). Set the question, thesis or premise you want to develop and choose **Create outline**. You can save the direction without running a model.
 
-Choose a suggested direction, edit its thesis or write your own. Develop an outline and review each section’s purpose, source assignments and word allocation before generating a full draft.
+Review the outline's order, purpose, source assignments and lengths. **Write draft from this outline** opens the generated draft in the writing desk. Suggested directions and the link diagram remain available if you want to explore beyond the initial selection. [See the graph-to-article walkthrough](GRAPH-STUDIO.md).
 
 For Science, run the [research workflow](SCIENCE.md), then create its scientific outline. Graph exploration can help investigate a framing, but it is not a substitute for screening and checking the literature.
 

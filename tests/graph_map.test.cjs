@@ -158,3 +158,34 @@ test('the maximum supported graph can be organized locally within an interactive
  assertTree(model,project.graph.nodes.map(n=>n.id));
  assert.ok(elapsed<3000,`Organizing 5000 nodes took ${elapsed.toFixed(0)}ms`);
 });
+test('article previews use a published description or a contiguous prose block rather than flattening the page',()=>{
+ const standfirst='How training shapes replies about an AI system’s own awareness, and why those replies need independent checks.';
+ const paragraph='A report can look persuasive even when the procedure has shaped the answer in advance. The wording alone cannot distinguish the competing explanations.';
+ const content=['How to interpret machine self-reports','Caption: An illustration of the test apparatus.','In this article','First steps','The examiner changes','What does this prove?',paragraph,'Final discussion'].join('\n');
+ const source={kind:'url',title:'How to interpret machine self-reports',text:content};
+ assert.deepEqual(M.sourcePreview({...source,web_description:standfirst}),{description:standfirst,descriptionKind:'publisher'});
+ assert.deepEqual(M.sourcePreview(source),{description:paragraph,descriptionKind:'excerpt'});
+ assert.deepEqual(M.sourcePreview({...source,text:content.replaceAll('\n',' ')}),{description:'',descriptionKind:'none'});
+ const long=Array.from({length:15},(_,i)=>'Sentence '+i+' describes the operation in a way that could actually be checked.').join(' ');
+ const excerpt=M.sourcePreview({title:'Different source',text:long}).description;
+ assert.ok(excerpt.length<620&&excerpt.endsWith('.')&&long.startsWith(excerpt));
+});
+
+test('article starting material comes from the chosen branch or node and its enabled sources',()=>{
+ const sources=[
+  {id:'web',title:'Original article',text:'This is a body paragraph on AI self-reports.'},
+  {id:'different',title:'Other reading',text:'This note covers a different investigation entirely.'},
+  {id:'off',title:'Archived',text:'This is archived material from an earlier project.',enabled:false},
+  {id:'voice',title:'Voice sample',text:'This material is an example of the writing voice.',role:'voice'}
+ ];
+ const graph={nodes:[
+  {id:'x',label:'Can a model report its own awareness?',description:'A testable question.',source_ids:['web','off','voice']},
+  {id:'y',label:'Unrelated material',source_ids:['different']},
+ ],edges:[{id:'review',source:'y',target:'x',relation:'questions',description:'An existing relationship.'}]};
+ const model=M.build({sources,graph});
+ assert.deepEqual(M.writingScope(model,'node','x'),{title:graph.nodes[0].label,nodeIds:['x'],sourceIds:['web'],available:1});
+ assert.equal(M.writingScope(model,'node','x',['x']),null);
+ assert.equal(M.writingScope(model,'source','voice'),null);
+ assert.equal(M.trace(model,['x','y'])[0].links[0].forward,false);
+ assert.equal(M.trace(model,['x','y'])[0].links[0].description,graph.edges[0].description);
+});

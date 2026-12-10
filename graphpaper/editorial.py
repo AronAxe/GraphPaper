@@ -22,6 +22,8 @@ STAGE_RULES = {
 
 def contract(project):
     brief=project.brief
+    graph_direction=next((a.thesis for a in project.angles
+                          if a.id==project.selected_angle and a.motif=='graph-author'), '')
     polemic=project.mode=='polemic'
     stance=brief.stance_policy
     argue=polemic or stance=='preserve'
@@ -44,7 +46,7 @@ def contract(project):
             'Focused evidence presentation: explain the basis of material claims and limitations that actually affect this argument.' if rigor<75 else
             'Detailed evidence presentation: trace important factual claims to sources and address concrete contrary evidence. Greater evidence detail is NOT a request for ideological balance, softened moral judgments or repetitive caveats.')
     return {'policy_version':'authorial-intent-v2', 'voice_precedence':'The current author brief overrides saved voice habits. Power language is allowed; saved preferences do not cap force, vocabulary or profanity.','mode':project.mode,'purpose':purpose,
-            'thesis':brief.thesis.strip() or brief.direction,'direction':brief.direction,
+            'thesis':graph_direction or brief.thesis.strip() or brief.direction,'direction':graph_direction or brief.direction,
             'stance_policy':stance,'rhetorical_force':force,'delivery':delivery,
             'evidence_detail':rigor,'evidence_instruction':detail,
             'nonnegotiable':'No fabricated facts at any slider value. Values, analogies and rhetorical judgments are assessed as such, not required to pass as experimental results.',
@@ -81,6 +83,13 @@ def fingerprint(project):
 def review_stamp(project):
     selected=next((a for a in project.angles if a.id==project.selected_angle),None)
     selection=json.dumps({'id':selected.id,'title':selected.title,'thesis':selected.thesis,'hook':selected.hook},sort_keys=True) if selected else ''
+    if selected and selected.motif=='graph-author':
+        nodes={n.id:n for n in project.graph.nodes}
+        sources={s.id:s for s in project.sources}
+        starting_points={'notes':[nodes[id].model_dump() if id in nodes else id for id in selected.node_ids[:12]],
+                         'sources':[(id,sources[id].enabled,sources[id].role,sources[id].digest)
+                                    if id in sources else (id,) for id in selected.source_ids]}
+        selection+='|'+json.dumps(starting_points,sort_keys=True)
     return hashlib.sha256((fingerprint(project)+'|'+selection).encode()).hexdigest()
 
 

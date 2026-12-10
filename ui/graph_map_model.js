@@ -26,18 +26,47 @@
   while(model.groups[id]&&!seen.has(id)){seen.add(id);const group=model.groups[id];result.push(group);id=group.parent;}
   return result.reverse();
  }
+ const tocLine=/^(?:in this article|(?:table of )?contents|on this page|jump to)\s*:?\s*$/i;
+ const frontLine=/^(?:#{1,6}\s|[>*]\s|!\[|\[\d+\]|(?:figure|fig\.|table|caption)\s+\d|(?:image|illustration|caption|title|authors?|doi|url|source|published|journal)\s*:|(?:read\d*|reading time):|by\s+.{1,55}$)/i;
+ const sentenceSegmenter=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'sentence'}):null;
+ function completeExcerpt(block,limit=620){
+  if(block.length<=limit)return block;
+  let end=0;
+  if(sentenceSegmenter){
+   for(const {index,segment} of sentenceSegmenter.segment(block)){
+    const next=index+segment.trimEnd().length;
+    if(next>limit)break;
+    end=next;
+   }
+  }else{
+   for(const match of block.slice(0,limit).matchAll(/[.!?](?=\s|$)/g))end=match.index+1;
+  }
+  return end?block.slice(0,end):'';
+ }
  function sourcePreview(source,record){
   const abstract=text(record?.abstract).trim();
   if(abstract)return {description:abstract,descriptionKind:'abstract'};
-  const raw=text(source.text).trim();
-  if(!raw)return {description:'',descriptionKind:'none'};
-  // Skip obvious citation headers, while retaining the source's actual words.
+  const raw=text(source.text).trim(),none={description:'',descriptionKind:'none'};
+  if(source.scholarly?.content_scope==='abstract'&&raw)return {description:raw,descriptionKind:'abstract'};
+  const description=text(source.web_description).trim();
+  if(description)return {description,descriptionKind:'publisher'};
+  if(!raw)return none;
   const title=clean(source.scholarly?.title||source.title);
-  const lines=raw.split(/\r?\n/);let start=0;
-  while(start<Math.min(lines.length,30)&&(!lines[start].trim()||clean(lines[start])===title||/^(?:title|authors?|doi|url|source|published|journal)\s*:/i.test(lines[start].trim())))start++;
-  const body=lines.slice(start).join('\n').trim()||raw;
-  const abstractOnly=source.scholarly?.content_scope==='abstract';
-  return {description:abstractOnly?body:preview(body,1200),descriptionKind:abstractOnly?'abstract':'excerpt'};
+  const lines=raw.split(/\r?\n/),web=/^(?:url|web|html|htm)$/i.test(source.kind||'');
+  const toc=lines.findIndex((line,i)=>i<48&&tocLine.test(line.trim()));
+  // Old HTML imports may have placed the navigation and figure caption at the
+  // top. Examine whole blocks only. Never pass a run of nav text off as a quote.
+  if(web&&toc<0&&/\b(?:In this article|Table of contents)\b/.test(raw.slice(0,1200)))return none;
+  const blocks=(toc>=0||web?lines.slice(toc+1):raw.split(/\n\s*\n/)).slice(0,90);
+  for(const block of blocks){
+   const candidate=block.trim();
+   if(!candidate||clean(candidate)===title||tocLine.test(candidate)||frontLine.test(candidate))continue;
+   if(toc>=0&&clean(candidate).length<120)continue;
+   if(!/[.!?][”’"')\]]*$/.test(candidate)||clean(candidate).split(' ').length<(toc>=0?16:6))continue;
+   const excerpt=completeExcerpt(candidate);
+   if(excerpt)return {description:excerpt,descriptionKind:'excerpt'};
+  }
+  return none;
  }
  function provenance(item){
   return [...new Set([...list(item.source_ids).map(text),...list(item.evidence).map(e=>text(e?.source_id))].filter(Boolean))];
@@ -200,6 +229,10 @@
    return id;
   }
   const root=create(ids),model={root,roots:[],groups,nodes,edges,nodeGroups,nodeSources,sources,sourceById,counts:{nodes:ids.length,edges:edges.length,sources:sources.length},limits:{groups:MAX_GROUPS,ideas:MAX_IDEAS}};
+  for(const [id,title] of Object.entries(project.graph_topic_titles||{})){
+   const group=groups[id],label=clean(title);
+   if(group?.parent&&label){group.suggestedTitle=group.title;group.title=label;}
+  }
   model.roots=groups[root].children.map(id=>groups[id]);
   const chains=new Map(ids.map(id=>[id,path(model,nodeGroups[id]).map(group=>group.id)]));
   for(const edge of edges){
@@ -221,7 +254,7 @@
   };
   for(const node of Object.values(model.nodes))add('node',node.id,node.label,node.description,model.nodeGroups[node.id],node.kind);
   for(const source of model.sources)add('source',source.id,source.title,source.description,source.groupIds[0]||null,source.author+' '+source.published);
-  for(const group of Object.values(model.groups))if(group.id!==model.root&&group.children.length)add('group',group.id,group.title,group.description,group.id,group.keyIdeas.join(' '));
+  for(const group of Object.values(model.groups))if(group.id!==model.root)add('group',group.id,group.title,group.description,group.id,group.keyIdeas.join(' '));
   results.sort((a,b)=>b._rank-a._rank||compare(a.type,b.type)||compare(a.title.toLowerCase(),b.title.toLowerCase())||compare(a.id,b.id));
   return results.map(({_rank,...item})=>item);
  }
@@ -242,5 +275,26 @@
   }
   return [...peers.values()].sort((a,b)=>b.count-a.count||compare(a.title.toLowerCase(),b.title.toLowerCase())||compare(a.groupId,b.groupId));
  }
- return {MAX_GROUPS,MAX_IDEAS,build,path,search,connections};
+ function writingScope(model,kind,id,excluded=[]){
+  const group=kind==='group'&&model.groups[id],node=kind==='node'&&model.nodes[id],source=kind==='source'&&model.sourceById[id];
+  if(!group&&!node&&!source)return null;
+  const excludedIds=new Set(excluded),eligible=s=>s?.enabled&&s.role!=='voice';
+  if(source&&!eligible(source))return null;
+  // One branch or idea is a starting point, not permission to promote every
+  // connected claim to evidence. Keep the bounded material the author reviews.
+  const original=group?[group.representativeId,...group.nodeIds]:node?[id]:source.nodeIds;
+  const available=[...new Set(original)].filter(n=>model.nodes[n]&&!excludedIds.has(n));
+  const nodeIds=(group||source?available.filter(n=>!/^(?:source|document|article|paper|reference)$/i.test(model.nodes[n].kind||'')):available).slice(0,MAX_IDEAS);
+  if(!nodeIds.length&&available.length)nodeIds.push(...available.slice(0,MAX_IDEAS));
+  const sourceIds=[...new Set([...(source?[source.id]:[]),...nodeIds.flatMap(n=>model.nodeSources[n])])].filter(s=>eligible(model.sourceById[s]));
+  if(!nodeIds.length&&!sourceIds.length)return null;
+  return {title:group?.title||node?.label||source.title,nodeIds,sourceIds,available:available.length};
+ }
+ function trace(model,ids){
+  return ids.slice(1).map((id,i)=>{
+   const previous=ids[i];
+   return {first:model.nodes[previous]?.label||previous,second:model.nodes[id]?.label||id,links:model.edges.filter(e=>(e.source===previous&&e.target===id)||(e.source===id&&e.target===previous)).map(e=>({...e,forward:e.source===previous}))};
+  });
+ }
+ return {MAX_GROUPS,MAX_IDEAS,build,path,search,connections,writingScope,trace,sourcePreview};
 });

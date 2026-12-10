@@ -2,27 +2,28 @@
 
 GraphPaper combines charcoal/ink-blue surfaces, colored graph semantics and a **real scanned sheet of graph paper** in a cool gray sidebar. Fine pencil and eraser marks sit around the edges, with the grid visible behind clear controls. The sidebar asset is bundled locally; viewing it does not call an image service or require an internet connection. Attribution appears at the bottom of the sidebar and in the package's `ASSET-CREDITS.md`.
 
-## Navigate without losing the thread
+## Start in the topic tree
 
-Open any existing project's **Graph** tab. It starts in **Map**, with an organized overview instead of a canvas of individual nodes. You do not need to rebuild the graph or upload its documents again.
+Open the project's **Graph** tab. The project is at the top, then topics, smaller topics, and notes. Expand a branch in place. Its parents and other topics stay visible. A branch exposes at most eight subtopics or twelve ideas. The **Articles & sources** tab and search work across the whole project, including unopened branches.
 
-**Topics** groups the material using its saved graph communities and connections. Each card has a readable title, existing descriptive text and counts that tell you what is inside. Open a card to reveal its next layer. Large groups split into smaller groups before exposing individual ideas. A layer contains at most eight group cards or twelve ideas, so even a large project can be explored in manageable steps. Follow the breadcrumbs to return to a parent group or the overview.
+Topics are suggested using the saved graph communities and connections. Their names come from saved ideas. Use **Rename topic** to give a branch your own name without editing the notes or sources. A tree branch describes navigation, not a claim that one idea causes or proves another. **Read note** opens the full note and source links. **Show saved links** is optional. **Edit saved note** opens the editor only when you want to make a change.
 
-Open an idea to read its full title, notes, relationships and source links. The editable inspector remains available. Descriptions come from saved material: the map does not fabricate explanations for an idea that has none. Names based on representative ideas are navigation labels, not new scientific claims.
+## Write an article from the graph
 
-The compact overview shows your article title and a short thesis or direction when one is present. Open **Full writing direction** for longer text. Search reaches ideas and sources throughout the project, including material outside the open layer. Search and article lists use pages so results remain manageable without dropping the remaining items.
+1. **Start an article** in the Graph tab. Expand a topic, open one note, or select a source in **Articles & sources**. Choose **Use for my article**. You can also start directly from that button on the material.
+2. **Set your direction.** Review the starting notes and source links. Write the question or argument you want to develop. This is your direction, not a topic inferred from an opening anecdote. Larger branches use up to twelve starting notes. The writing model prioritizes enabled sources linked to those notes.
+3. **Create outline.** The app uses your configured writing model and opens the editable outline when it finishes. Check each section's purpose, order, and sources. **Save direction only** saves your choices without running a model.
+4. **Write draft from this outline.** Review the text in the writing desk, then **Export draft** for Word, PDF, Markdown, or HTML. The app asks before replacing an existing draft and keeps prior versions. Generating a new outline doesn't overwrite the draft.
 
-## Understand an article before following its graph
+**Add a relationship** edits the graph. It isn't required to write an article. **Trace existing links** checks two ideas for a saved chain. The result lists the links and their direction, or tells you if no chain exists. Neither action runs a model. Fiction follows the same flow for stories. Science uses its **Research desk**, where screening and appraisal precede a scientific outline.
 
-Choose **Articles & sources** to browse the documents behind your project. Complete titles wrap across lines instead of ending in an ellipsis. Source details show available author information, a saved abstract or a clearly labelled excerpt, and the ideas actually linked to that document. Use the source reader to inspect the text in context.
+## Understand a source before opening it
 
-A stored scholarly abstract is shown as an abstract; a passage taken from the beginning of a source is labelled as an excerpt. Missing abstracts, descriptions and extracted source links are stated. The interface does not infer a paper's conclusions merely from its title. A source without linked graph ideas can still be read.
+**Articles & sources** shows full titles, available author information, a published page description or scholarly abstract when present, and linked ideas. A source excerpt quotes a contiguous passage. The preview does not concatenate captions, headings and navigation, or invent an explanation for missing text. **Read stored source** opens the complete text stored for the source.
 
-Map navigation is local and does not call JEV or a writing model. It does not change sources, graph content, manuscript, saved communities or manual spatial arrangements.
+## Open the link diagram when needed
 
-## Open connections deliberately
-
-Choose **Connections** for the spatial graph, or open the connections of the group or idea you are reading. A group-specific view is a display scope; it does not delete the rest of the graph. Use **Map** to return to the structured view.
+**Link diagram** shows saved relationships as a 2D or 3D diagram. Choose **See links in this topic** to display just that branch, or **Show direct links in diagram** to see a note and its neighbors. This changes what's visible, not the saved research. **Topic tree** returns to the hierarchy. **Return to where I was** restores the last reading location.
 
 **3D** arranges ideas through a volume, with relationships pulling connected ideas in X, Y and Z. Perspective and depth sorting make the arrangement readable as you rotate it. Drag the background to orbit. Hold **Shift** and drag to pan. Use the wheel or **+ / −** to zoom. Drag an individual node to arrange it. **Fit graph** brings the displayed nodes back into view; **Reset camera** restores the initial orientation; **Spread nodes apart** increases spacing. The minimap recenters the displayed view when clicked. **Expand graph** provides more room; Escape leaves the expanded view. Switch to **2D** for a flat, pannable diagram at any time.
 
@@ -32,17 +33,17 @@ The camera and manually arranged positions are stored on this device per project
 
 When upgrading from an older layout, your previous arrangement remains available in **2D** while **3D** gets fresh spatial positions. Nodes you drag are remembered separately in each dimension. **Reset layout** restores generated positions for the current dimension only; it asks before clearing manually arranged positions. Your graph content and the other dimension's arrangement remain intact.
 
-## Control density in Connections
+## Control density in the link diagram
 
-The optional Connections view initially shows at most **60 nodes**. Choose 40, 60, 100 or 180 in **Show**. At most **360 links** are drawn at once. The footer reports how much of the stored graph is being displayed. These are display budgets, not extraction or storage limits: the undisplayed data remains in the project.
+The optional link diagram initially shows at most **60 nodes**. Choose 40, 60, 100 or 180 in **Show**. At most **360 links** are drawn at once. The footer reports how much of the stored graph is being displayed. These are display budgets, not extraction or storage limits: the undisplayed data remains in the project.
 
 The spatial overview keeps a real connection for displayed hubs where the active filters and available node budget permit. Selecting an idea gives its matching neighbours priority over unrelated nodes in the overview. At least one real relationship per displayed neighbour is reserved before extra parallel relationships use the link budget. The selected idea's displayed-neighbour and relationship counts are separate from its full saved totals. A filter or display budget can make those numbers differ; increase **Show**, clear a filter, or focus the neighbourhood to explore more.
 
-Search in Connections examines the **whole graph**, including titles, notes and relationship names, so a low-degree idea outside the spatial overview is still reachable. Type filters select node kinds; connection filters select relationship families. Click a node and choose **Focus here**, or select **1 hop / 2 hops**, to isolate its neighborhood. **Reset filters** returns to the overview. Adaptive labels reduce collisions at distant zoom levels; select or hover an item for its full name.
+Search in the link diagram examines the **whole graph**, including titles, notes and relationship names, so a low-degree idea outside the spatial overview is still reachable. Type filters select node kinds; connection filters select relationship families. Click a node and choose **Show direct links**, or choose a distance under **Visible links**, to isolate its neighborhood. **Reset filters** returns to the overview. Adaptive labels reduce collisions at distant zoom levels; select or hover an item for its full name.
 
 ## Find the main hubs with God nodes
 
-In **Connections**, open **God nodes** above the graph to see up to ten of its most connected ideas. Each row shows the idea and its number of distinct neighboring nodes. Ranked hubs have a restrained ring and rank badge; turn highlighting off when you want a quieter view. The ranking always uses the **whole saved graph**, regardless of the current search, filters or display budget.
+In **Link diagram**, open **God nodes** above the graph to see up to ten of its most connected ideas. Each row shows the idea and its number of distinct neighboring nodes. Ranked hubs have a restrained ring and rank badge; turn highlighting off when you want a quieter view. The ranking always uses the **whole saved graph**, regardless of the current search, filters or display budget.
 
 Choose a hub to clear the current search and type/connection filters, select that node, focus its immediate neighborhood, and fit both the hub and its displayed neighbours together. A god node is a highly connected idea; it does not need to connect to every node in the graph. If the inspector contains unsaved edits, GraphPaper asks what to do with them first. **Reset filters** returns to the overview. The hub list refreshes when the project graph changes, including edits and undo. Existing projects work immediately; no extraction, model request, re-upload or graph migration is required.
 
@@ -62,7 +63,7 @@ Click a connection itself or choose it in the selected node's connection list to
 
 Click a node to edit its **Title, Type and Notes** in the inspector, then choose **Save node**. Click a line to edit **From, To, Relationship and Notes**, then **Save connection**. Names and wording are yours; the editor does not filter power language or call a writing model.
 
-**Add node** creates a new idea. **Connect nodes** opens an endpoint-and-relationship dialog. Alternatively select a node, choose **Connect…**, and click the destination node. Deleting asks for confirmation. A node deletion removes that node and its incident edges, not the original documents, voice profile or manuscript.
+**Add idea** creates a note. **Add a relationship** asks which two ideas to link and what that link means. Deleting asks for confirmation. A node deletion removes that node and its incident edges, not the original documents, voice profile or manuscript.
 
 Manual changes retain original source anchors and mark changed material as **proposed**. An old quote remains available to inspect; it does not automatically prove an edited claim. Existing generated angles and outlines remain stored and become outdated where applicable. No prose is silently regenerated.
 
@@ -79,7 +80,7 @@ The image is **“Graph paper notepad (4562203394)” by Calsidyrose**, a scan o
 
 ## Verification scope
 
-Map checks cover bounded layers, reachability of every idea, deterministic grouping, descriptive labels, true source provenance and full-graph search. A dense synthetic research project exercises the default overview, expansion, breadcrumbs, article reading, editing guards and transitions to Connections in both the browser and the packaged Windows app. It uses synthetic articles and notes, not a private manuscript. Numeric graph checks are supplemented by screenshots of the actual rendered views.
+Topic tree checks cover bounded layers, reachability of every idea, deterministic grouping, descriptive labels, true source provenance and full-graph search. A dense synthetic research project exercises the default overview, expansion, breadcrumbs, article reading, editing guards and transitions to the link diagram in both the browser and the packaged Windows app. It uses synthetic articles and notes, not a private manuscript. Numeric graph checks are supplemented by screenshots of the actual rendered views.
 
 Automated checks exercise hub ranking over the full graph, duplicate/self-link handling, read-only API and MCP access, persistent node/edge edits, stale-write rejection, provenance preservation, deletion/undo, spatial transforms, rendering limits and full-graph search. Regression cases include a hub with 34 neighbours in a 600-node graph, both ordinary node selection and God-node navigation, visible connector styling, on-screen endpoints, and meaningful depth during orbit. Shared graph checks run in the browser and the compiled Windows application. The larger browser workflow also covers a synthetic 600-node/1,500-edge graph. The Windows release workflow exercises the existing Graphify action, voice reuse, native dialogs, save-on-close and fresh ZIP extraction. Workflow results record which checks passed. No private manuscript or user computer is part of these tests.
 

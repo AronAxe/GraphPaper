@@ -216,7 +216,7 @@ def run_checks(page, client, out, check, base_url):
     wait_graph(page)
     expect(page.locator(".article-graph-note")).to_contain_text("3 matched")
     capture(page, out / "article-graph-dark.png")
-    page.locator('.steps [data-tab="write"]').click()
+    page.locator('.nav-link[data-tab="write"]').click()
     page.locator('.article-entry [data-action="article-import"]').click()
     expect(page.locator("#article-replace-field")).to_be_visible()
     expect(page.locator("#article-new-fields")).not_to_be_visible()
