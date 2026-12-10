@@ -2,7 +2,7 @@
   "repository": "AronAxe/GraphPaper",
   "files": {
     ".gitattributes": "acdb1038616f95b335ceb851c161a6139bf23561b2a74894a9ccb33ded5e71f4",
-    ".github/release-request.json": "999f778b8461c9d6b2dcaf7a755f9e750b5a3459c04a8245110c0b50c10da445",
+    ".github/release-request.json": "f112c7ca7695fb4b108da4e663415ba951aeda29341d14515a0f49e5efedfe4f",
     ".github/topics.json": "341aa983b1829624dec7ab7cd2e83eed08d45bc78305033c1e860631c1227e41",
     ".github/workflows/agent-skills.yml": "c0dc605f05b601c1315ce3022e0e842e1520667a739bef7d489d0a8ec16f44ce",
     ".github/workflows/docs.yml": "839af4553785c5a2b04a2647791f4056ce7bdb97d20cb5e56bddd65e0d429c68",
@@ -300,7 +300,7 @@
     "scripts/graph_studio_ui_checks.py": "85cba5bbd30743128618635ef032bb78e2722bf98476f911644cafbd6f32b523",
     "scripts/graphify_ui_checks.py": "5a770ec79187d626b96d4c33cf6321ac639aa65053ddc2b0a7aa5ec62507c9a6",
     "scripts/hooks/hook-graphify.py": "5659b57f3b3e11f9327b2da6e00c4bd82a523f7f978e3b9506811c2caf007ff3",
-    "scripts/native_smoke.py": "32091a4f37dc448b4a456e6a28e1bb6e66c6b1168dbb7cfe85ca5f246bf78ca6",
+    "scripts/native_smoke.py": "b60d87c99e660ff02f99fe8dc18e6a66d0a7232d966cb3ee81ab69be668be642",
     "scripts/package_windows.py": "8b56c4235ca2bbac39657905fa4633d78273bc4df6c9e67558a7e893176af8b3",
     "scripts/prepare_assets.py": "54ec12188d9d3b005c1e25b1b568992ee02b510d2cb3b5cc1e629ad0ef38b196",
     "scripts/prepare_ci_webview.ps1": "2572906263473c7ea94bd9517e76b2e1470ffec1719b6244088ac2a9346e6195",

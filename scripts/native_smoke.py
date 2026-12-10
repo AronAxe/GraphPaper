@@ -181,7 +181,9 @@ def main():
                 assert after==before
                 assert page.evaluate('() => state.p.mode')=='polemic'
                 check('Native mode conversion preserves sources, graph, voice and manuscript')
-                page.locator('[data-action="brief"]:visible').click()
+                project_brief=page.get_by_role('button',name='Project brief',exact=True)
+                if project_brief.is_visible():project_brief.click()
+                else:page.get_by_role('button',name='Creative brief',exact=True).click()
                 page.locator('#b-thesis').fill('An authorial argument, not a neutral survey.')
                 page.locator('#b-rhetorical_force').evaluate("el => {el.value=95;el.dispatchEvent(new Event('input',{bubbles:true}));}")
                 page.get_by_role('button',name='Save brief',exact=True).click()
