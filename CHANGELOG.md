@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 - From the topic tree to an article
+
+- Expand topics and notes in a stable tree, with optional author-supplied topic names.
+- Start a draft from a specific topic, idea or source. Choose the article's direction, review its outline, then write and export it.
+- Explain existing link paths in text. Keep link inspection and editing separate from the writing workflow.
+- Show a published description, saved abstract or clean contiguous excerpt instead of flattened web navigation.
+
+[Release details](docs/RELEASE-0.13.0.md).
+
 ## 0.12.1 — Put the material on the first screen
 
 - Compact the Map header so topic cards are visible on shorter desktop displays.

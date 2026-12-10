@@ -25,7 +25,7 @@ GraphPaper is a **local-first writing studio for nonfiction, fiction, polemic an
 
 Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argument, the evidence and the final words. **Polemic and argument-led nonfiction preserve your thesis and voice across angle selection, outlining and review.** [Continue an existing project in Polemic](docs/POLEMIC.md).
 
-**New in 0.12: an expandable research map.** The Graph tab now opens with named topic groups and readable descriptions. Open a group to explore a smaller layer, or choose **Articles & sources** to read full titles, saved abstracts and the ideas attached to each source. Breadcrumbs lead back to the overview. **Connections** opens the 2D/3D graph when you want to explore relationships. Existing projects use the map immediately, without rebuilding or model calls. [Map guide](docs/GRAPH-STUDIO.md) · [Release notes](docs/RELEASE-0.12.1.md)
+**New in 0.13: from the graph to a draft.** The Graph tab opens with a topic tree. Expand branches without leaving the overview, read notes and sources, and choose **Use for my article** to set a direction, create an outline, and write. The relationship diagram and graph editing stay available without being part of the writing workflow. [Walkthrough](docs/GRAPH-STUDIO.md) · [Release notes](docs/RELEASE-0.13.0.md)
 
 **Fixed in 0.11.2: visible hub connections and proper graph depth.** Selecting an idea keeps its connected neighbours in view, and God-node navigation fits the whole displayed neighbourhood. Clearer lines and displayed-versus-total counts make connections easier to follow. The 3D layout distributes ideas through a volume. Existing projects work without rebuilding their graphs. [Release notes](docs/RELEASE-0.11.2.md)
 
@@ -43,7 +43,7 @@ Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argum
 
 **External Graphify supports Codex sign-in and per-model reasoning.** The Windows release includes the public runtime; there is no extra API-key requirement or duplicate Native pass. [Graphify setup and distribution](docs/UPDATE-0.3.1.md)
 
-**The graph studio.** Begin with topics and source articles, expand only the layer you need, and read an idea before exploring its connections. The spatial view still supports orbiting, hubs, neighborhood focus, and direct node and connection editing. Ink-blue surfaces and a cool gray sidebar made from a real scanned sheet of graph paper. [Explore the graph controls](docs/GRAPH-STUDIO.md).
+**The graph studio.** Begin with topics and source articles, expand only the layer you need, and read an idea before exploring its connections. The separate link diagram supports orbiting, hubs, neighbor filtering, and graph editing. Ink-blue surfaces and a cool gray sidebar made from a real scanned sheet of graph paper. [Explore the graph controls](docs/GRAPH-STUDIO.md).
 
 **Windows startup fix in 0.7.1:** downloaded runtime files are checked against this build and unblocked only after your permission. The complete ZIP is now tested with simulated Internet download marks. [Startup help](docs/WINDOWS.md#downloaded-runtime-permission).
 

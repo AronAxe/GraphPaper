@@ -8,6 +8,7 @@ import re
 import socket
 import ssl
 import zipfile
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
@@ -31,13 +32,45 @@ def clean(text: str) -> str:
     return text.strip()
 
 
-def html_text(raw: str) -> tuple[str, str]:
+def html_article(raw: str) -> tuple[str, str, str]:
+    """Keep prose blocks distinct and identify a description published with the page."""
     soup = BeautifulSoup(raw, "html.parser")
-    title = soup.title.get_text(" ", strip=True) if soup.title else "Web source"
-    for tag in soup(["script", "style", "noscript", "nav", "footer", "header", "svg", "form", "iframe"]):
-        tag.decompose()
     main = soup.find("article") or soup.find("main") or soup.body or soup
-    return title, clean(main.get_text("\n", strip=True))
+    heading = main.find("h1") or soup.title
+    title = heading.get_text(" ", strip=True) if heading else "Web source"
+    deck = main.select_one('[itemprop="description"]:not(meta), p.standfirst, p.deck, p.dek, p.article-subtitle, p.post-subtitle')
+    description = deck.get_text(" ", strip=True) if deck else ""
+    if not description:
+        for attrs in ({"itemprop": "description"}, {"property": "og:description"}, {"name": "description"}):
+            meta = soup.find("meta", attrs=attrs)
+            if meta and meta.get("content", "").strip():
+                description = meta["content"].strip()
+                break
+    description = re.sub(r"\s+", " ", description).strip()
+    if not 30 <= len(description) <= 1000:
+        description = ""
+
+    for tag in main.select(
+        'script, style, noscript, nav, [role="navigation"], footer, svg, form, iframe, '
+        'figure, [aria-label="Table of contents" i], [aria-label="In this article" i], '
+        '#toc, .toc, .table-of-contents, .article-toc, .post-toc, [data-toc], [hidden], [aria-hidden="true"]'
+    ):
+        if tag.parent is not None:
+            tag.decompose()
+    # Keep headings and actual list items in the full stored article. Inline
+    # emphasis/citations are not new paragraphs and must not tear a sentence apart.
+    for tag in main.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "div", "section", "header"]):
+        tag.insert_before("\n\n")
+        tag.append("\n\n")
+    for tag in main.find_all("br"):
+        tag.replace_with("\n")
+    paragraphs = [re.sub(r"\s+", " ", part).strip() for part in re.split(r"\n\s*\n", main.get_text())]
+    return title, clean("\n\n".join(part for part in paragraphs if part)), description
+
+
+def html_text(raw: str) -> tuple[str, str]:
+    title, text, _ = html_article(raw)
+    return title, text
 
 
 def extract(data: bytes, filename: str) -> tuple[str, list[str]]:
@@ -135,7 +168,16 @@ class PinnedHTTPS(http.client.HTTPSConnection):
         self.sock = self._context.wrap_socket(self.sock, server_hostname=self.host)
 
 
-def fetch_url(url: str) -> tuple[str, str, str, list[str]]:
+@dataclass(frozen=True)
+class WebDocument:
+    title: str
+    text: str
+    url: str
+    warnings: list[str]
+    description: str = ""
+
+
+def fetch_web_document(url: str) -> WebDocument:
     """DNS pinned after validation; redirects revalidated; no cookies, JS, or proxy."""
     for _ in range(5):
         p, host, port, ip = resolve_public(url)
@@ -162,14 +204,19 @@ def fetch_url(url: str) -> tuple[str, str, str, list[str]]:
                 raise ValueError("Web source exceeds 20 MB.")
             if content_type == "application/pdf" or data.startswith(b"%PDF"):
                 text, warnings = extract(data, "source.pdf")
-                return Path(p.path).name or "Web PDF", text, url, warnings
+                return WebDocument(Path(p.path).name or "Web PDF", text, url, warnings)
             if content_type not in {"text/html", "application/xhtml+xml", "text/plain", "text/markdown", ""}:
                 raise ValueError("URL did not return an article or PDF.")
             raw = data.decode("utf-8-sig", errors="replace")
             if content_type in {"text/plain", "text/markdown"}:
-                return Path(p.path).name or host, clean(raw), url, []
-            title, text = html_text(raw)
-            return title, text, url, ["Web text only. Check the imported text for paywalls, missing sections or navigation."]
+                return WebDocument(Path(p.path).name or host, clean(raw), url, [])
+            title, text, description = html_article(raw)
+            return WebDocument(title, text, url, ["Web text only. Check the imported text for paywalls, missing sections or navigation."], description)
         finally:
             conn.close()
     raise ValueError("Too many source redirects.")
+
+
+def fetch_url(url: str) -> tuple[str, str, str, list[str]]:
+    document = fetch_web_document(url)
+    return document.title, document.text, document.url, document.warnings

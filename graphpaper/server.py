@@ -16,7 +16,7 @@ from . import __version__
 from .demo import make_demo
 from .export import export
 from .graph import import_graph, path_between, god_nodes
-from .ingest import MAX_BYTES, clean, digest, extract, fetch_url
+from .ingest import MAX_BYTES, clean, digest, extract, fetch_web_document
 from .models import Project, Source, Settings, Brief, Angle, Graph, Section, now, uid
 from .pipeline import Runner
 from .providers import Clients, ProviderError, endpoint
@@ -193,7 +193,7 @@ def create_app(root=None, *, agent_token=None):
         version = raw.pop("version", None)
         if version != p.version:
             raise Conflict("A newer project version exists. Refresh; your unsaved editor text has been kept in this window.")
-        allowed = {"title", "brief", "draft", "outline", "angles", "selected_angle", "feedback", "voice_profile", "auto_import"}
+        allowed = {"title", "brief", "draft", "outline", "angles", "selected_angle", "feedback", "voice_profile", "auto_import", "graph_topic_titles"}
         if set(raw) - allowed:
             raise ValueError("Unsupported project field")
         if p.mode == 'science' and set(raw) & {'draft','brief','outline'}:
@@ -205,6 +205,9 @@ def create_app(root=None, *, agent_token=None):
         from .editorial import fingerprint as editorial_fingerprint, review_stamp
         if 'angles' in raw: new.angles_context_hash = editorial_fingerprint(new)
         if 'outline' in raw: new.outline_context_hash = review_stamp(new)
+        elif new.outline and any(a.id == new.selected_angle and a.motif == 'graph-author' for a in new.angles):
+            if new.outline_context_hash != review_stamp(new):
+                new.outline_context_hash = ""
         if len(new.draft) > 1_000_000 or len(new.angles) > 100 or len(new.outline) > 40 or len(new.feedback) > 1000:
             raise ValueError("Project field exceeds size limits.")
         saved = store.save(new, version)
@@ -226,7 +229,7 @@ def create_app(root=None, *, agent_token=None):
         store.delete(pid)
         return {"ok": True}
 
-    def add_source(pid, title, text, kind="text", role="evidence", url="", warnings=None, author="", published=""):
+    def add_source(pid, title, text, kind="text", role="evidence", url="", warnings=None, author="", published="", web_description=""):
         if runner.active(pid):
             raise ValueError("Wait for the current job before changing sources.")
         p = store.get(pid)
@@ -237,7 +240,7 @@ def create_app(root=None, *, agent_token=None):
         if any(s.digest == fingerprint and s.role == role for s in p.sources):
             raise ValueError("This text is already in the project.")
         n = max([int(s.id[1:]) for s in p.sources if re.fullmatch(r"S\d+", s.id)] + [0]) + 1
-        p.sources.append(Source(id=f"S{n}", title=title[:300], text=text, kind=kind, role=role, url=url, warnings=warnings or [], digest=fingerprint, author=author[:300], published=published[:100]))
+        p.sources.append(Source(id=f"S{n}", title=title[:300], text=text, kind=kind, role=role, url=url, warnings=warnings or [], digest=fingerprint, author=author[:300], published=published[:100], web_description=web_description))
         if p.graph.nodes and role != "voice":
             p.graph.warnings = list(dict.fromkeys(p.graph.warnings + ["Sources changed after the last graph build. Rebuild before relying on coverage."]))
         p = store.save(p, p.version)
@@ -263,10 +266,11 @@ def create_app(root=None, *, agent_token=None):
     async def source_url(pid: str, request: Request):
         raw = await request.json()
         try:
-            title, text, url, warnings = await run_in_threadpool(fetch_url, str(raw.get("url", "")))
+            document = await run_in_threadpool(fetch_web_document, str(raw.get("url", "")))
         except OSError as e:
             raise ValueError("Could not reach that source. Check the address, or paste the text / upload a saved copy.") from e
-        return add_source(pid, title, text, "url", raw.get("role", "evidence"), url, warnings)
+        return add_source(pid, document.title, document.text, "url", raw.get("role", "evidence"),
+                          document.url, document.warnings, web_description=document.description)
 
     @app.patch("/api/projects/{pid}/sources/{sid}")
     async def source_update(pid: str, sid: str, request: Request):

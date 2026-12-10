@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from graphpaper.server import create_app
 from playwright.sync_api import sync_playwright
 from graph_studio_ui_checks import exercise
-from graph_map_ui_checks import wait_graph, open_map
+from graph_map_ui_checks import GraphWritingFixtureClient, exercise_writing_from_graph, wait_graph, open_map
 import uvicorn
 
 def main():
@@ -14,7 +14,8 @@ def main():
     report={'checks':[],'page_errors':[],'ok':False,'live_models':False}
     def check(s):report['checks'].append(s);print('PASS',s,flush=True)
     with tempfile.TemporaryDirectory(prefix='GraphPaper-graph-design-') as temp:
-        app=create_app(Path(temp));sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+        app=create_app(Path(temp));app.state.runner.clients_factory=GraphWritingFixtureClient
+        sock=socket.socket();sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
         server=uvicorn.Server(uvicorn.Config(app,log_level='error'));thread=threading.Thread(target=lambda:server.run(sockets=[sock]),daemon=True);thread.start()
         for _ in range(200):
             if server.started:break
@@ -22,12 +23,13 @@ def main():
         assert server.started
         with sync_playwright() as pw:
             browser=pw.chromium.launch(headless=True,**({'executable_path':args.chromium} if args.chromium else {}))
-            page=browser.new_page(viewport={'width':1580,'height':1120});page.set_default_timeout(8000)
+            page=browser.new_page(viewport={'width':1580,'height':1120},accept_downloads=True);page.set_default_timeout(8000)
             page.on('pageerror',lambda e:report['page_errors'].append(str(e)))
             try:
                 page.goto(f'http://127.0.0.1:{port}/');page.wait_for_selector('.welcome')
                 page.get_by_role('button',name='The city after dark',exact=True).click();wait_graph(page)
                 report['graph']=exercise(page,check,out)
+                exercise_writing_from_graph(page,check,out)
                 for width in [1000,720,390]:
                     page.set_viewport_size({'width':width,'height':900});page.wait_for_timeout(200)
                     assert page.evaluate('() => document.documentElement.scrollWidth')<=width,(width,page.evaluate('() => document.documentElement.scrollWidth'))

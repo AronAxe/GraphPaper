@@ -8,7 +8,7 @@ except ImportError:
 
 def exercise(page,check,out,native=False):
     original_id=page.evaluate('() => state.p.id')
-    if page.locator('.step[data-tab="sources"]').count():page.locator('.step[data-tab="sources"]').click()
+    if page.locator('.nav-link[data-tab="sources"]').count():page.locator('.nav-link[data-tab="sources"]').click()
     page.get_by_role('button',name='Your writing voice',exact=True).click()
     page.locator('#voice-name').fill('Power and wit')
     page.locator('#voice-instructions').fill('Keep the fucking point. Use satire and anger when requested. End on the verdict. The current author brief overrides these defaults.')

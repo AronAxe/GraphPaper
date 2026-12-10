@@ -50,6 +50,7 @@ class Source(Model):
     url: str = ""
     author: str = ""
     published: str = ""
+    web_description: str = Field("", max_length=1000)
     added: str = Field(default_factory=now)
     enabled: bool = True
     warnings: list[str] = Field(default_factory=list)
@@ -183,6 +184,7 @@ class Project(Model):
     brief: Brief = Field(default_factory=Brief)
     sources: list[Source] = Field(default_factory=list)
     graph: Graph = Field(default_factory=Graph)
+    graph_topic_titles: dict[str, str] = Field(default_factory=dict, max_length=5000)
     angles: list[Angle] = Field(default_factory=list)
     selected_angle: str = ""
     angles_context_hash: str = ""
@@ -201,6 +203,15 @@ class Project(Model):
     system_one: dict[str, Any] = Field(default_factory=dict)
     research: ResearchWorkspace = Field(default_factory=ResearchWorkspace)
     article_import: ArticleImport | None = None
+
+    @field_validator("graph_topic_titles")
+    @classmethod
+    def validate_graph_topic_titles(cls, value):
+        import re
+        if any(not re.fullmatch(r"group_[a-z0-9]{1,14}", key) or not 1 <= len(title.strip()) <= 160
+               for key, title in value.items()):
+            raise ValueError("Invalid graph topic key or title (use 1–160 characters).")
+        return {key: title.strip() for key, title in value.items()}
 
 
 class Settings(Model):

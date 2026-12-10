@@ -298,12 +298,39 @@ def voice_notes(p: Project):
     return voice_context(p)
 
 
+def graph_starting_points(p: Project, a: Angle):
+    """Bounded, author-selected saved notes. Labels and evidence status stay explicit."""
+    if a.motif != "graph-author":
+        return {}
+    eligible = {s.id for s in p.sources if s.enabled and s.role != "voice"}
+    available = {n.id: n for n in p.graph.nodes if n.id not in p.brief.excluded_nodes}
+    notes = []
+    for nid in list(dict.fromkeys(a.node_ids))[:12]:
+        node = available.get(nid)
+        if node is None:
+            continue
+        direct = node.source_ids + [e.source_id for e in node.evidence]
+        notes.append({"id": node.id, "label": node.label, "note": node.description[:900],
+                      "status": node.status, "linked_source_ids": sorted(eligible.intersection(direct))})
+    return {"graph_starting_points": {"notes": notes,
+            "prioritized_source_ids": sorted(eligible.intersection(a.source_ids)),
+            "instruction": "These are the author's starting notes, not substantiated claims. Follow the selected direction and verify facts against the actual supplied source passages."}}
+
+
+def writer_brief(p: Project, a: Angle):
+    """A direction just chosen for this article takes precedence over the old project topic."""
+    data = p.brief.model_dump()
+    if a.motif == "graph-author":
+        data.update(direction=a.thesis, thesis=a.thesis)
+    return data
+
+
 def make_outline(p: Project, clients: Clients, job: Job):
     a = selected_angle(p)
     job.note("Designing the argument / dramatic progression before writing prose.", 20)
     pack = source_pack(p, a.thesis, min(38000, clients.settings.context_chars // 2), a.source_ids, clients=clients)
     schema = {"sections": [{"title": "Section title or scene label", "purpose": "What changes for the reader here", "beats": ["Specific beat, mechanism or evidence to develop"], "source_ids": ["S1"], "target_words": 400}]}
-    raw = clients.complete(editorial_system(p, 'outline'), dumps({"task": "Build an editable outline. Nonfiction and Polemic: each section advances the author's selected thesis in a distinct way. Address an objection only when it materially bears on that thesis; no mandatory opposing-view or compromise section. No obligatory generic introduction or summary. Fiction: scene-driven desire, tension, consequential choices, subtext, sensory specifics, a satisfying but not necessarily resolved ending. Respect canon. Use 3–12 sections/scenes, approximately 500–1500 words each for longer pieces. Allocate target words to match the brief. Flag missing evidence within beats; never manufacture it.", "mode": p.mode, "brief": p.brief.model_dump(), "angle": a.model_dump(), "sources": pack, "schema": schema, **editorial_context(p)}), json_mode=True)
+    raw = clients.complete(editorial_system(p, 'outline'), dumps({"task": "Build an editable outline. Nonfiction and Polemic: each section advances the author's selected thesis in a distinct way. Address an objection only when it materially bears on that thesis; no mandatory opposing-view or compromise section. No obligatory generic introduction or summary. Fiction: scene-driven desire, tension, consequential choices, subtext, sensory specifics, a satisfying but not necessarily resolved ending. Respect canon. Use 3–12 sections/scenes, approximately 500–1500 words each for longer pieces. Allocate target words to match the brief. Flag missing evidence within beats; never manufacture it.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "sources": pack, "schema": schema, **graph_starting_points(p, a), **editorial_context(p)}), json_mode=True)
     valid = {s.id for s in p.sources if s.enabled and s.role != "voice"}
     outline = []
     for item in raw.get("sections", [])[:20]:
@@ -412,6 +439,8 @@ def write_draft(p: Project, clients: Clients, store: Store, job: Job):
     a = selected_angle(p)
     if not p.outline:
         raise ValueError("Create and approve an outline before drafting.")
+    if a.motif == "graph-author" and p.outline_context_hash != review_stamp(p):
+        raise ValueError("The outline predates this article direction. Update or edit the outline before writing a new draft.")
     from .argument_draft import use_whole_draft, write_whole_argument
     if use_whole_draft(p):
         return write_whole_argument(p, clients, store, job)
@@ -420,7 +449,7 @@ def write_draft(p: Project, clients: Clients, store: Store, job: Job):
     for i, section in enumerate(p.outline):
         job.note(f"Writing {i + 1}/{len(p.outline)} · {section.title}", 10 + int(60 * i / len(p.outline)))
         pack = source_pack(p, a.thesis + "\n" + section.purpose + "\n" + " ".join(section.beats), min(38000, clients.settings.context_chars // 2), section.source_ids, clients=clients)
-        prompt = {"task": "Write only this section/scene, approximately its target_words. No title/heading, preamble, references list or summary of the whole piece. Nonfiction and Polemic: cite material factual claims using exactly [S1] etc, only evidence-role sources supplied here; preserve attribution and specific empirical limits without attaching generic uncertainty to moral judgments. Do not cite inspiration or fictional canon as real-world evidence. Missing evidence must be avoided or explicitly attributed as unresolved. Do not turn the separate counterargument metadata into a compulsory paragraph. Preserve rhetorical force and answer only objections that actually matter here. Fiction: show consequential scenes, specific actions, subtext, varied rhythm; no citations and no mechanical explanation of the theme. Preserve canon; do not resolve later scenes prematurely. Avoid repeating the previous section or announcing the next one.", "mode": p.mode, "brief": p.brief.model_dump(), "angle": a.model_dump(), "whole_outline": [s.model_dump() for s in p.outline], "current_section": section.model_dump(), "previous_prose_for_continuity": "\n\n".join(draft_sections)[-9000:], "story_ledger": ledger, "source_passages": pack, **editorial_context(p)}
+        prompt = {"task": "Write only this section/scene, approximately its target_words. No title/heading, preamble, references list or summary of the whole piece. Nonfiction and Polemic: cite material factual claims using exactly [S1] etc, only evidence-role sources supplied here; preserve attribution and specific empirical limits without attaching generic uncertainty to moral judgments. Do not cite inspiration or fictional canon as real-world evidence. Missing evidence must be avoided or explicitly attributed as unresolved. Do not turn the separate counterargument metadata into a compulsory paragraph. Preserve rhetorical force and answer only objections that actually matter here. Fiction: show consequential scenes, specific actions, subtext, varied rhythm; no citations and no mechanical explanation of the theme. Preserve canon; do not resolve later scenes prematurely. Avoid repeating the previous section or announcing the next one.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "whole_outline": [s.model_dump() for s in p.outline], "current_section": section.model_dump(), "previous_prose_for_continuity": "\n\n".join(draft_sections)[-9000:], "story_ledger": ledger, "source_passages": pack, **graph_starting_points(p, a), **editorial_context(p)}
         text = clients.complete(editorial_system(p, 'draft'), dumps(prompt))
         if p.mode == 'fiction' and clients.settings.system_one_fidelity:
             from .s1_science import scene_check

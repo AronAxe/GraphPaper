@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "graphpaper-studio"
-version = "0.12.1"
+version = "0.13.0"
 description = "A local-first graph-guided writing studio for nonfiction and fiction"
 readme = "README.md"
 requires-python = ">=3.11.5,<3.15"
@@ -25,7 +25,7 @@ pythonpath = ["."]
 addopts = "-ra"
 
 [tool.setuptools.data-files]
-"share/graphpaper/ui" = ["ui/index.html", "ui/styles.css", "ui/app.js", "ui/studio.js", "ui/studio.css", "ui/science.js", "ui/science.css", "ui/graphify.js", "ui/polemic.js", "ui/polemic.css", "ui/voices.js", "ui/voices.css", "ui/icon.svg", "ui/graphpaper.ico", "ui/graph_math.js", "ui/graph_studio.js", "ui/graph_studio.css", "ui/system_one.js", "ui/system_one.css", "ui/article.js", "ui/article.css"]
+"share/graphpaper/ui" = ["ui/index.html", "ui/styles.css", "ui/app.js", "ui/studio.js", "ui/studio.css", "ui/science.js", "ui/science.css", "ui/graphify.js", "ui/polemic.js", "ui/polemic.css", "ui/voices.js", "ui/voices.css", "ui/icon.svg", "ui/graphpaper.ico", "ui/graph_math.js", "ui/graph_studio.js", "ui/graph_studio.css", "ui/graph_map.css", "ui/graph_map_model.js", "ui/graph_workflow.js", "ui/graph_map.js", "ui/system_one.js", "ui/system_one.css", "ui/article.js", "ui/article.css"]
 
 "share/graphpaper/ui/assets" = ["ui/assets/graph-paper.webp", "ui/assets/graph-paper.json", "ui/assets/CREDITS.md"]
 

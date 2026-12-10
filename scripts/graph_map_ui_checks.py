@@ -5,6 +5,8 @@ never substitutes fixture DOM or a simplified renderer for the application.
 """
 from __future__ import annotations
 
+import re
+import zipfile
 from playwright.sync_api import expect
 
 try:
@@ -119,7 +121,7 @@ def assert_readable_cards(page, selector):
     result = page.locator(selector).evaluate_all("""cards => {
         const errors=[];
         for(const card of cards){
-            const heading=card.querySelector('h2,h3,h4'),title=heading?.querySelector('button')||heading,style=title&&getComputedStyle(title);
+            const heading=card.querySelector('h2,h3,h4'),button=heading?.querySelector('button'),title=button?.querySelector('.gm-branch-name')||button||heading,style=title&&getComputedStyle(title);
             if(!title||!title.textContent.trim())errors.push('Missing descriptive title');
             if(style&&(style.textOverflow==='ellipsis'||style.whiteSpace==='nowrap'))errors.push('Title is truncated');
             if(style&&style.webkitLineClamp&&style.webkitLineClamp!=='none'&&style.webkitLineClamp!=='0')errors.push('Title has a line limit');
@@ -170,7 +172,9 @@ def exercise_map(page, check, out):
     expect(page.locator('#graph-svg')).to_have_count(0)
     saved = page.evaluate('() => ({id:state.p.id,graph:JSON.stringify(state.p.graph),sources:JSON.stringify(state.p.sources),draft:state.p.draft,calls:state.p.usage.calls})')
     expect(page.locator('#graph-map')).to_contain_text(fixture['brief']['thesis'])
-    roots = page.locator('.gm-group-card')
+    roots = page.locator('.gm-topics-tree > .gm-branches > .gm-group-card')
+    expect(page.get_by_role('button', name='Start an article', exact=True)).to_be_visible()
+    expect(page.get_by_role('button', name='Trace existing links', exact=True)).not_to_be_visible()
     assert 1 <= roots.count() <= 8
     assert_readable_cards(page, '.gm-group-card')
     assert_overview_starts_with_material(page)
@@ -191,22 +195,35 @@ def exercise_map(page, check, out):
     capture(page, out / 'map-overview.png')
 
     first_group = roots.first.locator('[data-action="gm-open-group"]').first.get_attribute('data-id')
-    roots.first.locator('[data-action="gm-open-group"]').first.click()
+    first_button = roots.first.locator('[data-action="gm-open-group"]').first
+    first_button.focus()
+    page.keyboard.press('Enter')
     page.wait_for_function('id => GM.groupId===id', arg=first_group)
+    expect(first_button).to_have_attribute('aria-expanded', 'true')
+    assert roots.count() >= 2, 'The rest of the tree should stay visible'
     expect(page.locator('.gm-breadcrumb')).to_be_visible()
+    renamed = 'Author-chosen topic label'
+    page.locator(f'[id="gm-branch-{first_group}"] > .gm-branch-actions [data-action="gm-rename"]').click()
+    page.locator("#gm-topic-name").fill(renamed)
+    page.get_by_role('button', name='Save topic name', exact=True).click()
+    expect(first_button).to_contain_text(renamed)
+    assert page.evaluate('async id => (await api("/projects/"+state.p.id)).graph_topic_titles[id]', first_group) == renamed
+    current_id = first_group
     for _ in range(8):
-        children = page.locator('.gm-group-card')
+        children = page.locator(f'[id="gm-branch-{current_id}"] > .gm-branches > li > h3 button')
         if not children.count():
             break
         assert children.count() <= 8
-        children.first.locator('[data-action="gm-open-group"]').first.click()
-    leaves = page.locator('.gm-node-card')
+        current_id = children.first.get_attribute('data-id')
+        children.first.click()
+    branch = page.locator(f'[id="gm-branch-{current_id}"]')
+    leaves = branch.locator('.gm-node-card')
     assert 1 <= leaves.count() <= 12
-    assert_readable_cards(page, '.gm-node-card')
+    assert_readable_cards(page, f'[id="gm-branch-{current_id}"] .gm-node-card')
     capture(page, out / 'map-expanded-group.png')
-    check('Expanding a group reveals bounded deeper layers and readable idea cards rather than all remaining nodes at once')
+    check('Keyboard expansion keeps parent and sibling topics in place, and topic renaming is saved separately from the graph')
     group_members = page.evaluate('() => GM.model.groups[GM.groupId].nodeIds')
-    page.locator('[data-action="gm-scope"]').click()
+    branch.locator(':scope > .gm-branch-actions [data-action="gm-scope"]').click()
     page.wait_for_selector('#graph-svg')
     page.wait_for_function('count => document.querySelectorAll("#graph-svg [data-node]").length===count', arg=len(group_members))
     assert set(page.evaluate('() => GS.scopeIds')) == set(group_members)
@@ -281,7 +298,8 @@ def exercise_map(page, check, out):
     expect(target).to_be_visible()
     target.click()
     expect(page.locator('#gm-node-detail')).to_contain_text('Study 1 asks whether explanation 1 follows')
-    expect(page.locator('#gs-label')).to_be_visible()
+    expect(page.locator('#gs-label')).not_to_be_visible()
+    expect(page.get_by_role('button', name='Use for my article', exact=True).last).to_be_visible()
     capture(page, out / 'map-idea-detail.png')
     assert page.evaluate('() => JSON.stringify(state.p.graph)') == saved['graph']
     assert page.evaluate('() => JSON.stringify(state.p.sources)') == saved['sources']
@@ -289,6 +307,8 @@ def exercise_map(page, check, out):
     assert page.evaluate('() => state.p.usage.calls') == saved['calls']
     check('Reading groups, articles, source text and idea descriptions leaves the saved graph, sources, draft and model-call count unchanged')
 
+    page.get_by_role('button', name='Edit saved note', exact=True).click()
+    expect(page.locator('#gs-label')).to_be_visible()
     page.locator('#gs-description').fill('An explicit author edit made from the layered map.')
     page.locator('[data-action="gm-home"]').click()
     expect(page.get_by_role('heading', name='Keep your graph edit?', exact=True)).to_be_visible()
@@ -298,6 +318,7 @@ def exercise_map(page, check, out):
     page.wait_for_function('() => state.p.graph.nodes.find(n=>n.id==="a0-idea-0").description==="An explicit author edit made from the layered map." && !GS.dirty')
     persisted = page.evaluate('async () => await api("/projects/"+state.p.id)')
     assert next(n for n in persisted['graph']['nodes'] if n['id'] == 'a0-idea-0')['description'] == 'An explicit author edit made from the layered map.'
+    page.locator('#gm-node-relations > summary').click()
     relation = page.locator('.gm-relation-row [data-action="gm-open-edge"]').first
     expect(relation).to_be_visible()
     relation.click()
@@ -325,22 +346,25 @@ def exercise_map(page, check, out):
     page.locator('#gs-focus').select_option('1')
     page.locator('#graph-search').fill('No fixture title can match this phrase')
     page.wait_for_function('() => document.querySelectorAll("#graph-svg [data-node]").length===0')
-    page.get_by_role('button', name='Find a path', exact=True).click()
+    page.get_by_role('button', name='Trace existing links', exact=True).click()
     expect(page.get_by_role('heading', name='Keep your graph edit?', exact=True)).to_be_visible()
     page.get_by_role('button', name='Stay here', exact=True).click()
     expect(page.locator('#gs-description')).to_have_value('Temporary unsaved note while exploring a path.')
-    page.get_by_role('button', name='Find a path', exact=True).click()
+    page.get_by_role('button', name='Trace existing links', exact=True).click()
     page.get_by_role('button', name='Discard edit', exact=True).click()
     page.locator('#path-a').select_option('article-0')
     page.locator('#path-b').select_option('a0-idea-0')
-    page.get_by_role('button', name='Find path', exact=True).click()
+    page.get_by_role('button', name='Check for a path', exact=True).click()
+    expect(page.get_by_role('heading', name='Saved links between the ideas', exact=True)).to_be_visible()
+    expect(page.locator('.gm-path-chain')).to_contain_text('cites')
+    page.get_by_role('button', name='See this path in the diagram', exact=True).click()
     page.wait_for_function('() => state.path.length===2 && document.querySelectorAll("#graph-svg [data-node]").length===2')
     assert set(page.evaluate('() => GS.scopeIds')) == {'article-0', 'a0-idea-0'}
     assert page.evaluate('() => !GS.view.kind && !GS.view.relation && !GS.view.hops && !state.search && !state.node && !state.edge && !GS.dirty')
     expect(page.locator('#graph-svg .gs-link')).to_have_count(1)
     assert page.evaluate('() => state.p.graph.nodes.find(n=>n.id==="article-0").description') == fixture['graph']['nodes'][0]['description']
     assert page.evaluate('() => state.p.usage.calls') == saved['calls']
-    check('Find a path protects unsaved notes and, after an explicit discard, clears restrictive filters so both connected endpoints and their real relationship are visible')
+    check('Link tracing protects unsaved notes and explains the actual relationship before offering the optional diagram')
     open_map(page)
     expect(page.locator('#graph-svg')).to_have_count(0)
     page.locator('[data-action="gm-home"]').click()
@@ -352,3 +376,109 @@ def exercise_map(page, check, out):
     assert page.evaluate('() => state.p.draft') == original_draft
     return {'layered_navigation': True, 'nodes': len(fixture['graph']['nodes']),
             'sources': len(fixture['sources']), 'model_calls': 0, 'synthetic_data': True}
+
+
+class GraphWritingFixtureClient:
+    """Test the real action flow and handoff, never the quality of a live model."""
+
+    requests = []
+
+    def __init__(self, settings, vault, job):
+        self.settings = settings
+        self.job = job
+
+    def jev_route(self):
+        return "off"
+
+    def decide(self, state, questions):
+        return None
+
+    def complete(self, system, prompt, *, role="writer", json_mode=False, max_tokens=None):
+        import json
+        data = json.loads(prompt)
+        task = data["task"]
+        self.requests.append(data)
+        if task.startswith("Build an editable outline"):
+            note = data["graph_starting_points"]["notes"][0]
+            assert note["label"] == "Can we trust responses about awareness?", note
+            assert note["linked_source_ids"] == ["S1"], note
+            assert data["editorial_contract"]["thesis"] == data["angle"]["thesis"]
+            return {"sections": [
+                {"title": name, "purpose": "Advance a distinct part of the argument.",
+                 "beats": ["Check the observations against the source."], "source_ids": ["S1"], "target_words": 250}
+                for name in ("The reporting problem", "What the experiment can show", "What would count as evidence")
+            ]}
+        if task.startswith("Write only this section"):
+            assert data["graph_starting_points"]["notes"][0]["id"] == "awareness"
+            return "This synthetic section distinguishes a model's report from independent measurement. [S1]"
+        if task.startswith("Act as a rigorous"):
+            return {"summary": "Controlled fixture review", "issues": [], "claims": []}
+        raise AssertionError(f"Unexpected writing request: {task[:80]}")
+
+
+def exercise_writing_from_graph(page, check, out):
+    GraphWritingFixtureClient.requests.clear()
+    initial = page.evaluate("() => ({id:state.p.id, settings:state.settings})")
+    fixture = {
+        "title": "Synthetic graph-to-article trial", "mode": "nonfiction",
+        "brief": {"target_words": 750, "thesis": "An older project goal that should stay saved."},
+        "draft": "Existing text that should only change after explicit confirmation.",
+        "sources": [{"id": "S1", "title": "Synthetic paper on AI self-reports", "kind": "url",
+                     "text": "In this article\nOverview\nWhy it matters\nA substantive observation can be reported in many ways. This synthetic article illustrates why a report should be compared with independent evidence."}],
+        "graph": {"nodes": [
+            {"id": "awareness", "label": "Can we trust responses about awareness?", "kind": "question",
+             "description": "Training can shape what a system reports about itself.", "source_ids": ["S1"]},
+            {"id": "unrelated", "label": "Choice of typography", "description": "A separate note."}
+        ], "edges": []},
+    }
+    page.evaluate("""async fixture => {
+        state.settings=await api('/settings',{model:'test/graph-workflow',allow_cloud:true,
+          jev_provider:'off',refine:false,system_one_enabled:false,system_one_fidelity:false,
+          system_one_learning:false,system_one_retrieval:false},'PUT');
+        await setProject(await api('/import',fixture),'graph');
+    }""", fixture)
+    page.get_by_role("button", name="Start an article", exact=True).click()
+    expect(page.locator(".gw-instruction")).to_contain_text("Use for my article")
+    page.get_by_role("button", name="Can we trust responses about awareness?", exact=False).click()
+    page.locator('#gm-node-detail [data-action="gw-use"]').click()
+    expect(page.locator("#gw-direction")).to_contain_text("Synthetic paper on AI self-reports")
+    expect(page.locator("#gw-direction")).not_to_contain_text("Choice of typography")
+    assert not GraphWritingFixtureClient.requests
+    title = "When training shapes AI self-reports"
+    thesis = "Can an answer about AI consciousness count as evidence if training shapes it?"
+    page.locator("#gw-title-input").fill(title)
+    page.locator("#gw-thesis").fill(thesis)
+    capture(page, out / "graph-article-direction.png")
+    page.get_by_role("button", name="Create outline", exact=True).click()
+    page.wait_for_function("() => state.tab==='outline' && state.job?.state==='completed' && state.p.outline.length===3")
+    expect(page.locator(".gw-stage")).to_contain_text("Review the outline")
+    expect(page.locator('.step[data-tab="outline"]')).not_to_be_visible()
+    expect(page.get_by_role("button", name="Write draft", exact=True)).not_to_be_visible()
+    persisted = page.evaluate("async () => await api('/projects/'+state.p.id)")
+    assert persisted["draft"] == fixture["draft"]
+    assert persisted["brief"]["thesis"] == fixture["brief"]["thesis"]
+    assert next(a for a in persisted["angles"] if a["id"] == persisted["selected_angle"])["thesis"] == thesis
+    assert persisted["graph"]["nodes"][0]["description"] == fixture["graph"]["nodes"][0]["description"]
+    capture(page, out / "graph-article-outline.png")
+    page.get_by_role("button", name="Write draft from this outline", exact=True).click()
+    page.get_by_role("button", name="Keep current draft", exact=True).click()
+    assert page.evaluate("() => state.p.draft") == fixture["draft"]
+    page.get_by_role("button", name="Write draft from this outline", exact=True).click()
+    page.get_by_role("button", name="Write new draft", exact=True).click()
+    page.wait_for_function("() => state.tab==='write' && state.job?.state==='completed' && state.job?.action==='draft'")
+    expect(page.locator("#manuscript")).to_have_value(re.compile(title))
+    expect(page.locator(".gw-stage")).to_contain_text("Edit and export the draft")
+    page.locator(".gw-stage").get_by_role("button", name="Export draft", exact=True).click()
+    expect(page.locator(".export-options")).to_contain_text("Word document")
+    with page.expect_download() as downloaded:
+        page.get_by_role("button", name="Word document", exact=False).click()
+    with zipfile.ZipFile(downloaded.value.path()) as document:
+        assert title.encode() in document.read("word/document.xml")
+    page.get_by_role("button", name="Close dialog", exact=True).click()
+    capture(page, out / "graph-article-draft.png")
+    page.evaluate("""async initial => {
+        const {has_keys, ...settings}=initial.settings;
+        state.settings=await api('/settings',settings,'PUT');
+        await setProject(await api('/projects/'+initial.id),'graph');
+    }""", initial)
+    check("Start from one graph idea, save the author’s direction, review an outline, protect an existing draft, then write and export Word")

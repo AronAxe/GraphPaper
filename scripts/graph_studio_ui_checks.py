@@ -229,7 +229,7 @@ def exercise_hub_visibility(page,check,out):
 def exercise(page,check,out,dense=True):
     # The caller owns the isolated project. No direct backend save bypasses the
     # node/edge editing controls exercised below.
-    if page.locator('.step[data-tab="graph"]').count():page.locator('.step[data-tab="graph"]').click()
+    if page.locator('.nav-link[data-tab="graph"]').count():page.locator('.nav-link[data-tab="graph"]').click()
     layered=exercise_map(page,check,out)
     open_connections(page)
     expect(page.get_by_role('button',name='3D',exact=True)).to_be_visible()
@@ -302,22 +302,22 @@ def exercise(page,check,out,dense=True):
     assert any(n['id']==nodeid and 'fucking' in n['description'] for n in saved['graph']['nodes'])
     page.wait_for_function('() => gsHubData()?.project_version === state.p.version && !GS.hubs.loading')
     check('Click/edit/save changes the stored node, preserves language, sources and manuscript')
-    page.get_by_role('button',name='Focus here',exact=True).click();page.wait_for_timeout(100)
+    page.get_by_role('button',name='Show direct links',exact=True).click();page.wait_for_timeout(100)
     assert page.evaluate('() => GS.view.hops')==1
     page.get_by_role('button',name='Reset filters',exact=True).click()
     page.get_by_role('button',name='Clear graph selection',exact=True).click()
     # Add a node and connect it through the actual dialogs.
     n_before=page.evaluate('() => state.p.graph.nodes.length')
-    page.get_by_role('button',name='Add node',exact=True).first.click()
+    page.get_by_role('button',name='Add idea',exact=True).first.click()
     page.locator('#gs-new-label').fill('A new counterpoint');page.locator('#gs-new-kind').select_option('claim')
     page.get_by_role('button',name='Add node',exact=True).last.click()
     expect(page.locator('.modal')).to_have_count(0)
     assert page.evaluate('() => state.p.graph.nodes.length')==n_before+1
     newid=page.evaluate('() => state.node')
-    page.get_by_role('button',name='Connect nodes',exact=True).click()
+    page.get_by_role('button',name='Add a relationship',exact=True).click()
     page.locator('#gs-new-source').select_option(newid);page.locator('#gs-new-target').select_option(nodeid)
     page.locator('#gs-new-relation').fill('contradicts')
-    page.get_by_role('button',name='Create connection',exact=True).click()
+    page.get_by_role('button',name='Save relationship',exact=True).click()
     expect(page.locator('#gs-edge-relation')).to_have_value('contradicts')
     page.wait_for_function("""() => document.querySelectorAll('.gs-link[data-relationship="contradiction"]').length > 0""")
     page.locator('#gs-edge-relation').fill('questions');page.get_by_role('button',name='Save connection',exact=True).click()

@@ -22,11 +22,11 @@ No. Open the existing project's Graph tab. The new renderer works with stored gr
 
 ## Why am I seeing only 60 nodes?
 
-In the optional **Connections** view, that is the default display budget, not the size of the stored graph. The default **Map** uses expandable groups instead. **Show** offers 40, 60, 100 or 180 nodes; at most 360 connections are drawn at once. Search examines the whole graph, including nodes outside the current overview. Nothing is deleted by a display filter.
+In the optional **Link diagram**, that is the default display budget, not the size of the stored graph. The **Topic tree** opens with expandable branches instead. **Show** offers 40, 60, 100 or 180 nodes; at most 360 connections are drawn at once. Search examines the whole graph, including nodes outside the current overview. Nothing is deleted by a display filter.
 
 ## How do I untangle a dense graph?
 
-Start in **Map**, open a topic and expand one layer at a time. **Articles & sources** lets you read full titles and source descriptions before following ideas. Search reaches the whole project; breadcrumbs return to the overview. Open **Connections** only when you want the spatial relationships. There, **Focus here**, type filters, **Spread nodes apart** and **Fit graph** remain available. [All controls](GRAPH-STUDIO.md#navigate-without-losing-the-thread).
+Start in the **Topic tree** and expand the branch you want to read. **Articles & sources** shows full titles, original text and linked ideas. **Use for my article** carries a topic, note, or source into the direction and outline steps. Open **Link diagram** only when you want the spatial relationships. **Show direct links** limits it to selected neighbors. [Graph and writing controls](GRAPH-STUDIO.md#start-in-the-topic-tree).
 
 ## Can I edit the graph rather than just look at it?
 
