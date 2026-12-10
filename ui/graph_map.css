@@ -114,6 +114,11 @@
 .gw-steps li[aria-current="step"]{color:var(--text);font-weight:650}
 .gw-steps li[aria-current="step"] span{border-color:var(--accent)}
 .gw-stage .gw-steps{margin-top:9px}
+.gw-stage h1{font-size:21px;line-height:1.35;color:var(--text);margin:0 0 6px}
+main:has(.gw-stage)>.workspace-head,main:has(.gw-stage)>.steps,main:has(.gw-stage) #editorial-status:not(.is-stale){display:none}
+main:has(.gw-stage) .outline-list+.row [data-action="run-draft"],main:has(.gw-stage) .editor-toolbar [data-action="export"]{display:none}
+main:has(.gw-stage) .outline-section .section-heading{display:flex;align-items:center;gap:10px}
+main:has(.gw-stage) .outline-section .section-heading input{flex:1;min-width:0}
 .gw-scope-summary{border:1px solid var(--border);border-radius:8px;background:var(--panel2);padding:11px 14px;overflow-wrap:anywhere}
 .gw-scope-summary strong{display:block;color:var(--text);margin:4px 0}
 .gw-scope-summary p,.gw-scope-summary li{font-size:13px;color:var(--soft);line-height:1.5}

@@ -452,6 +452,8 @@ def exercise_writing_from_graph(page, check, out):
     page.get_by_role("button", name="Create outline", exact=True).click()
     page.wait_for_function("() => state.tab==='outline' && state.job?.state==='completed' && state.p.outline.length===3")
     expect(page.locator(".gw-stage")).to_contain_text("Review the outline")
+    expect(page.locator('.step[data-tab="outline"]')).not_to_be_visible()
+    expect(page.get_by_role("button", name="Write draft", exact=True)).not_to_be_visible()
     persisted = page.evaluate("async () => await api('/projects/'+state.p.id)")
     assert persisted["draft"] == fixture["draft"]
     assert persisted["brief"]["thesis"] == fixture["brief"]["thesis"]

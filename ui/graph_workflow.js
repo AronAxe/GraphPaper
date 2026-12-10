@@ -100,7 +100,7 @@ projectHTML=function(){
   btn('Write draft from this outline','gw-draft','pen','primary small',busy()?'disabled':''):
   btn(step===1?'Create outline':'Update outline for this direction','gw-generate','list','primary small',busy()?'disabled':'');
  const title=step===1?'Set your direction':step===2?'Review the outline':'Edit and export the draft';
- const guide=`<section class="gw-panel gw-stage" aria-label="Graph-to-draft workflow"><div><h2>${step+1} · ${title}</h2><p>${esc(text)}</p>${gwSteps(step)}</div><div class="gw-actions">${next}</div></section>`;
+ const guide=`<section class="gw-panel gw-stage" aria-label="Graph-to-draft workflow"><div><h1>${title}</h1><p>${esc(text)}</p>${gwSteps(step)}</div><div class="gw-actions">${btn('Project brief','brief','settings','small ghost')}${next}</div></section>`;
  return markup.replace('<div class="workspace-body">','<div class="workspace-body">'+guide);
 };
 const gwPriorAction=handleAction;
