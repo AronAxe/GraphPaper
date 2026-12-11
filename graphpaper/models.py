@@ -75,6 +75,7 @@ class Node(Model):
     status: Literal["sourced", "inferred", "canon", "proposed", "imported"] = "inferred"
     community: int = 0
     source_ids: list[str] = Field(default_factory=list)
+    reading_role: str = Field("", max_length=80)
 
 
 class Edge(Model):
@@ -121,6 +122,7 @@ class Section(Model):
     purpose: str
     beats: list[str] = Field(default_factory=list)
     source_ids: list[str] = Field(default_factory=list)
+    node_ids: list[str] = Field(default_factory=list)
     target_words: int = Field(400, ge=50, le=5000)
 
 
@@ -174,6 +176,22 @@ class PolishCandidate(Model):
     diff: list[str] = Field(default_factory=list)
 
 
+class GraphMaterial(Model):
+    node_ids: list[str] = Field(default_factory=list, max_length=5000)
+    source_ids: list[str] = Field(default_factory=list)
+    question: str = Field("", max_length=2000)
+
+
+class NoteWording(Model):
+    node_id: str
+    before_title: str
+    before_description: str
+    title: str = Field(max_length=200)
+    description: str = Field(max_length=4000)
+    reading_role: str = ""
+    passage: Evidence
+
+
 class Project(Model):
     id: str = Field(default_factory=lambda: uid("p_"))
     title: str = Field(default="Untitled project", min_length=1, max_length=200)
@@ -185,6 +203,10 @@ class Project(Model):
     sources: list[Source] = Field(default_factory=list)
     graph: Graph = Field(default_factory=Graph)
     graph_topic_titles: dict[str, str] = Field(default_factory=dict, max_length=5000)
+    article_material: GraphMaterial = Field(default_factory=GraphMaterial)
+    note_suggestions: list[NoteWording] = Field(default_factory=list)
+    angle_search_coverage: dict[str, int] = Field(default_factory=dict)
+    outline_read_source_ids: list[str] | None = None
     angles: list[Angle] = Field(default_factory=list)
     selected_angle: str = ""
     angles_context_hash: str = ""

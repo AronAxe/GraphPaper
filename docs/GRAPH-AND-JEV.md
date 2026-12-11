@@ -24,7 +24,7 @@ External Graphify nodes also retain source-file links. These pointers support re
 
 ## Navigate and guide discovery
 
-The Graph tab starts with a **Topic tree**. Expand topics and read notes in place. **Articles & sources** shows the original documents and their linked ideas. To turn a note, topic or source into something you can write, choose **Use for my article**, enter your direction, and **Create outline**. After checking the outline, choose **Write draft from this outline**. [Graph and draft walkthrough](GRAPH-STUDIO.md).
+The **Graph** tab opens a layered diagram. **Find article angles** looks for convergences, conflicts and chains across the saved graph. You can also add notes and sources to steer the search. Open **Why this angle?** to inspect its basis and then create an outline. [Graph and draft walkthrough](GRAPH-STUDIO.md).
 
 Use **Link diagram** if you need to inspect saved relationships. **Show direct links** limits the diagram to the selected idea and its neighbors. **Trace existing links** lists the saved relationships along a path. The path is not a causal proof, and no path or new relationship is needed to start a draft. The graph editing tools remain separate from the writing flow.
 

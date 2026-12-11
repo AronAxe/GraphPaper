@@ -88,6 +88,10 @@ def main():
                     assert graph['nodes'] and graph['edges']
                     assert graph['coverage']['sources']==2 and len(p['sources'])==3
                     assert graph['coverage']['model_requests']==p['usage']['calls']
+                    if not args.live_codex:
+                        eva = next(n for n in graph['nodes'] if n['label']=='Eva')
+                        assert eva['reading_role']=='Example' and eva['description']=='Eva maintains the Observatory.'
+                        assert any(ev['verified'] and ev['source_id']=='S1' and ev['quote']=='Eva maintains the Observatory.' for ev in eva['evidence'])
                     assert app.state.store.settings()==settings.model_dump()
                     report.update({'nodes':len(graph['nodes']),'edges':len(graph['edges']),'coverage':graph['coverage'],
                         'source_links':sorted({sid for n in graph['nodes'] for sid in n['source_ids']}),

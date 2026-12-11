@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 — Writing from the graph
+
+Find article angles in a layered graph, combine notes from multiple branches and sources, and see their assignments in the outline. Review clearer note titles and descriptions beside their original passages. [Release details](docs/RELEASE-0.14.0.md).
+
 ## 0.13.0 - From the topic tree to an article
 
 - Expand topics and notes in a stable tree, with optional author-supplied topic names.

@@ -23,6 +23,7 @@ def explore(p,clients,candidates):
     if not getattr(clients.settings,'system_one_exploration',True) or not Engine(clients).enabled:return candidates
     nodes={n.id:n for n in p.graph.nodes};edges={e.id:e for e in p.graph.edges}
     excluded=set(p.brief.excluded_nodes);seen={tuple(sorted(c['node_ids'])) for c in candidates}
+    eligible_sources = {s.id for s in p.sources if s.enabled and s.role != 'voice'}
     pool=[]
     for base in candidates[:4]:
         present=set(base['node_ids'])
@@ -35,7 +36,7 @@ def explore(p,clients,candidates):
             if key in seen:continue
             seen.add(key)
             es=list(dict.fromkeys(base['edge_ids']+[edge.id]))
-            source_ids=sorted(set(base['source_ids'])|set(nodes[new].source_ids)|set(edge.source_ids)|{v.source_id for v in nodes[new].evidence if v.verified})
+            source_ids=sorted(eligible_sources.intersection(set(base['source_ids'])|set(nodes[new].source_ids)|set(edge.source_ids)|{v.source_id for v in nodes[new].evidence + edge.evidence if v.verified}))
             pool.append({'id':'expand_'+base['id']+'_'+str(len(pool)),'motif':'guided graph expansion','nodes':[nodes[n].model_dump() for n in ids],
                 'edges':[edges[e].model_dump() for e in es if e in edges],'node_ids':ids,'edge_ids':es,'source_ids':source_ids,'structural_rank':base['structural_rank']})
     if not pool:return candidates

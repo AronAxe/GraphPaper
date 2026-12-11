@@ -26,7 +26,8 @@ class FixtureClients(Clients):
         if self.behavior=='error':raise ProviderError('Synthetic provider failure')
         if self.behavior=='malformed':return {'nodes':'not an array','edges':[]}
         value={'nodes':[
-            {'id':'eva','label':'Eva','file_type':'document','source_file':'source-0001.md','description':'Eva maintains the Observatory.'},
+            {'id':'eva','label':'Eva','file_type':'document','source_file':'source-0001.md','description':'Eva maintains the Observatory.',
+             'reading_role':'Example','quote':'Eva maintains the Observatory.'},
             {'id':'observatory','label':'Observatory','file_type':'document','source_file':'source-0001.md','description':'An observation site.'},
             {'id':'funding','label':'Research grant','file_type':'document','source_file':'source-0002.md','description':'Funds the Observatory.'}],
             'edges':[{'source':'eva','target':'observatory','relation':'maintains','confidence':'EXTRACTED','source_file':'source-0001.md','reason':'Eva maintains the Observatory.'},

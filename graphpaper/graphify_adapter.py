@@ -20,6 +20,7 @@ from .graphify_gateway import Gateway, JobScope
 from .graphify_process import OwnedProcess
 from .graphify_runtime import check_runtime, isolated_environment
 from .graphify_worker import PINNED_VERSION
+from .note_wording import ROLES
 
 MAX_GRAPH_BYTES=20_000_000
 
@@ -175,6 +176,22 @@ def run_graphify(project,clients,job):
             raw=load_graph(output/'graph.json',root)
             graph=import_graph(raw)
             attach_provenance(graph,raw,files,input_root)
+            # Some public CLI export formats retain labels but omit custom note fields.
+            # Restore the model's own wording only when its quote matches a linked file.
+            source_by_id = {s.id: s for s in files.values()}
+            for node in graph.nodes:
+                for row in gateway.reading_notes.get(node.label, []):
+                    quote = row['quote']
+                    match = next((source_by_id[sid] for sid in node.source_ids
+                                  if sid in source_by_id and quote in source_by_id[sid].text), None)
+                    if not match or not 1 <= len(quote) <= 3000 or not isinstance(row['description'], str):
+                        continue
+                    node.description = row['description'][:4000]
+                    node.reading_role = row['reading_role'] if row['reading_role'] in ROLES else ''
+                    if not any(ev.source_id == match.id and ev.quote == quote for ev in node.evidence):
+                        start = match.text.index(quote)
+                        node.evidence.append(Evidence(source_id=match.id, quote=quote, start=start, end=start+len(quote), verified=True))
+                    break
             graph.engine=f'Graphify {PINNED_VERSION} via {clients.settings.provider}'
             graph.built=now()
             graph.coverage={'engine':'external_graphify','runtime_version':runtime['version'],'runtime_selection':runtime['selection'],

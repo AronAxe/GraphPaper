@@ -26,7 +26,7 @@ In the optional **Link diagram**, that is the default display budget, not the si
 
 ## How do I untangle a dense graph?
 
-Start in the **Topic tree** and expand the branch you want to read. **Articles & sources** shows full titles, original text and linked ideas. **Use for my article** carries a topic, note, or source into the direction and outline steps. Open **Link diagram** only when you want the spatial relationships. **Show direct links** limits it to selected neighbors. [Graph and writing controls](GRAPH-STUDIO.md#start-in-the-topic-tree).
+Open a branch in the **Layered graph** to see a smaller set of notes. Pick **Find article angles** to search the saved relationships. Add material from several branches or sources when you have specific ideas in mind. [Graph and writing controls](GRAPH-STUDIO.md#write-from-the-graph).
 
 ## Can I edit the graph rather than just look at it?
 

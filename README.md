@@ -25,7 +25,7 @@ GraphPaper is a **local-first writing studio for nonfiction, fiction, polemic an
 
 Use **Codex / ChatGPT sign-in** or your own model API. Keep control of the argument, the evidence and the final words. **Polemic and argument-led nonfiction preserve your thesis and voice across angle selection, outlining and review.** [Continue an existing project in Polemic](docs/POLEMIC.md).
 
-**New in 0.13: from the graph to a draft.** The Graph tab opens with a topic tree. Expand branches without leaving the overview, read notes and sources, and choose **Use for my article** to set a direction, create an outline, and write. The relationship diagram and graph editing stay available without being part of the writing workflow. [Walkthrough](docs/GRAPH-STUDIO.md) · [Release notes](docs/RELEASE-0.13.0.md)
+**New in 0.14.** The Graph tab opens a layered diagram. Find article angles across the graph, add notes from several branches, and see exactly which material each section will use. Compare revised note wording with the source passage before applying it. [Walkthrough](docs/GRAPH-STUDIO.md) · [Build notes](docs/RELEASE-0.14.0.md)
 
 **Fixed in 0.11.2: visible hub connections and proper graph depth.** Selecting an idea keeps its connected neighbours in view, and God-node navigation fits the whole displayed neighbourhood. Clearer lines and displayed-versus-total counts make connections easier to follow. The 3D layout distributes ideas through a volume. Existing projects work without rebuilding their graphs. [Release notes](docs/RELEASE-0.11.2.md)
 

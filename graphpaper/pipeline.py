@@ -14,6 +14,7 @@ from .graph import merge_graphs, mine_motifs, normalize_extraction
 from .ingest import chunks, digest
 from .models import Angle, Graph, Project, Review, Section, Source, now, uid
 from .providers import Cancelled, Clients, ProviderError
+from .note_wording import NOTE_STYLE, ROLES, note_sources, propose_wording
 from .storage import Conflict, Store
 from .support import audit_claims
 from .editorial import FACTUAL_BOUNDARY, system as editorial_system, context as editorial_context, fingerprint as editorial_fingerprint, review_stamp
@@ -121,14 +122,16 @@ def build_graph(p: Project, clients: Clients, store: Store, job: Job):
         return
     for i, (source, a, b, text) in enumerate(parts):
         job.note(f"Reading {source.title} · passage {i + 1} of {len(parts)}", 5 + int(80 * i / len(parts)))
-        cachekey = digest("extract-v2|" + source.id + "|" + source.digest + "|" + source.role + "|" + p.mode + "|" + (clients.settings.extraction_model or clients.settings.model) + "|" + clients.settings.base_url + "|" + str(a) + "|" + source.title + "|" + dumps(source_access(source)))
+        cachekey = digest("extract-v3-reading-notes|" + source.id + "|" + source.digest + "|" + source.role + "|" + p.mode + "|" + (clients.settings.extraction_model or clients.settings.model) + "|" + clients.settings.base_url + "|" + str(a) + "|" + source.title + "|" + dumps(source_access(source)))
         cached = store.cache_get(cachekey)
         if cached:
             g = Graph.model_validate(cached)
         else:
             schema = {"nodes": [{"id": "local1", "label": "specific concept or claim", "kind": "claim|person|concept|event|character|place|theme|rule", "description": "attributed meaning, not just a keyword", "evidence": [{"quote": "verbatim substring from passage"}]}], "edges": [{"source": "local1", "target": "local2", "relation": "supports|challenges|causes|enables|contrasts_with|motivates|desires|conflicts_with|reveals|precedes|related_to", "description": "why this relationship is present", "evidence": [{"quote": "verbatim substring"}]}]}
             prompt = f"Extract a useful, selective {'story/continuity' if p.mode == 'fiction' else 'claim/evidence'} graph. Prefer 8–25 meaningful nodes, not a node for every word. Use shared canonical labels. Extract opposing claims too. Distinguish attribution from endorsement. For unsupported interpretations, leave evidence empty. Preserve names, causal order and negation. Do not infer causality from co-occurrence. Exact quotes must occur in this passage. Respect the source access scope: an abstract or metadata record is not a full paper. A retraction flag permits attributed discussion, never treating the record as unqualified supporting evidence. Do not infer missing methods or results. Return this shape:\n{dumps(schema)}\n\nSOURCE ID: {source.id}\nROLE: {source.role}\nTITLE: {source.title}\nSOURCE ACCESS:\n{dumps(source_access(source))}\nPASSAGE:\n{text}"
-            raw = clients.complete(BOUNDARY, prompt, role="extraction", json_mode=True)
+            raw = clients.complete(BOUNDARY + "\n" + NOTE_STYLE + "\nSupply canonical_claim as a stable short form "
+                                   "for the same proposition across sources. Keep opposite claims distinct. Give each note a reading_role from " +
+                                   ", ".join(ROLES) + ".", prompt, role="extraction", json_mode=True)
             if not isinstance(raw.get("nodes"), list) or not isinstance(raw.get("edges"), list):
                 raise ProviderError("Extraction schema missing nodes or edges. Old graph preserved.")
             g = normalize_extraction(raw, source, a, b)
@@ -153,7 +156,16 @@ def build_graph(p: Project, clients: Clients, store: Store, job: Job):
 
 
 def compact_motif(c):
-    return {"id": c["id"], "motif": c["motif"], "nodes": [{"id": n["id"], "label": n["label"], "description": n["description"][:500]} for n in c["nodes"]], "edges": [{"relation": e["relation"], "description": e["description"][:350], "status": e["status"], "evidence": [{"source_id": v["source_id"], "quote": v["quote"][:400]} for v in e["evidence"] if v["verified"]][:3]} for e in c["edges"]], "source_ids": c["source_ids"], "source_context": c.get("source_context", [])}
+    def passages(item):
+        return [{"source_id": ev["source_id"], "quote": ev["quote"][:400]}
+                for ev in item.get("evidence", []) if ev["verified"]][:3]
+    return {"id": c["id"], "motif": c["motif"],
+            "nodes": [{"id": n["id"], "label": n["label"], "description": n["description"][:500],
+                       "reading_role": n.get("reading_role", ""), "evidence": passages(n)} for n in c["nodes"]],
+            "edges": [{"source": e["source"], "target": e["target"], "relation": e["relation"],
+                       "description": e["description"][:350], "status": e["status"], "evidence": passages(e)}
+                      for e in c["edges"]],
+            "source_ids": c["source_ids"], "source_context": c.get("source_context", [])}
 
 
 def make_angles(p: Project, clients: Clients, job: Job):
@@ -166,9 +178,12 @@ def make_angles(p: Project, clients: Clients, job: Job):
     candidates = mine_motifs(p, clients.settings.max_candidates)
     if not candidates:
         # Single-node graph can still seed an angle; never fake a path.
-        for n in p.graph.nodes[:6]:
+        for n in sorted(p.graph.nodes, key=lambda n: n.id not in p.article_material.node_ids):
             if n.id not in p.brief.excluded_nodes:
-                candidates.append({"id": "m_" + n.id, "motif": "single concept", "nodes": [n.model_dump()], "edges": [], "node_ids": [n.id], "edge_ids": [], "source_ids": sorted({e.source_id for e in n.evidence if e.verified}), "structural_rank": 0})
+                eligible = {s.id for s in p.sources if s.enabled and s.role != "voice"}
+                candidates.append({"id": "m_" + n.id, "motif": "single concept", "nodes": [n.model_dump()], "edges": [], "node_ids": [n.id], "edge_ids": [], "source_ids": sorted(eligible.intersection(n.source_ids + [e.source_id for e in n.evidence if e.verified])), "structural_rank": 0})
+                if len(candidates) >= 6:
+                    break
     if not candidates:
         raise ValueError("No concepts remain after exclusions.")
     if p.graph.coverage.get('engine') == 'external_graphify':
@@ -207,9 +222,17 @@ def make_angles(p: Project, clients: Clients, job: Job):
     prompt = {"task": "Propose up to six genuinely different article theses or story premises from these graph structures, following the editorial contract and supplied author voice. In Polemic or argument-led nonfiction, produce different sharp routes into the author's thesis, not six softened positions or open questions about whether the author may hold it. Write the actual thesis in a publishable voice, not a prospectus beginning The essay would ask or examine. In exploratory work, discover genuinely distinct interpretations without manufacturing balance. Fiction: give an agent a desire, obstacle, stakes, choice and earned change. A real factual limitation may appear in questions; it need not swallow the thesis. Every candidate must cite one of the supplied motif_ids.",
               "mode": p.mode, "brief": p.brief.model_dump(), "motifs": [compact_motif(c) for c in selected], **author_context,
               "output_schema": {"angles": [{"title": "Working title", "thesis": "Precise one-paragraph thesis or premise", "hook": "Potential opening", "why": "What is distinctive and why it matters", "motif_ids": ["m_1"], "counterargument": "Optional directly relevant challenge or dramatic counterforce; empty when none is material", "questions": ["A concrete research or continuity question"], "evaluation_questions": ["One yes/no editorial test specific to this candidate"]}]}}
+    if p.article_material.question:
+        prompt["author_search_question"] = p.article_material.question
+    if p.article_material.node_ids or p.article_material.source_ids:
+        chosen_notes = graph_starting_points(p, Angle(title="", thesis=""), clients.settings.context_chars // 4)
+        prompt["author_material"] = chosen_notes["graph_starting_points"]
+        prompt["author_material"]["added_sources"] = [{"id": s.id, "title": s.title} for s in p.sources
+            if s.enabled and s.role != "voice" and s.id in p.article_material.source_ids]
+        prompt["task"] += " Consider the author's chosen material alongside the saved graph patterns. Explain which connections actually contribute to each angle. Do not invent a link between disconnected notes."
     raw = clients.complete(editorial_system(p, 'angles'), dumps(prompt), json_mode=True)
     result = []
-    index = {c["id"]: c for c in candidates}
+    index = {c["id"]: c for c in selected}
     for a in raw.get("angles", [])[:6]:
         refs = [index[k] for k in a.get("motif_ids", []) if k in index]
         if not refs or not a.get("title") or not a.get("thesis"):
@@ -220,6 +243,9 @@ def make_angles(p: Project, clients: Clients, job: Job):
     if not result:
         raise ProviderError("No valid, graph-grounded angles returned. Your previous angles are unchanged.")
     p.angles = result
+    p.angle_search_coverage = {"eligible_notes": sum(n.id not in p.brief.excluded_nodes for n in p.graph.nodes),
+                               "patterns_ranked": len(candidates), "patterns_sent": len(selected),
+                               "notes_sent": len({i for c in selected for i in c["node_ids"]})}
     from .s1_editorial import assess_angles, repair_angles
     evidence = {a.id:[compact_motif(c) for c in candidates if any(n in a.node_ids for n in c['node_ids'])][:3] for a in result}
     assess_angles(p, clients, evidence)
@@ -250,7 +276,7 @@ def source_pack(p: Project, query: str, limit=38000, ids=None, clients=None):
     """Diverse, bounded relevant passages with stable source labels. Explicit coverage."""
     sources = [s for s in p.sources if s.enabled and s.role != "voice"]
     terms = set(re.findall(r"\w{4,}", query.casefold()))
-    selected_nodes = set(p.brief.pinned_nodes)
+    selected_nodes = set(p.brief.pinned_nodes) | set(p.article_material.node_ids)
     if p.selected_angle:
         selected_nodes.update(next((a.node_ids for a in p.angles if a.id == p.selected_angle), []))
     anchored = defaultdict(list)
@@ -265,7 +291,8 @@ def source_pack(p: Project, query: str, limit=38000, ids=None, clients=None):
             rank = sum(min(text.casefold().count(t), 5) for t in terms) + (6 if ids and s.id in ids else 0)
             rank += 10 * sum(q in text for q in anchored[s.id])
             items.append({"source_id": s.id, "title": s.title, "role": s.role, "start": a, "end": b, "text": text, "rank": rank, "url": s.url, "published": s.published, **source_access(s)})
-    items.sort(key=lambda x: x["rank"], reverse=True)
+    preferred = set(ids or []) | set(p.article_material.source_ids)
+    items.sort(key=lambda x: (x["source_id"] in preferred, x["rank"]), reverse=True)
     chosen, size, seen = [], 0, set()
     # One passage per source first, then ranked remainder; source count may exceed budget.
     first = []
@@ -298,23 +325,43 @@ def voice_notes(p: Project):
     return voice_context(p)
 
 
-def graph_starting_points(p: Project, a: Angle):
-    """Bounded, author-selected saved notes. Labels and evidence status stay explicit."""
-    if a.motif != "graph-author":
-        return {}
+def graph_starting_points(p: Project, a: Angle, budget=32000, section=None):
+    """Keep the author's material distinct from the notes that generated a suggestion."""
     eligible = {s.id for s in p.sources if s.enabled and s.role != "voice"}
-    available = {n.id: n for n in p.graph.nodes if n.id not in p.brief.excluded_nodes}
+    excluded = set(p.brief.excluded_nodes)
+    available = {n.id: n for n in p.graph.nodes if n.id not in excluded}
+    ids = list(dict.fromkeys([*p.article_material.node_ids, *a.node_ids]))
+    if section and section.node_ids:
+        assigned = set(section.node_ids)
+        ids = [i for i in ids if i in assigned]
+    ids = [i for i in ids if i in available]
+    origins = note_sources(p, ids)
+    sources = set(p.article_material.source_ids) | set(a.source_ids)
     notes = []
-    for nid in list(dict.fromkeys(a.node_ids))[:12]:
-        node = available.get(nid)
-        if node is None:
-            continue
-        direct = node.source_ids + [e.source_id for e in node.evidence]
-        notes.append({"id": node.id, "label": node.label, "note": node.description[:900],
-                      "status": node.status, "linked_source_ids": sorted(eligible.intersection(direct))})
-    return {"graph_starting_points": {"notes": notes,
-            "prioritized_source_ids": sorted(eligible.intersection(a.source_ids)),
-            "instruction": "These are the author's starting notes, not substantiated claims. Follow the selected direction and verify facts against the actual supplied source passages."}}
+    for ident in ids:
+        node = available[ident]
+        linked = sorted(eligible.intersection(origins[ident]))
+        sources.update(linked)
+        notes.append({"id": ident, "label": node.label, "note": "", "status": node.status,
+                      "linked_source_ids": linked})
+    space = budget - len(dumps(notes))
+    if space < 0:
+        raise ValueError(f"The titles and references for these {len(notes)} notes exceed the writing model's context. "
+                         "Increase its context setting or remove material from this article.")
+    # Share the description budget across the complete selection before giving any
+    # one note a long explanation. Every eligible title and ID stays addressable.
+    remaining = sorted(notes, key=lambda row: len(available[row["id"]].description))
+    shortened = 0
+    for i, row in enumerate(remaining):
+        description = available[row["id"]].description
+        allowance = max(0, space // (len(remaining)-i))
+        row["note"] = description[:allowance]
+        shortened += int(len(description) > allowance)
+        space -= len(row["note"])
+    return {"graph_starting_points": {"notes": notes, "prioritized_source_ids": sorted(eligible.intersection(sources)),
+            "shortened_descriptions": shortened, "author_note_ids": [i for i in p.article_material.node_ids if i in available],
+            "instruction": "Develop the chosen angle with the author's selected material. Use node IDs to assign ideas "
+                           "to sections. Verify factual claims against supplied source passages."}}
 
 
 def writer_brief(p: Project, a: Angle):
@@ -328,13 +375,18 @@ def writer_brief(p: Project, a: Angle):
 def make_outline(p: Project, clients: Clients, job: Job):
     a = selected_angle(p)
     job.note("Designing the argument / dramatic progression before writing prose.", 20)
-    pack = source_pack(p, a.thesis, min(38000, clients.settings.context_chars // 2), a.source_ids, clients=clients)
-    schema = {"sections": [{"title": "Section title or scene label", "purpose": "What changes for the reader here", "beats": ["Specific beat, mechanism or evidence to develop"], "source_ids": ["S1"], "target_words": 400}]}
-    raw = clients.complete(editorial_system(p, 'outline'), dumps({"task": "Build an editable outline. Nonfiction and Polemic: each section advances the author's selected thesis in a distinct way. Address an objection only when it materially bears on that thesis; no mandatory opposing-view or compromise section. No obligatory generic introduction or summary. Fiction: scene-driven desire, tension, consequential choices, subtext, sensory specifics, a satisfying but not necessarily resolved ending. Respect canon. Use 3–12 sections/scenes, approximately 500–1500 words each for longer pieces. Allocate target words to match the brief. Flag missing evidence within beats; never manufacture it.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "sources": pack, "schema": schema, **graph_starting_points(p, a), **editorial_context(p)}), json_mode=True)
+    material = graph_starting_points(p, a, clients.settings.context_chars // 3)
+    priority = material["graph_starting_points"]["prioritized_source_ids"]
+    pack = source_pack(p, a.thesis, min(38000, clients.settings.context_chars // 2), priority, clients=clients)
+    schema = {"sections": [{"title": "Section title or scene label", "purpose": "What changes for the reader here", "beats": ["Specific beat, mechanism or evidence to develop"], "source_ids": ["S1"], "node_ids": ["IDs of graph notes developed here"], "target_words": 400}]}
+    raw = clients.complete(editorial_system(p, 'outline'), dumps({"task": "Build an editable outline. Nonfiction and Polemic: each section advances the author's selected thesis in a distinct way. Address an objection only when it materially bears on that thesis; no mandatory opposing-view or compromise section. No obligatory generic introduction or summary. Fiction: scene-driven desire, tension, consequential choices, subtext, sensory specifics, a satisfying but not necessarily resolved ending. Respect canon. Use 3–12 sections/scenes, approximately 500–1500 words each for longer pieces. Allocate target words to match the brief. Flag missing evidence within beats; never manufacture it.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "sources": pack, "schema": schema, **material, **editorial_context(p)}), json_mode=True)
     valid = {s.id for s in p.sources if s.enabled and s.role != "voice"}
+    assigned_ids = {row["id"] for row in material["graph_starting_points"]["notes"]}
+    supplied = {row["source_id"] for row in pack["passages"]}
     outline = []
     for item in raw.get("sections", [])[:20]:
-        item["source_ids"] = [str(s) for s in item.get("source_ids", []) if s in valid]
+        item["source_ids"] = list(dict.fromkeys(s for s in item.get("source_ids", []) if s in valid and s in supplied))
+        item["node_ids"] = list(dict.fromkeys(n for n in item.get("node_ids", []) if n in assigned_ids))
         outline.append(Section.model_validate(item))
     if not outline:
         raise ProviderError("The model returned no outline sections.")
@@ -353,6 +405,7 @@ def make_outline(p: Project, clients: Clients, job: Job):
             if not delta:
                 break
     p.outline = outline
+    p.outline_read_source_ids = sorted(supplied)
     p.outline_context_hash = review_stamp(p)
     job.note("Outline ready. Reorder or edit the sections before drafting.", 95)
 
@@ -439,7 +492,7 @@ def write_draft(p: Project, clients: Clients, store: Store, job: Job):
     a = selected_angle(p)
     if not p.outline:
         raise ValueError("Create and approve an outline before drafting.")
-    if a.motif == "graph-author" and p.outline_context_hash != review_stamp(p):
+    if (a.motif == "graph-author" or p.article_material.node_ids or p.article_material.source_ids) and p.outline_context_hash != review_stamp(p):
         raise ValueError("The outline predates this article direction. Update or edit the outline before writing a new draft.")
     from .argument_draft import use_whole_draft, write_whole_argument
     if use_whole_draft(p):
@@ -449,7 +502,7 @@ def write_draft(p: Project, clients: Clients, store: Store, job: Job):
     for i, section in enumerate(p.outline):
         job.note(f"Writing {i + 1}/{len(p.outline)} · {section.title}", 10 + int(60 * i / len(p.outline)))
         pack = source_pack(p, a.thesis + "\n" + section.purpose + "\n" + " ".join(section.beats), min(38000, clients.settings.context_chars // 2), section.source_ids, clients=clients)
-        prompt = {"task": "Write only this section/scene, approximately its target_words. No title/heading, preamble, references list or summary of the whole piece. Nonfiction and Polemic: cite material factual claims using exactly [S1] etc, only evidence-role sources supplied here; preserve attribution and specific empirical limits without attaching generic uncertainty to moral judgments. Do not cite inspiration or fictional canon as real-world evidence. Missing evidence must be avoided or explicitly attributed as unresolved. Do not turn the separate counterargument metadata into a compulsory paragraph. Preserve rhetorical force and answer only objections that actually matter here. Fiction: show consequential scenes, specific actions, subtext, varied rhythm; no citations and no mechanical explanation of the theme. Preserve canon; do not resolve later scenes prematurely. Avoid repeating the previous section or announcing the next one.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "whole_outline": [s.model_dump() for s in p.outline], "current_section": section.model_dump(), "previous_prose_for_continuity": "\n\n".join(draft_sections)[-9000:], "story_ledger": ledger, "source_passages": pack, **graph_starting_points(p, a), **editorial_context(p)}
+        prompt = {"task": "Write only this section/scene, approximately its target_words. No title/heading, preamble, references list or summary of the whole piece. Nonfiction and Polemic: cite material factual claims using exactly [S1] etc, only evidence-role sources supplied here; preserve attribution and specific empirical limits without attaching generic uncertainty to moral judgments. Do not cite inspiration or fictional canon as real-world evidence. Missing evidence must be avoided or explicitly attributed as unresolved. Do not turn the separate counterargument metadata into a compulsory paragraph. Preserve rhetorical force and answer only objections that actually matter here. Fiction: show consequential scenes, specific actions, subtext, varied rhythm; no citations and no mechanical explanation of the theme. Preserve canon; do not resolve later scenes prematurely. Avoid repeating the previous section or announcing the next one.", "mode": p.mode, "brief": writer_brief(p, a), "angle": a.model_dump(), "whole_outline": [s.model_dump() for s in p.outline], "current_section": section.model_dump(), "previous_prose_for_continuity": "\n\n".join(draft_sections)[-9000:], "story_ledger": ledger, "source_passages": pack, **graph_starting_points(p, a, clients.settings.context_chars // 3, section), **editorial_context(p)}
         text = clients.complete(editorial_system(p, 'draft'), dumps(prompt))
         if p.mode == 'fiction' and clients.settings.system_one_fidelity:
             from .s1_science import scene_check
@@ -491,7 +544,7 @@ class Runner:
         return next((j for j in self.jobs.values() if j.project_id == project_id and j.state in {"queued", "running"}), None)
 
     def start(self, project_id, action, instruction="", *, expected_version=None):
-        if action not in {"graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit", "source-search", "source-smart-search", "source-plan", "source-rank", "source-fulltext", "article-resolve"}:
+        if action not in {"note-wording", "graph", "angles", "outline", "draft", "review", "revise", "voice", "humanize", "deslop", "both", "science-plan", "science-search", "science-fulltext", "science-appraise", "science-outline", "science-draft", "science-review", "science-screen", "system-one-audit", "source-search", "source-smart-search", "source-plan", "source-rank", "source-fulltext", "article-resolve"}:
             raise ValueError("Unknown action")
         with self.lock:
             if self.active(project_id):
@@ -573,6 +626,8 @@ class Runner:
                 polish_draft(p, clients, job, job.action, instruction)
             elif job.action == "graph":
                 build_graph(p, clients, self.store, job)
+            elif job.action == "note-wording":
+                propose_wording(p, clients, job, instruction)
             elif job.action == "angles":
                 make_angles(p, clients, job)
             elif job.action == "outline":

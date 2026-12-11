@@ -1,6 +1,6 @@
 /* A readable, layered entrance to the saved graph. Browsing does not infer, run a job or edit the graph. */
 'use strict';
-const GM={pid:'',model:null,graph:null,sources:null,research:null,titles:null,view:'map',section:'topics',groupId:'',sourceId:'',nodeId:'',query:'',page:0,linksPage:0,crossPage:0,crossOpen:false,queryTimer:0,pathRequest:0,expanded:new Set(),editing:false,relations:false};
+const GM={pid:'',model:null,graph:null,sources:null,research:null,titles:null,view:'map',section:'layers',groupId:'',sourceId:'',nodeId:'',query:'',page:0,linksPage:0,crossPage:0,crossOpen:false,queryTimer:0,pathRequest:0,expanded:new Set(),editing:false,relations:false};
 const GM_PAGE_SIZE=12;
 
 function gmEnsure(){
@@ -8,7 +8,7 @@ function gmEnsure(){
  const p=state.p,changed=GM.pid!==p.id;
  if(changed){
   GM.pathRequest++;
-  clearTimeout(GM.queryTimer);Object.assign(GM,{pid:p.id,model:null,view:'map',section:'topics',groupId:'',sourceId:'',nodeId:'',query:'',page:0,linksPage:0,crossPage:0,crossOpen:false,expanded:new Set(),editing:false,relations:false});
+  clearTimeout(GM.queryTimer);Object.assign(GM,{pid:p.id,model:null,view:'map',section:'layers',groupId:'',sourceId:'',nodeId:'',query:'',page:0,linksPage:0,crossPage:0,crossOpen:false,expanded:new Set(),editing:false,relations:false});
  }
  if(!GM.model||GM.graph!==p.graph||GM.sources!==p.sources||GM.research!==p.research||GM.titles!==p.graph_topic_titles){
   GM.model=GraphMap.build(p);GM.graph=p.graph;GM.sources=p.sources;GM.research=p.research;GM.titles=p.graph_topic_titles;
@@ -29,7 +29,7 @@ function gmAccent(id){let n=0;for(const c of String(id))n=(n*31+c.charCodeAt(0))
 function gmButton(label,action,id,cls=''){return btn(label,action,'',cls,id===undefined?'':`data-id="${esc(id)}"`);}
 function gmModeBar(){
  const map=GM.view==='map';
- return `<div class="gm-modebar"><div class="gm-view-switch" role="group" aria-label="Graph presentation"><button data-action="gm-topics" aria-pressed="${map&&GM.section==='topics'}">${icon('branch')}Topic tree</button><button data-action="gm-sources" aria-pressed="${map&&GM.section==='sources'}">${icon('file')}Articles &amp; sources</button><button data-action="gm-connections" aria-pressed="${!map}">${icon('graph')}Link diagram</button></div>${map?`<label class="gm-search">${icon('search')}<input id="gm-search" type="search" aria-label="Search topics, ideas and sources" placeholder="Find a topic, source or idea" value="${esc(GM.query)}"></label>`:`<p>${GS.scopeIds?'Showing just the selected set. Return to the topic tree for the hierarchy.':'See which ideas already link together. Dragging only changes the view, not the research.'}</p><button class="button small ghost" data-action="gm-map">Return to where I was</button>${GS.scopeIds?gmButton('Show every link','gm-all-connections',undefined,'small ghost'):''}`}${btn('Project brief','brief','settings','small ghost')}</div>`;
+ return `<div class="gm-modebar"><div class="gm-view-switch" role="group" aria-label="Graph presentation"><button data-action="gl-group" aria-pressed="${map&&GM.section==='layers'}">${icon('graph')}Layered graph</button><button data-action="gm-topics" aria-pressed="${map&&GM.section==='topics'}">${icon('branch')}Topic tree</button><button data-action="gm-sources" aria-pressed="${map&&GM.section==='sources'}">${icon('file')}Articles &amp; sources</button><button data-action="gm-connections" aria-pressed="${!map}">${icon('graph')}Link diagram</button></div>${map?`<label class="gm-search">${icon('search')}<input id="gm-search" type="search" aria-label="Search topics, ideas and sources" placeholder="Find a topic, source or idea" value="${esc(GM.query)}"></label>`:`<p>${GS.scopeIds?'Showing just the selected set. Return to the topic tree for the hierarchy.':'See which ideas already link together. Dragging only changes the view, not the research.'}</p><button class="button small ghost" data-action="gm-map">Return to where I was</button>${GS.scopeIds?gmButton('Show every link','gm-all-connections',undefined,'small ghost'):''}`}${btn('Project brief','brief','settings','small ghost')}</div>`;
 }
 function gmRefresh(preserveSearch=false){
  const input=preserveSearch?$('#gm-search'):null,focused=input===document.activeElement,start=input?.selectionStart,end=input?.selectionEnd,scroll=window.scrollY;
@@ -128,7 +128,7 @@ function gmEmpty(title,description,action=''){return `<div class="gm-empty">${ic
 function gmGroupConnections(group){
  const links=GraphMap.connections(GM.model,group.id);if(!links.length)return '';
  const size=8,pages=Math.ceil(links.length/size);GM.crossPage=Math.max(0,Math.min(GM.crossPage,pages-1));
- return `<details id="gm-cross-links" class="gm-cross-links" ${GM.crossOpen?'open':''}><summary>${icon('branch')} Connections to other groups <span>${links.length}</span></summary><p>These are links already present in your graph. Open a group to continue reading.</p><div class="gm-related-groups">${links.slice(GM.crossPage*size,(GM.crossPage+1)*size).map(link=>`<div><button data-action="gm-open-group" data-id="${esc(link.groupId)}">${esc(link.title)}</button><span>${link.count} relationship${link.count===1?'':'s'}</span></div>`).join('')}</div>${pages>1?`<nav class="gm-pagination" aria-label="Related group pages">${gmButton('Previous groups','gm-cross-prev',undefined,'small ghost').replace('<button ','<button '+(!GM.crossPage?'disabled ':''))}<span>${GM.crossPage+1} of ${pages} · ${links.length} groups</span>${gmButton('Next groups','gm-cross-next',undefined,'small ghost').replace('<button ','<button '+(GM.crossPage===pages-1?'disabled ':''))}</nav>`:''}</details>`;
+ return `<details id="gm-cross-links" class="gm-cross-links" ${GM.crossOpen?'open':''}><summary>${icon('branch')} Connections to other groups <span>${links.length}</span></summary><p>Open a group to read the notes at the other end of its links.</p><div class="gm-related-groups">${links.slice(GM.crossPage*size,(GM.crossPage+1)*size).map(link=>`<div><button data-action="gm-open-group" data-id="${esc(link.groupId)}">${esc(link.title)}</button><span>${link.count} relationship${link.count===1?'':'s'}</span></div>`).join('')}</div>${pages>1?`<nav class="gm-pagination" aria-label="Related group pages">${gmButton('Previous groups','gm-cross-prev',undefined,'small ghost').replace('<button ','<button '+(!GM.crossPage?'disabled ':''))}<span>${GM.crossPage+1} of ${pages} · ${links.length} groups</span>${gmButton('Next groups','gm-cross-next',undefined,'small ghost').replace('<button ','<button '+(GM.crossPage===pages-1?'disabled ':''))}</nav>`:''}</details>`;
 }
 function gmGroupContent(){
  const root=GM.model.groups[GM.model.root];
@@ -148,32 +148,45 @@ function gmSourceContent(){
  return `<article id="gm-source-detail" class="gm-reading"><span class="gm-eyebrow">SOURCE</span><h2>${esc(source.title)}</h2><p class="gm-byline">${esc([source.author,source.published].filter(Boolean).join(' · ')||'Author and date not recorded')}</p><div class="gm-reading-actions">${gwUse('source',source.id)+gmButton('Read stored source','gm-read-source',source.id,'small')}${nodes.length?btn('View these connections','gm-scope','graph','small ghost'):''}</div><section class="gm-reading-notes"><h3>${gmSourceLabel(source)}</h3><p class="gm-source-description">${esc(source.description||'Open the stored source to read the original. A separate, reliable preview wasn’t available.')}</p>${source.descriptionKind==='excerpt'?'<p class="gm-excerpt-note">This is an excerpt from the saved source. Read source opens the complete stored text.</p>':''}</section><h3 class="gm-section-title">Ideas linked to this source <span>${nodes.length}</span></h3>${nodes.length?`<div class="gm-card-grid">${page.items.map(gmNodeCard).join('')}</div>${gmPager(page,'ideas')}`:'<p class="gm-empty-inline">No graph ideas currently point to this source. Its text is still available above.</p>'}</article>`;
 }
 function gmRelations(node){
- const edges=GM.model.edges.filter(e=>e.source===node.id||e.target===node.id),pages=Math.max(1,Math.ceil(edges.length/GM_PAGE_SIZE));GM.linksPage=Math.min(GM.linksPage,pages-1);
- return `<details class="gm-node-relations" id="gm-node-relations" ${GM.relations?'open':''}><summary>Show saved links (${edges.length})</summary><p class="gm-link-explainer">These are existing relationships. They do not prove a claim or add it to your article.</p>${edges.length?`<div class="gm-relation-list">${edges.slice(GM.linksPage*GM_PAGE_SIZE,(GM.linksPage+1)*GM_PAGE_SIZE).map(edge=>{const target=GM.model.nodes[edge.source===node.id?edge.target:edge.source],type=gsEdgeStyle(edge.relation);return `<article class="gm-relation-row"><div><span class="gm-relation-kind" style="--gm-relation:${type.color}">${esc(edge.relation.replaceAll('_',' '))} ${edge.source===node.id?'→':'←'}</span><button class="gm-related-title" data-action="gm-open-node" data-id="${esc(target.id)}">${esc(target.label)}</button>${edge.description?`<p>${esc(gmSnippet(edge.description,300))}</p>`:''}</div>${gmButton('Inspect link','gm-open-edge',edge.id,'small ghost')}</article>`;}).join('')}</div>${pages>1?`<nav class="gm-pagination" aria-label="Connection pages">${gmButton('Previous links','gm-links-prev',undefined,'small ghost').replace('<button ','<button '+(!GM.linksPage?'disabled ':''))}<span>${GM.linksPage+1} of ${pages} · ${edges.length} relationships</span>${gmButton('Next links','gm-links-next',undefined,'small ghost').replace('<button ','<button '+(GM.linksPage===pages-1?'disabled ':''))}</nav>`:''}`:'<p class="gm-empty-inline">No connections are saved for this idea.</p>'}</details>`;
+ const edges=GM.model.incident[node.id],pages=Math.max(1,Math.ceil(edges.length/GM_PAGE_SIZE));GM.linksPage=Math.min(GM.linksPage,pages-1);
+ return `<details class="gm-node-relations" id="gm-node-relations" ${GM.relations?'open':''}><summary>Show saved links (${edges.length})</summary><p class="gm-link-explainer">Read what connects this note to another, then follow the note to inspect its evidence.</p>${edges.length?`<div class="gm-relation-list">${edges.slice(GM.linksPage*GM_PAGE_SIZE,(GM.linksPage+1)*GM_PAGE_SIZE).map(edge=>{const target=GM.model.nodes[edge.source===node.id?edge.target:edge.source],type=gsEdgeStyle(edge.relation);return `<article class="gm-relation-row"><div><span class="gm-relation-kind" style="--gm-relation:${type.color}">${esc(edge.relation.replaceAll('_',' '))} ${edge.source===node.id?'→':'←'}</span><button class="gm-related-title" data-action="gm-open-node" data-id="${esc(target.id)}">${esc(target.label)}</button>${edge.description?`<p>${esc(gmSnippet(edge.description,300))}</p>`:''}</div>${gmButton('Inspect link','gm-open-edge',edge.id,'small ghost')}</article>`;}).join('')}</div>${pages>1?`<nav class="gm-pagination" aria-label="Connection pages">${gmButton('Previous links','gm-links-prev',undefined,'small ghost').replace('<button ','<button '+(!GM.linksPage?'disabled ':''))}<span>${GM.linksPage+1} of ${pages} · ${edges.length} relationships</span>${gmButton('Next links','gm-links-next',undefined,'small ghost').replace('<button ','<button '+(GM.linksPage===pages-1?'disabled ':''))}</nav>`:''}`:'<p class="gm-empty-inline">No connections are saved for this idea.</p>'}</details>`;
 }
 function gmNodeContent(){
  const node=GM.model.nodes[GM.nodeId],sourceIds=gmSourceIds(node),type=GS_TYPES[GraphMath.kind(node.kind)];
- return `<article id="gm-node-detail" class="gm-reading"><span class="gm-eyebrow" style="color:${type.color}">${esc(type.name)}</span><h2>${esc(node.label)}</h2><p class="gm-detail-description">${esc(node.description||'No notes are saved for this idea yet. Add a description in the editor.')}</p><div class="gm-reading-actions">${gwUse('node',node.id)}${gmButton('Edit saved note','gm-edit-node',node.id,'small ghost')}${btn('Show direct links in diagram','gm-scope','graph','small ghost')}</div>${sourceIds.length?`<section class="gm-origin"><h3 class="gm-section-title">Original sources</h3>${sourceIds.map(id=>`<button data-action="gm-open-source" data-id="${esc(id)}">${icon('file')}<span>${esc(GM.model.sourceById[id].title)}</span>${icon('chevron')}</button>`).join('')}</section>`:''}${node.evidence?.length?`<details class="gm-evidence"><summary>Source passages <span>${node.evidence.length}</span></summary>${node.evidence.map(e=>`<blockquote><p>${esc(e.quote)}</p>${GM.model.sourceById[e.source_id]?gmButton('Read source','gm-read-source',e.source_id,'small ghost'):''}</blockquote>`).join('')}</details>`:''}${gmRelations(node)}</article>`;
+ const direct=new Set([...(node.source_ids||[]),...(node.evidence||[]).map(ev=>ev.source_id)]);
+ const documentNode=['source','document','article','paper','manuscript'].includes(node.kind)&&direct.size===1;
+ const article=documentNode?GM.model.sourceById[[...direct][0]]:null;
+ const exact=(node.evidence||[]).filter(ev=>ev.verified);
+ const description=article?.description||node.description;
+ const sourceRow=id=>{const s=GM.model.sourceById[id];if(!s)return esc(id);return gmButton(s.title,'gm-open-source',id,'small ghost');};
+ const extracts=exact.map(ev=>`<blockquote><p>${esc(ev.quote)}</p><footer>${btn('Read passage in '+(GM.model.sourceById[ev.source_id]?.title||ev.source_id),'gm-read-passage','file','small ghost',`data-id="${esc(node.id)}" data-index="${node.evidence.indexOf(ev)}"`)}</footer></blockquote>`).join('');
+ const primarySource=sourceIds.find(id=>direct.has(id))||sourceIds[0];
+ return `<article id="gm-node-detail" class="gm-reading"><span class="gm-eyebrow" style="color:${type.color}">${esc(article?'Source':node.reading_role||type.name)}</span><h2>${esc(article?.title||node.label)}</h2>
+ ${article?.author?`<p class="gm-byline">${esc(article.author)}</p>`:''}
+ ${description?`<p class="gm-detail-description">${esc(description)}</p>`:`<p class="gm-detail-description">${exact.length?'The saved passage is shown below.':primarySource?'This note links to source material. Open the source below or preview clearer wording.':'This note has no explanation or source attached yet.'}</p>`}
+ <div class="gm-reading-actions">${gwUse('node',node.id)}${article?gmButton('Read full source','gm-read-source',article.id,'small'):gwWordingButton(node)}${gmButton('Edit saved note','gm-edit-node',node.id,'small ghost')}${btn('Show direct links in diagram','gm-scope','graph','small ghost')}</div>
+ ${exact.length?`<section class="gm-origin"><h3>Supporting passage</h3>${extracts}</section>`:''}
+ ${sourceIds.length?`<section class="gm-origin"><h3 class="gm-section-title">Sources</h3>${sourceIds.map(id=>`<div>${sourceRow(id)}<small>${direct.has(id)?'Linked to this note':'Linked through a relationship'}</small></div>`).join('')}</section>`:''}
+ ${(node.evidence||[]).some(ev=>!ev.verified)?'<p class="hint">Some saved quotations could not be matched to the source text.</p>':''}${gmRelations(node)}</article>`;
 }
 function gmSearchContent(){
  const matches=GraphMap.search(GM.model,GM.query),page=gmPage(matches);
  return `<header class="gm-content-head"><div><span class="gm-eyebrow">SEARCH</span><h2>${matches.length} result${matches.length===1?'':'s'} for “${esc(GM.query)}”</h2><p>Searching all topics, ideas and sources, including items in unopened groups.</p></div>${gmButton('Clear search','gm-clear-search',undefined,'small ghost')}</header>${matches.length?`<div class="gm-search-results">${page.items.map(item=>`<article class="gm-search-result"><span class="gm-eyebrow">${item.type==='source'?'SOURCE':item.type==='group'?'TOPIC GROUP':'IDEA'}</span><h3><button data-action="${item.type==='source'?'gm-open-source':item.type==='group'?'gm-open-group':'gm-open-node'}" data-id="${esc(item.id)}">${esc(item.title)}</button></h3><p>${esc(gmSnippet(item.description,340)||'Open this item to inspect its available details.')}</p></article>`).join('')}</div>${gmPager(page,'results')}`:gmEmpty('No matching material.','Try a shorter phrase or search for a word from a title or description.')}`;
 }
 function gmMapHTML(){
- const inspecting=GM.editing&&!!(state.node||state.edge),main=GM.query.trim()?gmSearchContent():GM.section==='topics'?gmGroupContent():GM.nodeId?gmNodeContent():GM.sourceId?gmSourceContent():gmSourcesContent();
+ const inspecting=GM.editing&&!!(state.node||state.edge),main=GM.query.trim()?gmSearchContent():GM.section==='layers'?glHTML():GM.section==='topics'?gmGroupContent():GM.nodeId?gmNodeContent():GM.sourceId?gmSourceContent():gmSourcesContent();
  const disabled=busy()?'disabled':'';
  const tools=`<details class="gm-tools"><summary>Graph editing &amp; link tools</summary><div class="gm-tool-list">
   <div>${btn('Add idea','gs-add-node','plus','small ghost',disabled)}<p>Save a new note in the graph.</p></div>
   <div>${btn('Add a relationship','gs-add-edge','branch','small ghost',GM.model.counts.nodes<2||busy()?'disabled':'')}<p>Record a link between two ideas. This changes the graph, not the draft.</p></div>
   <div>${btn('Trace existing links','find-path','branch','small ghost',GM.model.counts.nodes<2?'disabled':'')}<p>Check whether two ideas already have a chain of saved links between them.</p></div>
   <div>${btn('Undo graph edit','gs-undo','refresh','small ghost',!GS.canUndo||busy()?'disabled':'')}<p>Restore the previous saved graph edit.</p></div>
-  <div>${btn('Suggest writing directions','run-angles','spark','small ghost',disabled)}<p>Ask your model for possible directions from the current graph. Optional.</p></div>
   <div>${btn('Import graph','import-graph','upload','small ghost',disabled)}<p>Load graph data from a JSON file.</p></div>
   <div>${btn('Rebuild graph','run-graph','refresh','small ghost',disabled)}<p>Run extraction again from your enabled sources.</p></div>
  </div></details>`;
  return `${gmModeBar()}<section id="graph-map" data-map-view="${GM.section}" aria-label="Research graph and writing workflow">${gwPanel()}
-  ${gmBreadcrumb()}<div class="gm-workspace ${inspecting?'gm-has-inspector':''}"><section id="gm-main" class="gm-main">${main}</section>${inspecting?`<div class="gm-edit-pane">${btn('Done editing','gm-close-editor','check','small ghost')}${directionHTML()}</div>`:''}</div>
-  <footer class="gm-footer"><span>${fmt(GM.model.counts.nodes)} ideas · ${fmt(GM.model.counts.edges)} relationships · ${fmt(GM.model.counts.sources)} sources</span><div>${tools}</div></footer></section>`;
+  ${GM.section==='layers'?'':gmBreadcrumb()}<div class="gm-workspace ${inspecting?'gm-has-inspector':''}"><section id="gm-main" class="gm-main">${main}</section>${inspecting?`<div class="gm-edit-pane">${btn('Done editing','gm-close-editor','check','small ghost')}${directionHTML()}</div>`:''}</div>
+  <footer class="gm-footer">${GM.model.counts.nodes?btn(state.p.note_suggestions?.length?'Compare suggested note wording':'Improve note wording','gw-word-all','pen','small',disabled):''}<span>${fmt(GM.model.counts.nodes)} ideas · ${fmt(GM.model.counts.edges)} relationships · ${fmt(GM.model.counts.sources)} sources</span><div>${tools}</div></footer></section>`;
 }
 const gmPreviousGraphHTML=graphHTML;
 function gmDiagramHelp(){
@@ -200,6 +213,12 @@ function gmPathConnections(ids){
 const gmPreviousAction=handleAction;
 handleAction=async function(el){
  const action=el.dataset.action;
+ if(state.p&&state.tab==='graph'&&(action==='gl-group'||action==='gl-node')){
+  gmEnsure();const m=GM.model;
+  if(action==='gl-group')glOpen(el.dataset.id||m.root);
+  else if(m.nodes[el.dataset.id])glOpen(m.nodeGroups[el.dataset.id],el.dataset.id);
+  return;
+ }
  if(state.p&&GS.dirty&&['find-path','angle-graph','gm-read-source','source','evidence','import-graph'].includes(action)){gsGuard(()=>handleAction(el).catch(error=>toast(error.message,true)));return;}
  if(state.p&&action==='find-path'){
   if(state.p.graph.nodes.length<2){toast('Add at least two ideas before tracing links.');return;}
@@ -216,7 +235,7 @@ handleAction=async function(el){
    gmEnsure();const pid=state.p.id,request=++GM.pathRequest,modal=$('#path-a')?.closest('.modal');
    const result=await api('/projects/'+pid+'/graph/path?a='+encodeURIComponent(a)+'&b='+encodeURIComponent(b));
    if(state.p?.id!==pid||GM.pathRequest!==request||state.tab!=='graph'||!modal?.isConnected)return;
-   if(!result.path.length){modalError('No chain of saved links connects those two ideas. You can still read either note or start an article from it.');return;}
+   if(!result.path.length){modalError('No chain of saved links connects those two ideas. You can add both notes to your article and look for another angle.');return;}
    const chain=GraphMap.trace(GM.model,result.path);
    showModal('Saved links between the ideas',`${chain.length} ${chain.length===1?'step':'steps'} through the graph. The labels describe the saved links, not verified evidence.`,`<ol class="gm-path-chain">${chain.map(step=>`<li><strong>${esc(step.first)}</strong>${step.links.slice(0,4).map(link=>`<p>${link.forward?'→':'←'} ${esc(link.relation.replaceAll('_',' '))} <small>${esc(link.status)}</small>${link.description?`<span> · ${esc(link.description)}</span>`:''}</p>`).join('')}<strong>${esc(step.second)}</strong></li>`).join('')}</ol>`,
     btn('Back to ideas','close-modal','','small ghost')+btn('See this path in the diagram','gm-path-diagram','graph','small'),true);
@@ -240,7 +259,9 @@ handleAction=async function(el){
  }
  gmEnsure();
  if(action==='gm-home'||action==='gm-topics'){gmOpenGroup(GM.model.root);return;}
+ if(action==='gm-open-group'&&GM.section==='layers'){glOpen(el.dataset.id);return;}
  if(action==='gm-open-group'){gmOpenGroup(el.dataset.id,el.dataset.toggle==='true');return;}
+ if(action==='gm-open-node'&&GM.section==='layers'){glOpen(GM.model.nodeGroups[el.dataset.id],el.dataset.id);return;}
  if(action==='gm-open-node'){gmOpenNode(el.dataset.id,el.dataset.toggle==='true');return;}
  if(action==='gm-open-source'){gmOpenSource(el.dataset.id);return;}
  if(action==='gm-open-edge'){gmOpenEdge(el.dataset.id);return;}
@@ -278,6 +299,7 @@ handleAction=async function(el){
  if(action==='gm-path-diagram'){closeModal();gmPathConnections(GM.pathIds||[]);return;}
  if(action==='gm-close-editor'){gsGuard(()=>{GS.dirty=false;GM.editing=false;state.edge=null;state.node=GM.nodeId||null;gmRefresh();});return;}
  if(action==='gm-read-source'){await sourceDialog(el.dataset.id);return;}
+ if(action==='gm-read-passage'){const ev=GM.model.nodes[el.dataset.id]?.evidence?.[Number(el.dataset.index)];if(ev)sourceDialog(ev.source_id,ev);return;}
  if(action==='gm-edit-node'){gsGuard(()=>{GS.dirty=false;GM.editing=true;state.node=el.dataset.id;state.edge=null;gmRefresh();$('#gs-label')?.focus();$('.gs-inspector')?.scrollIntoView({block:'nearest'});});return;}
  if(action==='gm-clear-search'){GM.query='';GM.page=0;gmRefresh();$('#gm-search')?.focus();return;}
  if(action==='gm-next'||action==='gm-prev'){GM.page=Math.max(0,GM.page+(action==='gm-next'?1:-1));gmRefresh();$('#gm-main')?.scrollIntoView({block:'start'});return;}
@@ -292,5 +314,5 @@ document.addEventListener('input',event=>{
 document.addEventListener('graphpaper-project-saved',()=>{if(state.p&&state.tab==='graph'&&GM.view==='map')gmRefresh(true);});
 document.addEventListener('toggle',event=>{if(event.target.id==='gm-cross-links'&&event.target.isConnected)GM.crossOpen=event.target.open;if(event.target.id==='gm-node-relations'&&event.target.isConnected)GM.relations=event.target.open;},true);
 const gmPreviousRender=render;
-render=function(){gmPreviousRender();const graph=!!state.p&&state.tab==='graph';document.body.classList.toggle('graph-workspace',graph);document.body.classList.toggle('map-workspace',graph&&GM.view==='map');if(graph){const bar=$('.gm-modebar');const mode=$('.workspace-head [data-action="writing-mode"]');if(bar&&mode){mode.classList.add('gm-mode-setting');bar.append(mode);}}};
+render=function(){gmPreviousRender();const graph=!!state.p&&state.tab==='graph';document.body.classList.toggle('graph-workspace',graph);document.body.classList.toggle('map-workspace',graph&&GM.view==='map');if(graph){const bar=$('.gm-modebar');const mode=$('.workspace-head [data-action="writing-mode"]');if(bar&&mode){mode.classList.add('gm-mode-setting');bar.append(mode);}}glAfterRender();};
 if(state.p||state.projects.length)render();

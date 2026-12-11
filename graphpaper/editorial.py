@@ -77,18 +77,31 @@ def system(project,stage):
 
 def fingerprint(project):
     value={'mode':project.mode,'brief':project.brief.model_dump(),'voice':project.voice_profile.model_dump(),'voice_sources':('saved:'+project.voice_profile.library_id if project.voice_profile.library_id else voice_fingerprint(project))}
+    if project.article_material.node_ids or project.article_material.source_ids or project.article_material.question:
+        value['article_material'] = project.article_material.model_dump()
     return hashlib.sha256(json.dumps(value,ensure_ascii=False,sort_keys=True).encode()).hexdigest()
 
 
 def review_stamp(project):
     selected=next((a for a in project.angles if a.id==project.selected_angle),None)
     selection=json.dumps({'id':selected.id,'title':selected.title,'thesis':selected.thesis,'hook':selected.hook},sort_keys=True) if selected else ''
-    if selected and selected.motif=='graph-author':
+    tracked = (project.outline_read_source_ids is not None or project.article_material.node_ids or project.article_material.source_ids)
+    if selected and (selected.motif=='graph-author' or (tracked and (selected.node_ids or selected.source_ids)) or
+                     project.article_material.node_ids or project.article_material.source_ids):
         nodes={n.id:n for n in project.graph.nodes}
         sources={s.id:s for s in project.sources}
-        starting_points={'notes':[nodes[id].model_dump() if id in nodes else id for id in selected.node_ids[:12]],
+        note_ids = dict.fromkeys([*selected.node_ids, *project.article_material.node_ids])
+        source_ids = dict.fromkeys([*selected.source_ids, *project.article_material.source_ids])
+        def saved_note(ident):
+            if ident not in nodes:
+                return ident
+            data = nodes[ident].model_dump()
+            if not data['reading_role']:
+                data.pop('reading_role')  # Preserve the stamp of pre-0.14 notes.
+            return data
+        starting_points={'notes':[saved_note(id) for id in note_ids],
                          'sources':[(id,sources[id].enabled,sources[id].role,sources[id].digest)
-                                    if id in sources else (id,) for id in selected.source_ids]}
+                                   if id in sources else (id,) for id in source_ids]}
         selection+='|'+json.dumps(starting_points,sort_keys=True)
     return hashlib.sha256((fingerprint(project)+'|'+selection).encode()).hexdigest()
 

@@ -228,7 +228,10 @@
    }
    return id;
   }
-  const root=create(ids),model={root,roots:[],groups,nodes,edges,nodeGroups,nodeSources,sources,sourceById,counts:{nodes:ids.length,edges:edges.length,sources:sources.length},limits:{groups:MAX_GROUPS,ideas:MAX_IDEAS}};
+  const incident=dictionary();
+  for(const id of ids)incident[id]=[];
+  for(const edge of edges){incident[edge.source].push(edge);if(edge.source!==edge.target)incident[edge.target].push(edge);}
+  const root=create(ids),model={root,roots:[],groups,nodes,edges,incident,nodeGroups,nodeSources,sources,sourceById,counts:{nodes:ids.length,edges:edges.length,sources:sources.length},limits:{groups:MAX_GROUPS,ideas:MAX_IDEAS}};
   for(const [id,title] of Object.entries(project.graph_topic_titles||{})){
    const group=groups[id],label=clean(title);
    if(group?.parent&&label){group.suggestedTitle=group.title;group.title=label;}
@@ -284,8 +287,8 @@
   // connected claim to evidence. Keep the bounded material the author reviews.
   const original=group?[group.representativeId,...group.nodeIds]:node?[id]:source.nodeIds;
   const available=[...new Set(original)].filter(n=>model.nodes[n]&&!excludedIds.has(n));
-  const nodeIds=(group||source?available.filter(n=>!/^(?:source|document|article|paper|reference)$/i.test(model.nodes[n].kind||'')):available).slice(0,MAX_IDEAS);
-  if(!nodeIds.length&&available.length)nodeIds.push(...available.slice(0,MAX_IDEAS));
+  const nodeIds=group||source?available.filter(n=>!/^(?:source|document|article|paper|reference)$/i.test(model.nodes[n].kind||'')):available;
+  if(!nodeIds.length&&available.length)nodeIds.push(...available);
   const sourceIds=[...new Set([...(source?[source.id]:[]),...nodeIds.flatMap(n=>model.nodeSources[n])])].filter(s=>eligible(model.sourceById[s]));
   if(!nodeIds.length&&!sourceIds.length)return null;
   return {title:group?.title||node?.label||source.title,nodeIds,sourceIds,available:available.length};

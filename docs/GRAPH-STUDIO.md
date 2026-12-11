@@ -2,20 +2,18 @@
 
 GraphPaper combines charcoal/ink-blue surfaces, colored graph semantics and a **real scanned sheet of graph paper** in a cool gray sidebar. Fine pencil and eraser marks sit around the edges, with the grid visible behind clear controls. The sidebar asset is bundled locally; viewing it does not call an image service or require an internet connection. Attribution appears at the bottom of the sidebar and in the package's `ASSET-CREDITS.md`.
 
-## Start in the topic tree
+## Write from the graph
 
-Open the project's **Graph** tab. The project is at the top, then topics, smaller topics, and notes. Expand a branch in place. Its parents and other topics stay visible. A branch exposes at most eight subtopics or twelve ideas. The **Articles & sources** tab and search work across the whole project, including unopened branches.
+Open **Graph** to see your research in layers. Open a group to see its notes. A dashed line shows group membership. A solid line shows a saved relationship. Open **Read the links shown here** for the notes, direction and explanation behind a line.
 
-Topics are suggested using the saved graph communities and connections. Their names come from saved ideas. Use **Rename topic** to give a branch your own name without editing the notes or sources. A tree branch describes navigation, not a claim that one idea causes or proves another. **Read note** opens the full note and source links. **Show saved links** is optional. **Edit saved note** opens the editor only when you want to make a change.
+1. Choose **Find article angles** to search the saved graph. You can also add notes from several branches or whole sources to **Material for this article**. The model considers those choices when it suggests angles.
+2. Open **Why this angle?** to see the notes, relationships and sources behind a suggestion. Choose an angle, edit it if you like, and create its outline.
+3. Check **Outline coverage** for notes and sources without a section. **Choose notes and sources** lets you change a section’s assignments.
+4. Choose **Write draft from this outline**, edit the text and **Export draft** to Word, Markdown, HTML or PDF.
 
-## Write an article from the graph
+New notes have standalone titles and explanations. For an existing note, **Improve this note** reads linked source text and proposes wording with an exact passage. Compare the old and new wording and apply the changes you choose. **Improve note wording** reviews several notes together.
 
-1. **Start an article** in the Graph tab. Expand a topic, open one note, or select a source in **Articles & sources**. Choose **Use for my article**. You can also start directly from that button on the material.
-2. **Set your direction.** Review the starting notes and source links. Write the question or argument you want to develop. This is your direction, not a topic inferred from an opening anecdote. Larger branches use up to twelve starting notes. The writing model prioritizes enabled sources linked to those notes.
-3. **Create outline.** The app uses your configured writing model and opens the editable outline when it finishes. Check each section's purpose, order, and sources. **Save direction only** saves your choices without running a model.
-4. **Write draft from this outline.** Review the text in the writing desk, then **Export draft** for Word, PDF, Markdown, or HTML. The app asks before replacing an existing draft and keeps prior versions. Generating a new outline doesn't overwrite the draft.
-
-**Add a relationship** edits the graph. It isn't required to write an article. **Trace existing links** checks two ideas for a saved chain. The result lists the links and their direction, or tells you if no chain exists. Neither action runs a model. Fiction follows the same flow for stories. Science uses its **Research desk**, where screening and appraisal precede a scientific outline.
+The topic tree also supports expanding several branches in place and renaming a group. Fiction follows the same steps for stories. Science uses the Research desk.
 
 ## Understand a source before opening it
 

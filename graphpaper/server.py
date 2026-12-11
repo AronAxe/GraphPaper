@@ -193,7 +193,7 @@ def create_app(root=None, *, agent_token=None):
         version = raw.pop("version", None)
         if version != p.version:
             raise Conflict("A newer project version exists. Refresh; your unsaved editor text has been kept in this window.")
-        allowed = {"title", "brief", "draft", "outline", "angles", "selected_angle", "feedback", "voice_profile", "auto_import", "graph_topic_titles"}
+        allowed = {"title", "brief", "draft", "outline", "angles", "selected_angle", "feedback", "voice_profile", "auto_import", "graph_topic_titles", "article_material"}
         if set(raw) - allowed:
             raise ValueError("Unsupported project field")
         if p.mode == 'science' and set(raw) & {'draft','brief','outline'}:
@@ -205,7 +205,8 @@ def create_app(root=None, *, agent_token=None):
         from .editorial import fingerprint as editorial_fingerprint, review_stamp
         if 'angles' in raw: new.angles_context_hash = editorial_fingerprint(new)
         if 'outline' in raw: new.outline_context_hash = review_stamp(new)
-        elif new.outline and any(a.id == new.selected_angle and a.motif == 'graph-author' for a in new.angles):
+        elif new.outline and ('selected_angle' in raw or 'article_material' in raw or
+                              any(a.id == new.selected_angle and a.motif == 'graph-author' for a in new.angles)):
             if new.outline_context_hash != review_stamp(new):
                 new.outline_context_hash = ""
         if len(new.draft) > 1_000_000 or len(new.angles) > 100 or len(new.outline) > 40 or len(new.feedback) > 1000:

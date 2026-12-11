@@ -12,6 +12,7 @@ import secrets
 import threading
 import time
 from .providers import Cancelled, ProviderError
+from .note_wording import NOTE_STYLE, ROLES
 
 MAX_REQUEST_BYTES = 6_000_000
 
@@ -57,6 +58,7 @@ class Gateway:
         self.model='graphpaper-extraction'  # a fixed local alias, never a provider selector
         self.lock=threading.Lock()
         self.error=None; self.completed=0; self.receipts=[]
+        self.reading_notes={}
         self.active=threading.Event()
         outer=self
         class Handler(BaseHTTPRequestHandler):
@@ -105,11 +107,18 @@ class Gateway:
                     outer.active.set()
                     outer.scope.note(f'Graphify: extracting document relationships (model call {outer.completed+1}).')
                     before=dict(outer.scope.usage)
+                    system += ("\n" + NOTE_STYLE + "\nRetain Graphify's required IDs and schema. In each node also include "
+                               "description, quote (an exact source passage) and reading_role (one of " + ", ".join(ROLES) + ").")
                     value=outer.clients.complete(system,user,role='extraction',json_mode=True,
                                                 max_tokens=outer.clients.settings.max_output_tokens)
                     outer.scope.check()
                     if not isinstance(value,dict) or not isinstance(value.get('nodes'),list) or not isinstance(value.get('edges'),list):
                         raise ProviderError('The extraction model returned malformed graph JSON; the previous graph was preserved.')
+                    for row in value['nodes']:
+                        if isinstance(row,dict) and isinstance(row.get('label'),str) and isinstance(row.get('quote'),str):
+                            if row['quote'] and row['quote'] in user:
+                                outer.reading_notes.setdefault(row['label'], []).append(
+                                    {k:row.get(k) for k in ('description','reading_role','quote')})
                     content=json.dumps(value,ensure_ascii=False,allow_nan=False)
                     if len(content.encode())>6_000_000: raise ProviderError('The extraction graph response exceeded its limit.')
                     outer.completed+=1

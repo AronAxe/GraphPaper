@@ -15,7 +15,7 @@ from .storage import Conflict
 
 class Edit(Model):
     version: int = Field(ge=0)
-    operation: Literal['node','edge','delete-node','delete-edge','merge-nodes']
+    operation: Literal['node','edge','delete-node','delete-edge','merge-nodes','apply-wording']
     id: str | None = Field(None,max_length=1000)
     values: dict = Field(default_factory=dict)
 
@@ -60,7 +60,8 @@ def install(app,store,runner):
     @app.post('/api/projects/{pid}/graph/edit')
     async def graph_edit(pid:str,request:Request):
         raw=Edit.model_validate(await request.json());p=get(pid,raw.version)
-        before=(p.graph.model_dump_json(),json.dumps({'pinned':p.brief.pinned_nodes,'excluded':p.brief.excluded_nodes}))
+        before=(p.graph.model_dump_json(),json.dumps({'pinned':p.brief.pinned_nodes,'excluded':p.brief.excluded_nodes,
+                                                     'article_notes':p.article_material.node_ids}))
         nodes={n.id:n for n in p.graph.nodes};edges={e.id:e for e in p.graph.edges}
         selected=raw.id;v=raw.values
         if raw.operation in {'node','edge'}:
@@ -83,6 +84,26 @@ def install(app,store,runner):
             if node:nodes[item.id]=item
             else:edges[item.id]=item
             selected=item.id
+        elif raw.operation=='apply-wording':
+            ids = v.get('node_ids')
+            if set(v) != {'node_ids'} or not isinstance(ids, list) or not ids or not all(isinstance(i,str) for i in ids):
+                raise ValueError('Choose the wording changes to apply.')
+            proposals = {row.node_id: row for row in p.note_suggestions}
+            sources = {s.id: s for s in p.sources if s.enabled and s.role != 'voice'}
+            for ident in dict.fromkeys(ids):
+                row, node = proposals.get(ident), nodes.get(ident)
+                if not row or not node or (node.label, node.description) != (row.before_title, row.before_description):
+                    raise Conflict('A note changed since this preview. Generate fresh wording before applying it.')
+                ev = row.passage
+                source = sources.get(ev.source_id)
+                if not source or not ev.verified or ev.start < 0 or source.text[ev.start:ev.end] != ev.quote:
+                    raise Conflict('The supporting passage changed. Read the source and request a fresh preview.')
+                node.label, node.description, node.reading_role = row.title, row.description, row.reading_role
+                node.status = 'proposed'
+                node.source_ids = list(dict.fromkeys([*node.source_ids, ev.source_id]))
+                if not any((old.source_id,old.quote) == (ev.source_id,ev.quote) and old.verified for old in node.evidence):
+                    node.evidence.append(ev)
+            p.note_suggestions = [r for r in p.note_suggestions if r.node_id not in ids]
         elif raw.operation=='merge-nodes':
             if set(v)!={'into'} or not isinstance(v['into'],str):raise ValueError('Choose the surviving node ID.')
             if raw.id not in nodes or v['into'] not in nodes or raw.id==v['into']:raise ValueError('Choose two distinct existing nodes.')
@@ -99,6 +120,7 @@ def install(app,store,runner):
             del nodes[raw.id]
             p.brief.pinned_nodes=list(dict.fromkeys(keep.id if n==raw.id else n for n in p.brief.pinned_nodes))
             p.brief.excluded_nodes=list(dict.fromkeys(keep.id if n==raw.id else n for n in p.brief.excluded_nodes))
+            p.article_material.node_ids=list(dict.fromkeys(keep.id if n==raw.id else n for n in p.article_material.node_ids))
             selected=keep.id
         else:
             if v:raise ValueError('Deletion does not accept replacement fields.')
@@ -108,6 +130,7 @@ def install(app,store,runner):
                 edges={key:e for key,e in edges.items() if e.source!=raw.id and e.target!=raw.id}
                 p.brief.pinned_nodes=[n for n in p.brief.pinned_nodes if n!=raw.id]
                 p.brief.excluded_nodes=[n for n in p.brief.excluded_nodes if n!=raw.id]
+                p.article_material.node_ids=[n for n in p.article_material.node_ids if n!=raw.id]
             else:
                 if raw.id not in edges:raise KeyError(raw.id)
                 del edges[raw.id]
@@ -117,6 +140,7 @@ def install(app,store,runner):
         p.graph.coverage['manually_edited_at']=now()
         p.angles_context_hash='';p.outline_context_hash=''
         pin_history=json.loads(before[1]);pin_history['after_pinned']=p.brief.pinned_nodes;pin_history['after_excluded']=p.brief.excluded_nodes
+        pin_history['after_article_notes']=p.article_material.node_ids
         before=(before[0],json.dumps(pin_history))
         commit(p,raw.version,before)
         return result(p,selected)
@@ -134,6 +158,8 @@ def install(app,store,runner):
         # Restore edit-induced pin removal, not independent choices made later.
         if p.brief.pinned_nodes==pins.get('after_pinned',pins['pinned']):p.brief.pinned_nodes=pins['pinned']
         if p.brief.excluded_nodes==pins.get('after_excluded',pins['excluded']):p.brief.excluded_nodes=pins['excluded']
+        if 'article_notes' in pins and p.article_material.node_ids==pins.get('after_article_notes'):
+            p.article_material.node_ids=pins['article_notes']
         p.angles_context_hash='';p.outline_context_hash=''
         commit(p,raw['version'],None,undo_id=row['id'])
         return result(p)

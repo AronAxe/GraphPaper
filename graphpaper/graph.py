@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import heapq
 import itertools
 import re
 from collections import defaultdict, deque
@@ -8,6 +9,7 @@ from collections import defaultdict, deque
 import networkx as nx
 
 from .models import Edge, Evidence, Graph, Node, Project, Source, now
+from .note_wording import ROLES
 
 
 def node_id(label: str, kind: str) -> str:
@@ -33,10 +35,13 @@ def normalize_extraction(raw: dict, source: Source, offset=0, chunk_end=None) ->
             continue
         label = str(n["label"])[:200]
         kind = str(n.get("kind", "concept"))[:40].lower()
-        ident = node_id(label, kind)
+        key = n.get("canonical_claim")
+        ident = node_id(key.strip() if isinstance(key, str) and key.strip() else label, kind)
         ev = evidence(n.get("evidence", []), source, offset, chunk_end)
         status = "canon" if source.role == "canon" and any(e.verified for e in ev) else "sourced" if any(e.verified for e in ev) else "inferred"
-        nodes[ident] = Node(id=ident, label=label, kind=kind, description=str(n.get("description", ""))[:4000], evidence=ev, status=status)
+        role = n.get("reading_role", "")
+        nodes[ident] = Node(id=ident, label=label, kind=kind, description=str(n.get("description", ""))[:4000],
+                            evidence=ev, status=status, source_ids=[source.id], reading_role=role if role in ROLES else "")
         mapping[str(n.get("id", label))] = ident
         mapping[label] = ident
     for e in raw.get("edges", [])[:320]:
@@ -61,6 +66,7 @@ def merge_graphs(graphs: list[Graph]) -> Graph:
             if n.id in nodes:
                 previous = nodes[n.id]
                 previous.evidence = merge_evidence(previous.evidence, n.evidence)
+                previous.source_ids = list(dict.fromkeys(previous.source_ids + n.source_ids))
                 if n.status in {"sourced", "canon"}:
                     previous.status = n.status
                 if n.description not in previous.description:
@@ -130,9 +136,13 @@ def import_graph(raw: dict) -> Graph:
 
 def mine_motifs(project: Project, limit=60) -> list[dict]:
     """Bounded motif discovery; graph structure nominates, never proves, a thesis."""
+    if limit < 1:
+        return []
     eligible_sources = {s.id for s in project.sources if s.enabled and s.role != "voice"}
     excluded = set(project.brief.excluded_nodes)
     nodes = {n.id: n for n in project.graph.nodes if n.id not in excluded}
+    emphasized = set(project.brief.pinned_nodes) | set(project.article_material.node_ids)
+    preferred_sources = set(project.article_material.source_ids) & eligible_sources
     edges = [e for e in project.graph.edges if e.source in nodes and e.target in nodes]
     outgoing, incoming, undirected = defaultdict(list), defaultdict(list), defaultdict(set)
     for e in edges:
@@ -140,21 +150,32 @@ def mine_motifs(project: Project, limit=60) -> list[dict]:
         incoming[e.target].append(e)
         undirected[e.source].add(e.target)
         undirected[e.target].add(e.source)
-    candidates, seen = [], set()
+    families, seen = defaultdict(list), set()
+    terms = set(re.findall(r"\w{4,}", (project.brief.direction + " " + project.article_material.question).lower()))
+    matches = {i: {t for t in terms if t in (n.label + " " + n.description).lower()} for i, n in nodes.items()}
     def add(kind, ns, es):
         key = (kind, tuple(sorted(ns)))
-        if key in seen or len(candidates) >= 1500:
+        if key in seen:
             return
         seen.add(key)
         ns = list(dict.fromkeys(ns))
         es = list({e.id: e for e in es}.values())
         source_ids = sorted(({v.source_id for e in es for v in e.evidence if v.verified} | {v.source_id for n in ns for v in nodes[n].evidence if v.verified} | {sid for e in es for sid in e.source_ids} | {sid for n in ns for sid in nodes[n].source_ids}) & eligible_sources)
-        pin = sum(n in project.brief.pinned_nodes for n in ns)
+        pin = len(emphasized.intersection(ns)) + len(preferred_sources.intersection(source_ids))
         tension = kind in {"contradiction", "conflict", "divergence", "cross-community bridge"}
         rank = pin * 5 + len(source_ids) * 2 + int(tension) * 2 + min(len(ns), 5)
-        candidates.append({"id": "m_" + str(len(candidates) + 1), "motif": kind,
+        rank += min(5, len(set().union(*(matches[i] for i in ns))))
+        order = len(seen)
+        family = families[kind]
+        if len(family) >= limit and (rank, -order) <= family[0][:2]:
+            return
+        candidate = {"id": "m_" + str(order), "motif": kind,
                            "nodes": [nodes[n].model_dump() for n in ns], "edges": [e.model_dump() for e in es],
-                           "node_ids": ns, "edge_ids": [e.id for e in es], "source_ids": source_ids, "structural_rank": rank})
+                           "node_ids": ns, "edge_ids": [e.id for e in es], "source_ids": source_ids, "structural_rank": rank}
+        if len(family) < limit:
+            heapq.heappush(family, (rank, -order, candidate))
+        else:
+            heapq.heapreplace(family, (rank, -order, candidate))
     for e in edges:
         kind = "contradiction" if any(x in e.relation for x in ["contradict", "challenge", "refut", "conflict", "oppose"]) else "relationship"
         if project.mode == "fiction" and kind == "contradiction":
@@ -173,11 +194,7 @@ def mine_motifs(project: Project, limit=60) -> list[dict]:
                 if e2.target != ident:
                     add("character / consequence arc" if project.mode == "fiction" else "directed chain", [ident, e1.target, e2.target], [e1, e2])
     # Relevance prefilter from explicit direction, not a fabricated probability.
-    terms = set(re.findall(r"\w{4,}", project.brief.direction.lower()))
-    for c in candidates:
-        text = " ".join(n["label"] + " " + n["description"] for n in c["nodes"]).lower()
-        c["structural_rank"] += min(5, sum(t in text for t in terms))
-    candidates.sort(key=lambda c: c["structural_rank"], reverse=True)
+    candidates = [row[2] for row in sorted((row for family in families.values() for row in family), reverse=True)]
     # Round-robin motif families preserves diversity (not just highest-degree paths).
     buckets = defaultdict(deque)
     for c in candidates:

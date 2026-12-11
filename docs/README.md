@@ -2,7 +2,7 @@
 
 **Connect your sources. Find your angle. Write in your own voice.**
 
-These guides cover **GraphPaper 0.13.0**. The Graph tab opens with a topic tree. Expand branches in place, read notes and sources, then take selected material from direction to outline and draft. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.13.0.md) · [See the interface](VISUAL-TOUR.md)
+These guides cover **GraphPaper 0.14.0**. Open the layered graph to find article angles, collect notes from several branches and check each section’s material. Import an existing Word, Markdown or PDF article, continue editing its draft, and look up its existing citations. Search six research databases from any project, inspect returned papers, and add them directly to Sources. OpenAlex supplies keyword and meaning search; optional JEV assesses relevance and guides a bounded follow-up. [Download for Windows](https://github.com/AronAxe/GraphPaper/releases/latest) · [Release notes](RELEASE-0.14.0.md) · [See the interface](VISUAL-TOUR.md)
 
 ## Start here
 
@@ -45,7 +45,7 @@ These guides cover **GraphPaper 0.13.0**. The Graph tab opens with a topic tree.
 
 ## Try it without model calls
 
-Open **The city after dark**, the included example. Expand a branch in the **Topic tree** and open a note to read it. **Use for my article** carries that material into a writing direction and outline. **Articles & sources** shows the original documents and their linked ideas. **Link diagram** is optional when you need to inspect saved relationships.
+Open **The city after dark**, the included example. Open a branch in the **Layered graph** to read its notes. **Add note to article** keeps it with your other selections. Use **Find article angles** to choose a direction for the outline. **Articles & sources** shows the original documents and their linked ideas. **Link diagram** is optional when you need to inspect saved relationships.
 
 Next, open Angles, edit a thesis and explore Outline and Write. These are your editorial decisions. Model calls start only when you explicitly run a generation or analysis action. Opening the **System One** desk only reads saved results; **Evaluate current work** explicitly runs JEV after provider configuration and consent.
 
