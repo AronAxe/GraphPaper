@@ -39,16 +39,25 @@ def html_article(raw: str) -> tuple[str, str, str]:
     heading = main.find("h1") or soup.title
     title = heading.get_text(" ", strip=True) if heading else "Web source"
     deck = main.select_one('[itemprop="description"]:not(meta), p.standfirst, p.deck, p.dek, p.article-subtitle, p.post-subtitle')
-    description = deck.get_text(" ", strip=True) if deck else ""
-    if not description:
-        for attrs in ({"itemprop": "description"}, {"property": "og:description"}, {"name": "description"}):
-            meta = soup.find("meta", attrs=attrs)
-            if meta and meta.get("content", "").strip():
-                description = meta["content"].strip()
-                break
-    description = re.sub(r"\s+", " ", description).strip()
+    if deck is None:
+        # Many articles put the standfirst immediately after the title without a class.
+        header_lead = main.select_one("header > h1 + p")
+        if header_lead:
+            lead = header_lead.get_text(strip=False).strip()
+            byline = re.match(r"^(?:by|written by|door|geschreven door)\s", lead, re.I)
+            if (not byline and not header_lead.select_one('time, [rel~="author"]')
+                    and len(lead.split()) >= 8 and re.search(r'[.!?…][”’"\)]?$', lead)):
+                deck = header_lead
+
+    description = re.sub(r"\s+", " ", deck.get_text()).strip() if deck else ""
     if not 30 <= len(description) <= 1000:
         description = ""
+        for attrs in ({"itemprop": "description"}, {"property": "og:description"}, {"name": "description"}):
+            meta = soup.find("meta", attrs=attrs)
+            candidate = re.sub(r"\s+", " ", meta.get("content", "")).strip() if meta else ""
+            if 30 <= len(candidate) <= 1000:
+                description = candidate
+                break
 
     for tag in main.select(
         'script, style, noscript, nav, [role="navigation"], footer, svg, form, iframe, '
@@ -57,6 +66,17 @@ def html_article(raw: str) -> tuple[str, str, str]:
     ):
         if tag.parent is not None:
             tag.decompose()
+    # A contents sidebar can be ordinary prose and a list of fragment links.
+    # Remove just that navigation, so other paragraphs inside the same aside survive.
+    for contents in main.find_all(["ol", "ul"]):
+        label = contents.find_previous_sibling()
+        if not label or not re.fullmatch(r"(?:in this article|on this page|(?:table of )?contents|inhoudsopgave)\s*:?",
+                                         label.get_text(" ", strip=True), re.I):
+            continue
+        links = contents.find_all("a", href=True)
+        if links and all(link["href"].startswith("#") for link in links):
+            label.decompose()
+            contents.decompose()
     # Keep headings and actual list items in the full stored article. Inline
     # emphasis/citations are not new paragraphs and must not tear a sentence apart.
     for tag in main.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "blockquote", "pre", "div", "section", "header"]):

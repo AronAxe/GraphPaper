@@ -27,6 +27,31 @@ class WebArticlePreviewTests(unittest.TestCase):
         for chrome in ("conditioning chair", "In this article", "The examiner changes", "Explore more"):
             self.assertNotIn(chrome, text)
 
+    def test_plain_header_standfirst_and_unmarked_sidebar_contents(self):
+        page = f"""<meta name="description" content="A different description written for search engines.">
+        <article><header><h1>Reading self-reports</h1><p>{STANDFIRST}</p>
+        <div class="byline">By the author</div></header>
+        <figure><figcaption>Cover illustration</figcaption></figure><div><aside>
+        <p>In this article</p><ol><li><a href="#section-1">First question</a></li>
+        <li><a href="#section-2">Last question</a></li></ol><p>A sidebar observation to retain.</p>
+        </aside><section id="section-1"><h2>First question</h2><p>{BODY}</p></section>
+        <section id="section-2"><h2>Last question</h2><p>The final qualification stays here.</p>
+        </section></div></article>"""
+        _, text, description = html_article(page)
+        self.assertEqual(description, STANDFIRST)
+        self.assertEqual(text.count("First question"), 1)
+        self.assertEqual(text.count("Last question"), 1)
+        self.assertNotIn("In this article", text)
+        self.assertNotIn("Cover illustration", text)
+        self.assertIn("A sidebar observation to retain.", text)
+        self.assertTrue(text.endswith("The final qualification stays here."))
+
+    def test_byline_after_title_is_not_the_description(self):
+        meta = "A published summary of the research article and its implications."
+        page = f'<meta name="description" content="{meta}"><article><header><h1>Review</h1>'
+        page += '<p>By the research team at the Institute for Reading Studies.</p></header></article>'
+        self.assertEqual(html_article(page)[2], meta)
+
     def test_source_url_route_preserves_published_description(self):
         import asyncio
         from pathlib import Path

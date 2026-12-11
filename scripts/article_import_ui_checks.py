@@ -238,7 +238,7 @@ def run_checks(page, client, out, check, base_url):
     page.keyboard.press("Control+s")
     page.wait_for_function("() => !Object.keys(pending).length && state.save === 'Saved locally'")
     assert client.get(base).json()["draft"] == changed
-    page.locator('.steps [data-tab="sources"]').click()
+    page.locator('.nav-link[data-tab="sources"]').click()
     expect(page.locator('.article-entry [data-action="article-import"]')).to_be_visible()
     page.locator('.article-entry [data-action="article-import"]').click()
     page.locator("#article-destination").select_option("new")
