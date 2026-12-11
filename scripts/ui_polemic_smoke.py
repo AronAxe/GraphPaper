@@ -89,7 +89,8 @@ def main():
                 page.locator('.nav-link[data-tab="angles"]').click()
                 expect(page.locator('#editorial-status')).to_contain_text('predate the current brief')
                 check('Old angles are explicitly marked stale instead of pretending the brief rewrote them')
-                page.get_by_role('button',name='Creative brief',exact=True).click()
+                page.locator('.gw-writing-settings > summary').click()
+                page.get_by_role('button',name='Project brief',exact=True).click()
                 page.locator('#b-thesis').fill('The enthusiasm is the indictment. Make that case, not a neutral inquiry.')
                 page.locator('#b-rhetorical_force').evaluate("el => {el.value=95;el.dispatchEvent(new Event('input',{bubbles:true}));}")
                 # Hold one status response until the following autosave advances the version.
@@ -126,12 +127,13 @@ def main():
                 capture(page,out/'polemic-angles.png')
                 check('Refreshing angles uses actual voice and intent inputs without rebuilding the graph')
                 page.get_by_role('button',name='Take this angle',exact=True).click()
-                page.get_by_role('button',name='Develop outline',exact=True).first.click()
+                page.get_by_role('button',name='Create outline',exact=True).click()
                 wait(page,'outline');page.wait_for_selector('.outline-section')
                 request=next(x for x in EditorialClients.observed if x['task'].startswith('Build an editable outline'))
                 assert request['author_voice']['samples'] and request['editorial_contract']['mode']=='polemic'
                 check('The outline receives the same author voice and argumentative contract')
-                page.get_by_role('button',name='Write draft',exact=True).first.click()
+                page.get_by_role('button',name='Write draft from this outline',exact=True).click()
+                page.get_by_role('button',name='Write new draft',exact=True).click()
                 wait(page,'draft');page.wait_for_selector('#manuscript')
                 expect(page.locator('.evidence-card').filter(has_text='Authorial fidelity')).to_be_visible()
                 review=next(x for x in reversed(EditorialClients.observed) if x['task'].startswith('Act as a rigorous'))
@@ -140,6 +142,7 @@ def main():
                 response=client.get('/api/projects/'+pid+'/export/md')
                 assert response.status_code==200 and '## Sources' in response.text
                 check('Polemic retains normal citation and bibliography export')
+                page.locator('.gw-writing-settings > summary').click()
                 page.get_by_role('button',name='Polemic · Change',exact=True).click()
                 page.locator('#writing-mode').select_option('nonfiction')
                 page.get_by_role('button',name='Apply writing mode',exact=True).click()

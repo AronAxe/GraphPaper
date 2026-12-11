@@ -114,6 +114,9 @@
 .gw-steps li[aria-current="step"]{color:var(--text);font-weight:650}
 .gw-steps li[aria-current="step"] span{border-color:var(--accent)}
 .gw-stage .gw-steps{margin-top:9px}
+.gw-writing-settings{grid-column:1/-1;color:var(--soft);font-size:13px}
+.gw-writing-settings summary{cursor:pointer;width:fit-content}
+.gw-writing-settings[open] .gw-actions{justify-content:flex-start;margin-top:8px}
 .gw-stage h1{font-size:21px;line-height:1.35;color:var(--text);margin:0 0 6px}
 main:has(.gw-stage)>.workspace-head,main:has(.gw-stage)>.steps,main:has(.gw-stage) #editorial-status:not(.is-stale){display:none}
 main:has(.gw-stage) .outline-list+.row [data-action="run-draft"],main:has(.gw-stage) .editor-toolbar [data-action="export"]{display:none}

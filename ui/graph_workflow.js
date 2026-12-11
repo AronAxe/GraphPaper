@@ -132,7 +132,10 @@ projectHTML=function(){
  btn('Write draft from this outline','gw-draft','pen','primary',!p.outline.length||busy()?'disabled':''):
  (p.draft?btn('Export draft','export','download','primary small'):btn('Return to outline','tab','list','small','data-tab="outline"'));
  const title=step===1?`Choose your ${noun} angle`:step===2?'Review the outline':'Edit and export the draft';
- const guide=`<section class="gw-panel gw-stage"><div><h1>${title}</h1>${gwSteps(step)}<p>${esc(text)}</p></div><div class="gw-actions">${btn('Back to graph','tab','graph','small ghost','data-tab="graph"')}${next}</div></section>`;
+ const settings=`<details class="gw-writing-settings"><summary>Writing settings</summary><div class="gw-actions">
+  ${btn('Project brief','brief','settings','small ghost')}${btn(writingModeNames[p.mode]+' · Change','writing-mode','pen','small ghost')}
+  ${step===3&&p.draft?btn('Review draft','run-review','check','small ghost',busy()?'disabled':''):''}</div></details>`;
+ const guide=`<section class="gw-panel gw-stage"><div><h1>${title}</h1>${gwSteps(step)}<p>${esc(text)}</p></div><div class="gw-actions">${btn('Back to graph','tab','graph','small ghost','data-tab="graph"')}${next}</div>${settings}</section>`;
  return markup.replace('<div class="workspace-body">','<div class="workspace-body">'+guide+(step===2&&p.outline.length?gwCoverage(p):''));
 };
 const gwPriorAction=handleAction;
